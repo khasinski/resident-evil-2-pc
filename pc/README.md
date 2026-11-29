@@ -23,19 +23,52 @@ never writes to it.
 
 ## Build
 
-Requires Git, CMake 3.21 or newer and a C11 compiler (Clang or GCC).
+Requires Git, CMake 3.21 or newer and a C11 compiler: Clang or GCC (MSVC is not supported, the
+decompiled code uses GNU C extensions).
+
+### macOS and Linux
 
 ```sh
 git clone https://github.com/khasinski/resident-evil-2-pc.git && cd resident-evil-2-pc
 git submodule update --init third_party/psyz
 git -C third_party/psyz submodule update --init external/SDL
-cmake -S . -B build/pc -DCMAKE_BUILD_TYPE=RelWithDebInfo           # Leon (Disc 1)
+cmake -S . -B build/pc -DCMAKE_BUILD_TYPE=RelWithDebInfo
 cmake --build build/pc --parallel
 ./build/pc/resident-evil-2-pc "path/to/Resident Evil 2 - Dual Shock Ver. (USA) (Disc 1).cue"
 ```
 
-Claire's executable: configure another build directory with `-DBIO2_DISC=2`. As on the PlayStation,
-each scenario disc runs its own build of the game code.
+On Linux install SDL's build dependencies first (X11/Wayland, ALSA/PulseAudio, EGL/GL development
+packages; the list is in `.github/workflows/pc.yml`).
+
+### Windows
+
+The port builds with Clang in [MSYS2](https://www.msys2.org/). The plain Command Prompt has no
+compiler, and Visual Studio's MSVC cannot compile the game code.
+
+1. Install MSYS2 and open the **MSYS2 CLANG64** shell from the Start menu.
+2. Install the tools:
+   ```sh
+   pacman -S --needed git mingw-w64-clang-x86_64-clang mingw-w64-clang-x86_64-cmake mingw-w64-clang-x86_64-ninja
+   ```
+3. Build in that shell (paths use forward slashes; `C:\Games` is `/c/Games`):
+   ```sh
+   git clone https://github.com/khasinski/resident-evil-2-pc.git && cd resident-evil-2-pc
+   git submodule update --init third_party/psyz
+   git -C third_party/psyz submodule update --init external/SDL
+   cmake -S . -B build/pc -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo
+   cmake --build build/pc --parallel
+   ./build/pc/resident-evil-2-pc.exe "/c/Games/RE2/Resident Evil 2 (Disc 1).cue"
+   ```
+
+`build/pc/resident-evil-2-pc.exe` is self-contained: it can be copied anywhere and started from
+Explorer (it then asks for the disc image). Windows support is new: the CI builds it and runs
+`--self-test`, gameplay on Windows has not been verified yet.
+
+### Claire
+
+Claire's disc needs its own executable: configure another build directory with `-DBIO2_DISC=2`
+(for example `cmake -S . -B build/claire -DBIO2_DISC=2 ...`). As on the PlayStation, each scenario disc
+runs its own build of the game code.
 
 Without a disc argument the game uses the image chosen before, or asks for one with a file chooser.
 `BIO2_DISC` can name the image instead of the command line.
@@ -84,7 +117,8 @@ are kept; on Windows also a `.dmp` minidump). Attach it to a bug report.
 `pc/tools/drive.py` starts the game, drives it (`press`, `wait`) and saves screenshots and VRAM dumps.
 `pc/tools/asan_lldb.sh` runs the AddressSanitizer build (`build/pc-asan`) under lldb.
 
-`--validate-discs` checks the configured images and exits.
+`--validate-discs` checks the configured images and exits. `--self-test` checks the game address
+map and the task threads without a disc or window (CI runs it on every platform).
 
 ## How it is built
 

@@ -10,14 +10,20 @@ This fork adds a native 64-bit PC build of the decompiled game on [PsyZ](https:/
 (SDL3), modelled on the [Parasite Eve II PC port](https://github.com/khasinski/parasite-eve-ii-pc) and sharing its
 settings menu. You need your own USA CUE/BIN image of the game (Leon's disc SLUS-00748, Claire's disc SLUS-00756).
 
+On macOS or Linux:
+
 ```sh
 git clone https://github.com/khasinski/resident-evil-2-pc.git && cd resident-evil-2-pc
 git submodule update --init third_party/psyz
 git -C third_party/psyz submodule update --init external/SDL
-cmake -S . -B build/pc -DCMAKE_BUILD_TYPE=RelWithDebInfo     # add -DBIO2_DISC=2 for Claire
+cmake -S . -B build/pc -DCMAKE_BUILD_TYPE=RelWithDebInfo
 cmake --build build/pc --parallel
 ./build/pc/resident-evil-2-pc "path/to/Resident Evil 2 (Disc 1).cue"
 ```
+
+Claire's disc needs its own build: add `-DBIO2_DISC=2` to the `cmake -S` line (in another build
+directory). On Windows the port builds in the MSYS2 CLANG64 shell, not in the Command Prompt or
+Visual Studio: see [Windows](pc/README.md#windows).
 
 Status, settings menu, development switches and how the port is built: [pc/README.md](pc/README.md). Rules for
 64-bit changes to the game code: [pc/PORT_64BIT.md](pc/PORT_64BIT.md). The original PS1 build below is unchanged.

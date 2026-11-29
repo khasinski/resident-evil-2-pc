@@ -5,6 +5,7 @@
  */
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #if defined(_WIN32)
 #include <direct.h>
 #define chdir _chdir
@@ -25,10 +26,13 @@
 
 void bio2_main(void);
 void pc_wavdump_start(void);
+int pc_self_test(void);
 
 int main(int argc, char **argv)
 {
     pcCrashInstall(BIO2_VERSION);
+    if (argc == 2 && !strcmp(argv[1], "--self-test"))
+        return pc_self_test();
     const char *disc = NULL;
     int startup = pcHostStartup(argc, argv, &disc);
     if (startup <= 0) return startup < 0 ? 2 : 0;

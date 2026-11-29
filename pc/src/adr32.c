@@ -11,6 +11,8 @@
  *    0x1F800000  scratchpad (psx_scratchpad), as on the PS1
  *    0x40000000  the executable's data and bss (game globals, psx_ram itself, thread stacks)
  *    0x60000000  the executable's code (function pointers in tables)
+ *    0x70000000  Windows: task thread stacks (fibers have system-allocated stacks, registered by
+ *                threads.c; elsewhere the stacks are static and lie in the data region)
  *    0x80000000  PS1 main RAM (psx_ram), as on the PS1; 0x00 and 0xA0 mirrors map there too;
  *                0x80200000 on: the PC extension of psx_ram
  *
@@ -28,7 +30,9 @@
 
 typedef struct { uintptr_t base; uintptr_t size; uint32_t adr; const char *name; } Region;
 
-enum { R_SPAD, R_RAM, R_DATA, R_CODE, R_COUNT };
+enum { R_SPAD, R_RAM, R_DATA, R_CODE, R_STACK, R_COUNT = R_STACK + PSX_ADR32_STACKS };
+#define STACK_ADR  0x70000000u
+#define STACK_SPAN 0x00100000u          /* address range per thread stack */
 static Region regions[R_COUNT];
 static int ready;
 
@@ -75,11 +79,23 @@ static void init(void)
         regions[R_CODE] = (Region){ clo, chi - clo, 0x60000000u, "code" };
     }
 #endif
-    for (int i = 0; i < R_COUNT; i++)
+    for (int i = 0; i < R_STACK; i++)
         if (regions[i].size > 0x20000000u) {
             fprintf(stderr, "[adr32] region %s too large (%#lx bytes)\n", regions[i].name, (unsigned long)regions[i].size);
             regions[i].size = 0x20000000u;
         }
+}
+
+void psx_adr32_set_stack(int slot, const void *base, size_t size)
+{
+    if (slot < 0 || slot >= PSX_ADR32_STACKS)
+        return;
+    if (!ready) init();
+    if (size > STACK_SPAN) {
+        fprintf(stderr, "[adr32] thread stack %d too large (%#zx bytes)\n", slot, size);
+        size = STACK_SPAN;
+    }
+    regions[R_STACK + slot] = (Region){ (uintptr_t)base, size, STACK_ADR + (uint32_t)slot * STACK_SPAN, "stack" };
 }
 
 uint32_t psx_ptr_adr32(const void *p)
@@ -114,7 +130,13 @@ void *psx_adr32_ptr(uint32_t w)
         if (w - regions[R_DATA].adr < regions[R_DATA].size)
             return (void *)(regions[R_DATA].base + (w - regions[R_DATA].adr));
         break;
-    case 3:                     /* 0x60000000: code */
+    case 3:                     /* 0x60000000: code; 0x70000000: thread stacks */
+        if (w >= STACK_ADR) {
+            uint32_t k = (w - STACK_ADR) / STACK_SPAN;
+            if (k < PSX_ADR32_STACKS && w - regions[R_STACK + k].adr < regions[R_STACK + k].size)
+                return (void *)(regions[R_STACK + k].base + (w - regions[R_STACK + k].adr));
+            break;
+        }
         if (w - regions[R_CODE].adr < regions[R_CODE].size)
             return (void *)(regions[R_CODE].base + (w - regions[R_CODE].adr));
         break;

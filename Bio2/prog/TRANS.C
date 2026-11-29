@@ -85,8 +85,14 @@ VOID Eff_sprt_trans(VOID)
     MATRIX workm;                // effect position, then its rotation matrix
     MATRIX workm2;               // effect local matrix before composition with the world matrix
     VECTOR Vec;                  // effect position for the mirror visibility test
+#if defined(PLATFORM_PC)
+    // PC port: pointer-sized halves (unsigned long is 32-bit on 64-bit Windows)
+    __complex__ unsigned long long matrix_address;
+    __complex__ unsigned long long global_address;
+#else
     __complex__ unsigned long matrix_address; // selector/matrix address encoding and packet-row/table displacement, via address-XOR aliasing
     __complex__ unsigned long global_address; // immutable G address consumed by table setup and final cursor decoding
+#endif
 
     pP = Trans.pPoly_ft4_keep;
 

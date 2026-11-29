@@ -1,0 +1,107 @@
+name: pc
+
+# Builds the PC port on macOS, Linux and Windows and runs the disc-free checks: --help and
+# --self-test (game addresses and task threads, pc/src/self_test.c). CI has no disc images.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  unix:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-latest, name: macOS, disc: 1 }
+          - { os: ubuntu-24.04, name: Linux Leon, disc: 1 }
+          - { os: ubuntu-24.04, name: Linux Claire, disc: 2 }
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    env:
+      PSYZ_HEADLESS: '1'
+      SDL_AUDIODRIVER: dummy
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: false
+      - name: Install Linux build dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build pkg-config libx11-dev libxext-dev libxrandr-dev libxcursor-dev libxi-dev libxfixes-dev libxss-dev libwayland-dev libxkbcommon-dev libegl1-mesa-dev libgl1-mesa-dev libasound2-dev libpulse-dev libudev-dev libdbus-1-dev libdecor-0-dev libvulkan-dev libxtst-dev libxinerama-dev wayland-protocols libdrm-dev libgbm-dev libgles2-mesa-dev
+      - name: Install macOS build dependencies
+        if: runner.os == 'macOS'
+        run: brew install ninja
+      - name: Fetch PsyZ and SDL
+        run: |
+          git submodule update --init third_party/psyz
+          git -C third_party/psyz submodule update --init external/SDL
+      - name: Configure
+        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DBIO2_DISC=${{ matrix.disc }}
+      - name: Build
+        run: cmake --build build --parallel 4
+      - name: The executable starts
+        run: |
+          out=$(build/resident-evil-2-pc --help 2>&1 || true)
+          echo "$out"
+          echo "$out" | grep -q '^usage:'
+      - name: Self-test
+        run: build/resident-evil-2-pc --self-test
+
+  windows:
+    name: Windows
+    runs-on: windows-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: msys2 {0}
+    env:
+      PSYZ_HEADLESS: '1'
+      SDL_AUDIODRIVER: dummy
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: false
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: CLANG64
+          update: true
+          install: >-
+            git
+            mingw-w64-clang-x86_64-clang
+            mingw-w64-clang-x86_64-cmake
+            mingw-w64-clang-x86_64-ninja
+      - name: Fetch PsyZ and SDL
+        run: |
+          git submodule update --init third_party/psyz
+          git -C third_party/psyz submodule update --init external/SDL
+      - name: Configure
+        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo
+      - name: Build
+        run: cmake --build build --parallel 4
+      - name: The executable starts
+        run: |
+          out=$(build/resident-evil-2-pc.exe --help 2>&1 || true)
+          echo "$out"
+          echo "$out" | grep -q '^usage:'
+      - name: Self-test
+        run: build/resident-evil-2-pc.exe --self-test
+      - name: No DLLs outside Windows
+        run: |
+          ldd build/resident-evil-2-pc.exe
+          ! ldd build/resident-evil-2-pc.exe | grep -iv '/c/windows' | grep -i '=>'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: resident-evil-2-pc-windows-x86_64
+          path: build/resident-evil-2-pc.exe

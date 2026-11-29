@@ -63,6 +63,8 @@ endif()
 set(BIO2_GAME_DEFINES __psyz PLATFORM_PC)
 # the game's main() (MAIN.C) runs from the host entry point in pc/src/main.c
 set(BIO2_UNIT_DEFINES main=bio2_main)
+# the script opcode Sleep (SCE1.C) would clash with the Win32 Sleep in kernel32
+list(APPEND BIO2_UNIT_DEFINES Sleep=Sce_sleep)
 if(BIO2_DISC STREQUAL "2")
     list(APPEND BIO2_GAME_DEFINES DISC2)
 endif()

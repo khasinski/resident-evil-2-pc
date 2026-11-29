@@ -72,6 +72,9 @@ extern unsigned char psx_scratchpad[PSX_SCRATCHPAD_SIZE];
 /* 32-bit game addresses for host pointers and back (pc/src/adr32.c) */
 uint32_t psx_ptr_adr32(const void *p);
 void *psx_adr32_ptr(uint32_t w);
+/* a task thread stack the host allocated (Windows fibers): gives it game addresses */
+#define PSX_ADR32_STACKS 8
+void psx_adr32_set_stack(int slot, const void *base, size_t size);
 
 #ifdef __cplusplus
 }

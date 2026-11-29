@@ -133,7 +133,7 @@ static int vab_parse(unsigned char *addr, short id, unsigned int sbaddr)
     return id;
 }
 
-short SsVabOpenHeadSticky(unsigned char *addr, short vab_id, unsigned long sbaddr)
+short SsVabOpenHeadSticky(u_char *addr, short vab_id, u_long sbaddr)
 { return (short)vab_parse(addr, vab_id, (unsigned int)sbaddr); }
 
 short SsVabOpenHead(unsigned char *addr, short vab_id)
@@ -146,7 +146,7 @@ short SsVabOpenHead(unsigned char *addr, short vab_id)
     return (short)vab_parse(addr, (short)id, (unsigned int)a);
 }
 
-short SsVabFakeHead(unsigned char *addr, short vab_id, unsigned long sbaddr)
+short SsVabFakeHead(u_char *addr, short vab_id, u_long sbaddr)
 {
     int id = vab_parse(addr, vab_id, (unsigned int)sbaddr);
     if (id >= 0) vabs[id].loaded = vabs[id].body_size;
@@ -165,7 +165,7 @@ short SsVabTransBody(unsigned char *addr, short vab_id)
     return vab_id;
 }
 
-short SsVabTransBodyPartly(unsigned char *addr, unsigned long bufsize, short vab_id)
+short SsVabTransBodyPartly(u_char *addr, u_long bufsize, short vab_id)
 {
     Vab *b;
     unsigned int n;
@@ -671,7 +671,7 @@ void psx_snd_tick(int samples)
     }
 }
 
-short SsSeqOpen(unsigned long *addr, short vab_id)
+short SsSeqOpen(u_long *addr, short vab_id)
 {
     unsigned char *p = (unsigned char *)addr;
     int i;

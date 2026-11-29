@@ -4,9 +4,9 @@
  *  Cooperative coroutines with the PS1 ChangeTh semantics: ChangeTh(th) saves
  *  the running context and resumes th; the main thread is 0xFF000000. Each OpenTh'd thread gets its
  *  own host stack; the PS1 stack pointer the game passes (TASKn_STACK_TOP, 1.8 KB apart inside
- *  psx_ram) is ignored, host frames are far larger than CCPSX's. The stacks are static, so the
- *  addresses of the tasks' locals have a 32-bit game address (adr32.c) like every other game
- *  object.
+ *  psx_ram) is ignored, host frames are far larger than CCPSX's. The game keeps addresses of the
+ *  tasks' locals in 32-bit words, so the stacks need 32-bit game addresses (adr32.c): on POSIX
+ *  they are static (in the data region), on Windows each fiber registers its stack when it starts.
  *
  *  POSIX: ucontext (deprecated on macOS but still provided). Windows: fibers.
  */
@@ -18,6 +18,7 @@
 #include <ucontext.h>
 #else
 #include <windows.h>
+#include "psx_port.h"
 #endif
 #include <stdio.h>
 #include <stdlib.h>
@@ -60,7 +61,18 @@ static void thread_body(void)
 }
 
 #if defined(_WIN32)
-static void CALLBACK fiber_entry(void *arg) { (void)arg; thread_body(); }
+static void CALLBACK fiber_entry(void *arg)
+{
+    /* the system allocated this stack: give it game addresses, the game keeps the addresses of
+       task locals in 32-bit words (adr32.c) */
+    MEMORY_BASIC_INFORMATION mbi;
+    NT_TIB *tib = (NT_TIB *)NtCurrentTeb();
+    VirtualQuery(&mbi, &mbi, sizeof mbi);
+    psx_adr32_set_stack(current, mbi.AllocationBase,
+                        (size_t)((char *)tib->StackBase - (char *)mbi.AllocationBase));
+    (void)arg;
+    thread_body();
+}
 #else
 static void context_entry(void) { thread_body(); }
 #endif
@@ -88,7 +100,7 @@ unsigned long OpenTh(unsigned long (*func)(), unsigned long sp, unsigned long gp
         threads[0].fiber = ConvertThreadToFiber(NULL);
     if (t->fiber)
         DeleteFiber(t->fiber);
-    t->fiber = CreateFiber(TH_STACK, fiber_entry, NULL);
+    t->fiber = CreateFiberEx(64 * 1024, TH_STACK, FIBER_FLAG_FLOAT_SWITCH, fiber_entry, NULL);
     if (!t->fiber)
         return (unsigned long)-1;
 #else
