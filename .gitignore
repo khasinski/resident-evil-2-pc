@@ -1,0 +1,3 @@
+# build output (CMake build directories)
+/build/
+/disc/

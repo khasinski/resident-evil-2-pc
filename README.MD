@@ -4,13 +4,31 @@
   </h1>
 </div>
 
+## Native PC port
+
+This fork adds a native 64-bit PC build of the decompiled game on [PsyZ](https://github.com/khasinski/parasite-eve-psyz)
+(SDL3), modelled on the [Parasite Eve II PC port](https://github.com/khasinski/parasite-eve-ii-pc) and sharing its
+settings menu. You need your own USA CUE/BIN image of the game (Leon's disc SLUS-00748, Claire's disc SLUS-00756).
+
+```sh
+git clone https://github.com/khasinski/resident-evil-2-pc.git && cd resident-evil-2-pc
+git submodule update --init third_party/psyz
+git -C third_party/psyz submodule update --init external/SDL
+cmake -S . -B build/pc -DCMAKE_BUILD_TYPE=RelWithDebInfo     # add -DBIO2_DISC=2 for Claire
+cmake --build build/pc --parallel
+./build/pc/resident-evil-2-pc "path/to/Resident Evil 2 (Disc 1).cue"
+```
+
+Status, settings menu, development switches and how the port is built: [pc/README.md](pc/README.md). Rules for
+64-bit changes to the game code: [pc/PORT_64BIT.md](pc/PORT_64BIT.md). The original PS1 build below is unchanged.
+
 ## About
 - Almost all symbols were manually extracted from a [prerelease beta disc](https://tcrf.net/Proto:Resident_Evil_2_(PlayStation)/October_31,_1997_Prototype), dated October 31, 1997 (file: *MAIN.SYM*). The retail versions include some new functions and overlays, so some minor creative liberties had to be taken, but *only* for functions/structs/etc that did not have a symbol match to the beta build. During the reverse engineering process, the original developer's naming conventions were always strictly followed when forced to innovate. All symbols were manually mapped into IDA Pro around the year 2010, then eventually into Ghidra when that became available
 - Every Resident Evil (aka BioHazard) game that initially launched on the Sony PlayStation (1994), excluding Gun Survivor, is an iteration of the same engine. The symbol file has been used as a base for mapping many other games over the years (RE1, 1.5, 2 and 3) across multiple platforms (PS1, GC, DC, PC, etc) and spawned many personal projects focused on RE modification. Some symbols were even retrieved from the retail DreamCast version of BioHazard 3 Last Escape, where uncompiled room scripts can be found. Everything was done with love, gradually over the course of many years when I found the free time and interest to do so. Some source files that I created for [other](https://github.com/MeganGrass/bioclone-remake) [projects](https://github.com/MeganGrass/Resident-Evil-2-Starter-Kit) and [other platforms](https://github.com/MeganGrass/RE2-Mod-SDK-Ext) are used in this repo
 - I've completely lost the time required to manually export the disassembly by hand into something tangible for others. I finally used GhidraMCP with Claude (Haiku/Ultracode), asked it to export the disassembly to C, spent a few hours making sure everything was correct and matching my flawed interpretation of the Ghidra disassembly database. It's not perfect. I wasn't able to fully map only a couple structures before this, and my documentation request didn't turn out stellar at all, but the code is human-readable with all ported symbols and fairly easy to follow.
 - Both Disc 1 (Leon) and Disc 2 (Claire) are supported. Both main executables and all overlays are completely decompiled and byte-matching. The *only* exclusion is a completely unreferenced serial string that is auto-generated at compile time (`CAPCOM-Jul 21 1998-12:41:47-CAPCOM` is updated with the current compile date/time).
 
-## Build
+## Build (PlayStation)
 - Sony PlayStation SDK (aka PSY-Q) is required
 - manually set `tools\sdkroot.ini` with local PSY-Q SDK paths
 
