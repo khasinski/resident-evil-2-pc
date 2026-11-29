@@ -51,8 +51,13 @@ if(CMAKE_C_COMPILER_ID STREQUAL "GNU")
     # a few decompiled loops index one element past their array (EM25.C, STATUS.C) and PS1 code
     # reads through NULL-initialised pointers before testing them; GCC would otherwise use both as
     # licence to rewrite the code
-    list(APPEND BIO2_GAME_OPTIONS -Wno-error=return-mismatch -fno-aggressive-loop-optimizations
-        -fno-delete-null-pointer-checks)
+    list(APPEND BIO2_GAME_OPTIONS -fno-aggressive-loop-optimizations -fno-delete-null-pointer-checks)
+    # GCC 14 made a value-less return in a non-void function an error; older GCC lacks the option
+    include(CheckCCompilerFlag)
+    check_c_compiler_flag(-Wreturn-mismatch BIO2_HAS_RETURN_MISMATCH)
+    if(BIO2_HAS_RETURN_MISMATCH)
+        list(APPEND BIO2_GAME_OPTIONS -Wno-error=return-mismatch)
+    endif()
 endif()
 if(CMAKE_C_COMPILER_ID MATCHES "Clang")
     list(APPEND BIO2_GAME_OPTIONS -Wno-error=incompatible-function-pointer-types)
