@@ -48,22 +48,22 @@ VOID EM_MAIN(ENEMY_WORK* pEm);
 /*
     initializes spawn state: life, hit boxes, wings and starting move
 */
-static VOID Em3a_Init(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em3a_Init(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     dispatches the Routine_1 movement state and caches its scratch fields
 */
-static VOID Em3a_Move(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em3a_Move(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     idles, then picks the next move once the wait timer expires
 */
-static VOID Em3a_Move_taiki(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em3a_Move_taiki(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     picks the fly, walk or attack routine based on distance to the target
 */
-static VOID Em3a_Move_select(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em3a_Move_select(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     switches to the escape routine once wing damage calls for it
@@ -73,12 +73,12 @@ static VOID Ck_esc_set(ENEMY_WORK* pEm);
 /*
     dispatches the flight sub-state and plays its sound
 */
-static VOID Em3a_Move_fly(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em3a_Move_fly(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     launches the enemy into the air
 */
-static VOID Em3a_Mv_fly00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em3a_Mv_fly00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     spawns the ground smoke effects under the enemy
@@ -88,132 +88,132 @@ static VOID Set_under_smoke(ENEMY_WORK* pEm);
 /*
     rising flight toward the target with a body-slam attack check
 */
-static VOID Em3a_Mv_fly10(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em3a_Mv_fly10(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     falling flight until landing
 */
-static VOID Em3a_Mv_fly20(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em3a_Mv_fly20(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     brief ground pause before the next attack or death check
 */
-static VOID Em3a_Mv_fly30(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em3a_Mv_fly30(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     dispatches the attack sub-state
 */
-static VOID Em3a_Move_atck(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em3a_Move_atck(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     starts the grab attack on the player
 */
-static VOID Em3a_Mv_atck00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em3a_Mv_atck00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     holds and damages the grabbed player over time
 */
-static VOID Em3a_Mv_atck10(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em3a_Mv_atck10(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     falls from the grab attack back to the ground
 */
-static VOID Em3a_Mv_atck20(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em3a_Mv_atck20(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     turns toward the target before resuming movement
 */
-static VOID Em3a_Move_turn(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em3a_Move_turn(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     steers and moves toward the current destination; Kan and Seq are unused
 */
-static VOID Em3a_steer_update(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em3a_steer_update(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     walks toward the target, switching routine once close or blocked
 */
-static VOID Em3a_Move_walk(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em3a_Move_walk(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     turns to face away from the target before escaping
 */
-static VOID Em3a_Move_escturn(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em3a_Move_escturn(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     dispatches the wall-crawl sub-state
 */
-static VOID Em3a_Move_wall(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em3a_Move_wall(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     lands on and attaches to the wall
 */
-static VOID Em3a_Mv_wall00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em3a_Mv_wall00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     waits on the wall until damaged or timed out
 */
-static VOID Em3a_Mv_wall10(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em3a_Mv_wall10(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     drops off the wall back to the ground
 */
-static VOID Em3a_Mv_wall20(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em3a_Mv_wall20(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     plays a threat display before resuming movement
 */
-static VOID Em3a_Move_ikaku(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em3a_Move_ikaku(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     walks toward the player, attacking on contact
 */
-static VOID Em3a_Move_walk2(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em3a_Move_walk2(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     dispatches the scripted wall-set sub-state
 */
-static VOID Em3a_Move_wallset(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em3a_Move_wallset(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     attaches to a scripted wall position
 */
-static VOID Em3a_Mv_wallset00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em3a_Mv_wallset00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     holds the scripted wall position until released
 */
-static VOID Em3a_Mv_wallset10(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em3a_Mv_wallset10(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     dispatches the extended-flight sub-state
 */
-static VOID Em3a_Move_newfly(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em3a_Move_newfly(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     climbs and falls while attacking, used by the extended flight
 */
-static VOID Em3a_Mv_newfly10(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em3a_Mv_newfly10(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     cruises toward a landing point, escaping after repeated short hops
 */
-static VOID Em3a_Mv_newfly30(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em3a_Mv_newfly30(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     extended walk toward the target before resuming normal movement
 */
-static VOID Em3a_Move_walk3(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em3a_Move_walk3(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     dispatches the damage-reaction routine for the current attack type
 */
-static VOID Em3a_Damage(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em3a_Damage(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     normal hit reaction: blood/fire effect, then resumes the move routine
 */
-static VOID Em3a_dmg_nml(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em3a_dmg_nml(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     lowers the life threshold that triggers the escape routine
@@ -223,132 +223,132 @@ static VOID Esc_dmg_ck(ENEMY_WORK* pEm);
 /*
     dispatches the stagger/fall sub-state from a lethal-class hit
 */
-static VOID Em3a_dmg_ftl(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em3a_dmg_ftl(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     knocks the enemy down, or switches to a wall/ground recovery
 */
-static VOID Em3a_dmg_ftl00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em3a_dmg_ftl00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     flies backward away from the target after being knocked down
 */
-static VOID Dmg_ftl00_0(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Dmg_ftl00_0(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     plays a blood-effect combo hit, then falls back to the normal reaction
 */
-static VOID Em3a_dmg_combo(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em3a_dmg_combo(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     grounded normal hit reaction
 */
-static VOID Em3a_dmg_gnml(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em3a_dmg_gnml(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     dispatches the burning sub-state
 */
-static VOID Em3a_dmg_fire(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em3a_dmg_fire(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     catches fire, lighting the wings or falling if ungrounded
 */
-static VOID Em3a_dmg_fire00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em3a_dmg_fire00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     burning variant of the rising-flight reaction
 */
-static VOID Em3a_dmg_fire10(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em3a_dmg_fire10(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     shrinks and fades the burning wings
 */
-static VOID Em3a_dmg_fire20(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em3a_dmg_fire20(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     burning variant of the falling-flight reaction
 */
-static VOID Em3a_dmg_fire30(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em3a_dmg_fire30(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     acid-splash hit reaction
 */
-static VOID Em3a_dmg_H2SO4(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em3a_dmg_H2SO4(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     electrified hit reaction
 */
-static VOID Em3a_dmg_spark(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em3a_dmg_spark(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     dispatches the second burning sub-state
 */
-static VOID Em3a_dmg_fire2(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em3a_dmg_fire2(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     catches fire a second time, scaling the burn severity
 */
-static VOID Em3a_dmg_fire200(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em3a_dmg_fire200(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     dispatches the death routine for the current attack type
 */
-static VOID Em3a_Die(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em3a_Die(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     dispatches the normal death-fall sub-state
 */
-static VOID Em3a_Die_nml(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em3a_Die_nml(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     plays the death blood/sound and begins falling
 */
-static VOID Em3a_Die_nml00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em3a_Die_nml00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     flight-style fall during death
 */
-static VOID Em3a_Die_nml10(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em3a_Die_nml10(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     finishes the death fall on the ground
 */
-static VOID Em3a_Die_nml20(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em3a_Die_nml20(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     grounded death reaction with extra blood/fire on a killing blow
 */
-static VOID Em3a_Die_gnml(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em3a_Die_gnml(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     dispatches the burning-death sub-state
 */
-static VOID Em3a_Die_fire(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em3a_Die_fire(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     burns the body on death
 */
-static VOID Em3a_Die_fire00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em3a_Die_fire00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     acid-dissolve death reaction
 */
-static VOID Em3a_Die_H2SO4(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em3a_Die_H2SO4(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     electrified death reaction
 */
-static VOID Em3a_Die_spark(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em3a_Die_spark(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     scenario-triggered routine; the body is empty
 */
-static VOID Em3a_Scenario(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em3a_Scenario(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     settles the corpse and moves its shadow
 */
-static VOID Em3a_Dead(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em3a_Dead(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     grows and recolors the shadow sprite after death
@@ -358,7 +358,7 @@ static VOID Em3a_kage_move(ENEMY_WORK* pEm);
 /*
     runs the player-damage reaction sequence with Dual Shock vibration
 */
-VOID PLDAMAGE_EM(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+VOID PLDAMAGE_EM(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     rotates a wing part to the given angle

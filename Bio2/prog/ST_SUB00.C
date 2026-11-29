@@ -1235,9 +1235,9 @@ VOID St_com_inspect(VOID)
         Cd.Fsector = (floc[ITPS_ITP].sec_high << 16) + floc[ITPS_ITP].sector;
         Cd.Fsector += G.SaveData.Item_work[pSt->Icursol_main].Id * 6;
         Cd.Fsum = Itp_check_sum[G.SaveData.Item_work[pSt->Icursol_main].Id];
-        Cd_read(ITPS_ITP, (ULONG*)0x801A0000, 2, (UCHAR*)"ITP");
+        Cd_read(ITPS_ITP, (ULONG*)PSX_ADDR(0x801A0000), 2, (UCHAR*)"ITP");
         *(USHORT*)&G.Ctpage = 0x817;
-        Mapping_tim((ULONG*)0x801A0000);
+        Mapping_tim((ULONG*)PSX_ADDR(0x801A0000));
         St_init_disp_frame(0);
         St_init_disp_itp(0);
         pSt->Frame_pos_y = 0x102;
@@ -1367,7 +1367,11 @@ VOID St_menu0_file(VOID)
 
     pG = &G;
     pSt = &St;
+#if defined(PLATFORM_PC)
+    pw = (ULONG*)PC_ST_FILE_PACKET_BUF;  // the PsyZ packets outgrow St_tmd_c .. St_load_buf
+#else
     pw = (ULONG*)St_tmd_c;
+#endif
 
     St.Exit_flg = 0;
 
@@ -1379,11 +1383,11 @@ VOID St_menu0_file(VOID)
         *(USHORT*)&G.Ctpage = 0x0917;
         Mapping_tim((ULONG*)St_load_buf);
 
-        Memcpy((UCHAR*)0x8019C300, (St_load_buf + 0x4E20), 0x64C);
-        Mapping_tmd(1, (ULONG*)0x8019C300, 0x17, 9);
+        Memcpy((UCHAR*)PSX_ADDR(0x8019C300), (St_load_buf + 0x4E20), 0x64C);
+        Mapping_tmd(1, (ULONG*)PSX_ADDR(0x8019C300), 0x17, 9);
 
-        Memcpy((UCHAR*)0x8019C94C, (St_load_buf + 0x546C), 0x8C);
-        Mapping_tmd(1, (ULONG*)0x8019C94C, 0x17, 9);
+        Memcpy((UCHAR*)PSX_ADDR(0x8019C94C), (St_load_buf + 0x546C), 0x8C);
+        Mapping_tmd(1, (ULONG*)PSX_ADDR(0x8019C94C), 0x17, 9);
 
         i = 3;
         while (i)
@@ -1391,8 +1395,8 @@ VOID St_menu0_file(VOID)
             i--;
             pOm = &St.Fmodel[i * 10];
 
-            pOm->pTmd = (ULONG*)0x8019C30C;
-            pOm->pTmd2 = (ULONG*)0x8019C328;
+            pOm->pTmd = (ULONG*)PSX_ADDR(0x8019C30C);
+            pOm->pTmd2 = (ULONG*)PSX_ADDR(0x8019C328);
             pOm->Poly_rgb = 0x808080;
 
             pOm->Old_x = pOm->Pos_x = 0;
@@ -1417,8 +1421,8 @@ VOID St_menu0_file(VOID)
                 j--;
                 pOm = &St.Fmodel[i * 10 + j + 1];
 
-                pOm->pTmd = (ULONG*)0x8019C958;
-                pOm->pTmd2 = (ULONG*)0x8019C974;
+                pOm->pTmd = (ULONG*)PSX_ADDR(0x8019C958);
+                pOm->pTmd2 = (ULONG*)PSX_ADDR(0x8019C974);
                 pOm->Poly_rgb = 0x808080;
 
                 pOm->Cdir_x = pOm->Old_x = pOm->Pos_x = 0;
@@ -1651,8 +1655,13 @@ VOID St_menu0_file(VOID)
             }
             *(USHORT*)&G.Ctpage = 0x0917;
             Mapping_tim((ULONG*)St_load_buf);
+#if defined(PLATFORM_PC)
+            // PC port: unsigned long cannot hold an address on 64-bit Windows; same store, written plainly
+            *(USHORT*)&G.Ctpage = 0x0A17;
+#else
             __real__ page_address = ((ULONG)&G.Ctpage + 0x10000UL) ^ (ULONG)pSt;
             *(USHORT*)((__real__ page_address ^ (ULONG)pSt) - 0x10000UL) = 0x0A17;
+#endif
             Mapping_tim((ULONG*)St_load_buf2);
             pSt->Sub_rtn1 = 16;
             pSt->Sub_rtn2 = 0;
@@ -2328,7 +2337,7 @@ VOID St_init_map_floor(VOID)
 VOID St_disp_map_floor(VOID)
 {
     SPRT* sp;  // sprite cursor into the St_sprt_a pool
-    ULONG* ot;  // ordering-table slot the door sprites are added to
+    OT_TYPE* ot;  // ordering-table slot the door sprites are added to
     ULONG rem_cnt;  // door records left to draw (14 down to 0)
     ULONG idx;  // byte offset of the current door record (rem_cnt * 8)
 
@@ -2392,7 +2401,7 @@ VOID St_init_disp_map(VOID)
     ULONG room_cnt;  // rooms left to set up (counts down to 0)
 
     no = St.Map_no;
-    sp = (SPRT*)0x8019D000; // St_sprt_b: the map sprite pool, addressed by constant
+    sp = (SPRT*)PSX_ADDR(0x8019D000); // St_sprt_b: the map sprite pool, addressed by constant
     j = 2;
     do
     {
@@ -2479,7 +2488,7 @@ VOID St_init_disp_map(VOID)
 VOID St_disp_map(VOID)
 {
     register SPRT* sp;  // sprite cursor into the map sprite pool
-    register ULONG* pOt;  // ordering-table slot the map sprites are added to
+    register OT_TYPE* pOt;  // ordering-table slot the map sprites are added to
     register STATUS* pSt;  // local alias for global St (status-screen state)
     register MAP_DATA* pMap_data;  // room table of the displayed map page
     ULONG now_room;  // index of the player's room within the displayed map page
@@ -2487,7 +2496,7 @@ VOID St_disp_map(VOID)
     register ULONG col;  // CLUT row (VRAM y) used to colour the room sprite
     register ULONG i;  // player facing sector, then blink brightness
 
-    sp = (SPRT*)0x8019D000; // St_sprt_b: the map sprite pool, addressed by constant
+    sp = (SPRT*)PSX_ADDR(0x8019D000); // St_sprt_b: the map sprite pool, addressed by constant
     pOt = G.Ot0[G.Cbuf_id] + 5;
     pSt = &St;
     now_map = Check_map_no(G.SaveData.Stage_no, G.SaveData.Room_no);
@@ -3110,14 +3119,14 @@ VOID St_main03(VOID)
 VOID St_disp_map_rooms(VOID)
 {
     register SPRT* sp;  // sprite cursor into the map sprite pool
-    register ULONG* pOt;  // ordering-table slot the map sprites are added to
+    register OT_TYPE* pOt;  // ordering-table slot the map sprites are added to
     register STATUS* pSt;  // local alias for global St (status-screen state)
     register MAP_DATA* pMap_data;  // room table of the displayed map page
     ULONG now_room;  // index within the map page of the room chosen by St.dm00 (blinks)
     register ULONG col;  // CLUT row (VRAM y) used to colour the room sprite
     register ULONG i;  // map sprite index, counted down
 
-    sp = (SPRT*)0x8019D000; // St_sprt_b: the map sprite pool, addressed by constant
+    sp = (SPRT*)PSX_ADDR(0x8019D000); // St_sprt_b: the map sprite pool, addressed by constant
     pOt = G.Ot0[G.Cbuf_id] + 5;
     do {} while (0);  // scheduling barrier: keeps the blink-test load from being issued ahead of pOt
     pSt = &St;         // CSE folds each access to its own absolute address
@@ -3388,7 +3397,11 @@ VOID St_map_cancel(VOID)
 
 VOID St_main_map_rooms(VOID)
 {
+#if defined(PLATFORM_PC)
+    Status_direct_map_proc_tbl2[St.Sub_rtn0]();
+#else
     ((CODE_PTR)(((ULONG*)Status_direct_map_proc_tbl2)[St.Sub_rtn0]))();
+#endif
     St_disp_map_rooms();
     St_disp_wall();
 }

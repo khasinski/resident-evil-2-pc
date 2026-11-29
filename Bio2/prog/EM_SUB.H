@@ -193,7 +193,17 @@ struct tagENEMY_WORK
     SHORT Spd_base_y;           // base movement speed, y
     SHORT Spd_base_z;           // base movement speed, z
     SHORT Kage_ofs;             // shadow Y offset
+#if defined(PLATFORM_PC)
+    // PC port: ENEMY_WORK is a work structure (never disc data or save data), so its pointer
+    // members stay pointers and the EMxx_FREE overlays keep their pointer members too. Free[]
+    // grows to hold the largest 64-bit overlay (EM22_FREE/EM25_FREE, 64 bytes after the 4-byte
+    // offset) and Free_align puts ENEMY_FREE() on an 8-byte boundary; the slot stride is
+    // sizeof(ENEMY_WORK). Raw Free[] words stay 32-bit: an address kept in one is a PTR_ADR32 word.
+    ULONG Free_align;           // padding, matches PLAYER_WORK.Free_align
+    ULONG Free[18];              // enemy-specific scratch area, reinterpreted per EMxx_FREE struct
+#else
     ULONG Free[12];              // enemy-specific scratch area, reinterpreted per EMxx_FREE struct
+#endif
     UCHAR Stride_pad[4];    // pads to EM_WORK_SIZE (0x248); never read
 };
 
@@ -1111,6 +1121,19 @@ struct tagTEX_MOVE_SEQ
 
 // Externs
 
+#if defined(PLATFORM_PC)
+// PC port: GCC 15 rejects arrays of incomplete element type; JH_TBL is defined in SPL.H,
+// which itself includes this header, so the definition is repeated here (guarded in SPL.H)
+#ifndef JH_TBL_DEFINED
+#define JH_TBL_DEFINED
+struct JH_TBL
+{
+    USHORT Point;
+    USHORT Per;
+};
+#endif
+#endif
+
 extern JH_HEAD Pl_jh_head;          // player jelly-hair head, used by Pl_jh_init / Pl_jh_move
 extern JH_TBL Aida_jh0_tbl[73]; // Aida jelly-hair vertex table, group 0
 extern JH_HEAD Aida_jh0_head;       // Aida jelly-hair head, group 0
@@ -1225,25 +1248,25 @@ ULONG Sikai_ck(ENEMY_WORK* pEm, VECTOR* pTa, LONG Han, VECTOR* pAi);
     derives Base_pos_x/y/z for the current player (G.pEm) from the Kan/Seq
     motion's null point, and copies the result into pEm
  */
-VOID Set_base_pos(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq, ULONG R_flg);
+VOID Set_base_pos(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq, ULONG R_flg);
 
 /*
     sets pEm->Pos_x/y/z from its Base_pos plus the Kan/Seq motion's null
     point, rotated by pEm->Cdir_y
  */
-VOID Null_pos_set(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq, ULONG R_flg);
+VOID Null_pos_set(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq, ULONG R_flg);
 
 /*
     fills pSv with the null-position vector of the current (or, if R_flg,
     previous) frame of the Kan/Seq motion for G.pEm
  */
-VOID get_null_pos(SVECTOR* pSv, ULONG R_flg, ULONG Kan, ULONG Seq);
+VOID get_null_pos(SVECTOR* pSv, ULONG R_flg, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     reads the per-frame speed values from the Kan/Seq motion data and
     updates pEm->Spd_x/y/z (and Spd_base on the first frame)
  */
-VOID Spd_get(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq, ULONG R_flg);
+VOID Spd_get(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq, ULONG R_flg);
 
 /*
     returns the next pseudo-random byte, advancing G.Random
@@ -1285,14 +1308,14 @@ VOID Kage_work9_init(VOID);
     allocates a free KAGE_WORK slot for *pK, storing Off/Half/pPos and the
     shadow color
  */
-VOID Kage_work_set(ULONG* pK, ULONG Off, ULONG Half, ULONG Color, VECTOR* pPos);
+VOID Kage_work_set(ULONG** pK, ULONG Off, ULONG Half, ULONG Color, VECTOR* pPos);
 
 /*
     allocates a free KAGE_WORK9 slot (and its 9 backing KAGE_WORK entries)
     for *pK, storing Off/Half/pPos, the shadow color, and each entry's UV
     rect
  */
-VOID Kage_work9_set(ULONG* pK, ULONG Off, ULONG Half, ULONG Color, VECTOR* pPos);
+VOID Kage_work9_set(ULONG** pK, ULONG Off, ULONG Half, ULONG Color, VECTOR* pPos);
 
 /*
     recomputes a KAGE_WORK's screen position from its offset, Dir_y
@@ -1427,7 +1450,7 @@ VOID Em_dead_flg_on(ENEMY_WORK* pEm);
     allocates Aida's five jelly-hair groups' work buffers from Mem_top,
     returning the next free address
  */
-ULONG Aida_Jh_init(ENEMY_WORK* pEm, ULONG Mem_top);
+ULONGPTR Aida_Jh_init(ENEMY_WORK* pEm, ULONGPTR Mem_top);
 
 /*
     updates and sorts Aida's jelly-hair groups each frame, and again
@@ -1439,7 +1462,7 @@ VOID Aida_Jh_move(ENEMY_WORK* pEm);
     allocates Kg's single jelly-hair group's work buffer from Mem_top,
     returning the next free address
  */
-ULONG Kg_Jh_init(ENEMY_WORK* pEm, ULONG Mem_top);
+ULONGPTR Kg_Jh_init(ENEMY_WORK* pEm, ULONGPTR Mem_top);
 
 /*
     updates and sorts Kg's jelly-hair group each frame
@@ -1450,7 +1473,7 @@ VOID Kg_Jh_move(ENEMY_WORK* pEm);
     allocates the player's jelly-hair work buffer from Mode (used as a
     memory-top address), returning the next free address
  */
-ULONG Pl_jh_init(ENEMY_WORK* pEm, ULONG Mode);
+ULONGPTR Pl_jh_init(ENEMY_WORK* pEm, ULONGPTR Mode);
 
 /*
     updates and sorts the player's jelly hair each frame, and again
@@ -1462,7 +1485,7 @@ VOID Pl_jh_move(ENEMY_WORK* pEm);
     builds a jelly-hair group's work buffers (vectors/normals, both
     parts' originals) from Mem_top, returning the next free address
  */
-ULONG Jh_set(ENEMY_WORK* pEm, PARTS_W* pH_parts, JH_HEAD* pJhh, ULONG Mem_top);
+ULONGPTR Jh_set(ENEMY_WORK* pEm, PARTS_W* pH_parts, JH_HEAD* pJhh, ULONGPTR Mem_top);
 
 /*
     transforms a jelly-hair group's vertices/normals by its two parts'
@@ -1482,4 +1505,31 @@ VOID Aida_Jh_sort(ENEMY_WORK* pEm);
  */
 VOID Jh_sort(ENEMY_WORK* pEm, PARTS_W* pP_ptr);
 
+#if defined(PLATFORM_PC)
+// PC port: every EMxx_FREE overlay fits in ENEMY_WORK.Free[] after its 4-byte offset (ENEMY_FREE)
+#define EM_FREE_FITS(T) _Static_assert(sizeof(T) <= sizeof(((ENEMY_WORK*)0)->Free) - 4, #T " overflows ENEMY_WORK.Free")
+EM_FREE_FITS(EM20_FREE);
+EM_FREE_FITS(EM21F);
+EM_FREE_FITS(EM22_FREE);
+EM_FREE_FITS(EM23_FREE);
+EM_FREE_FITS(EM25_FREE);
+EM_FREE_FITS(EM26_FREE);
+EM_FREE_FITS(EM27_FREE);
+EM_FREE_FITS(EM28_FREE);
+EM_FREE_FITS(EM29_FREE);
+EM_FREE_FITS(EM2A_FREE);
+EM_FREE_FITS(EM2B_FREE);
+EM_FREE_FITS(EM2d_FREE);
+EM_FREE_FITS(EM2E_FREE);
+EM_FREE_FITS(EM2F_FREE);
+EM_FREE_FITS(EM30_FREE);
+EM_FREE_FITS(EM31_FREE);
+EM_FREE_FITS(EM33_FREE);
+EM_FREE_FITS(EM34_FREE);
+EM_FREE_FITS(EM36_FREE);
+EM_FREE_FITS(EM37_FREE);
+EM_FREE_FITS(EM3A_FREE);
+EM_FREE_FITS(EM3B_FREE);
+#undef EM_FREE_FITS
+#endif
 #endif // EM_SUB_H

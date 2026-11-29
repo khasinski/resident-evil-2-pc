@@ -396,7 +396,7 @@ static VOID Em31_after(ENEMY_WORK* pEm)
 {
 }
 
-static VOID Em31_Init(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em31_Init(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register PARTS_W* pP_ptr; // walking part pointer for the init loops
     SVECTOR Sv; // unused; kept to reserve this stack slot
@@ -501,7 +501,7 @@ static VOID Em31_Init(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
 
     Joint_move(pEm, Kan, Seq, 0x100);
 
-    Kage_work_set((ULONG*)&pEm->pKage_work, 0, 0x3200384, 0, (VECTOR*)pEm->pSin_parts_ptr->Workm.t);
+    Kage_work_set(&pEm->pKage_work, 0, 0x3200384, 0, (VECTOR*)pEm->pSin_parts_ptr->Workm.t);
 
     G.pPldamage_Em[pEm->Id - 16] = EM_PLDAMEGE;
     G.pPldie_Em[pEm->Id - 16] = EM_PLDIE;
@@ -617,26 +617,26 @@ static VOID Em31_Init(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em31_Move(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em31_Move(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     Em31_Move_type[pEm->Type & 0x3F](pEm, Kan, Seq);
 }
 
-static VOID Em31_Move_type00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em31_Move_type00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     Em31_mv_br_type00[pEm->Routine_1](pEm);
 
     Em31_mv_type00[pEm->Routine_1](pEm, Kan, Seq);
 }
 
-static VOID Em31_Move_type01(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em31_Move_type01(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     Em31_mv_br_type01[pEm->Routine_1](pEm);
 
     Em31_mv_type01[pEm->Routine_1](pEm, Kan, Seq);
 }
 
-static VOID Em31_Move_type02(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em31_Move_type02(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     Em31_mv_br_type02[pEm->Routine_1](pEm);
 
@@ -651,7 +651,7 @@ static VOID Em31_mv00_br(ENEMY_WORK* pEm)
     pEm->Routine_1 = 1;
 }
 
-static VOID Em31_mv00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em31_mv00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     ULONG Joint_move();
 
@@ -776,7 +776,7 @@ static VOID Em31_mv01_br1(ENEMY_WORK* pEm)
     }
 }
 
-static VOID Em31_mv01(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em31_mv01(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     switch (pEm->Routine_2)
     {
@@ -841,7 +841,7 @@ static VOID Em31_mv02_br(ENEMY_WORK* pEm)
 {
 }
 
-static VOID Em31_mv02(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em31_mv02(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     SVECTOR Sv0; // hand hit probe offset (-300 in Y); later reused as the Esp_call offset
     SVECTOR Sv1; // second hand hit probe offset (+400 in Y)
@@ -1057,7 +1057,7 @@ static VOID Em31_mv03_br(ENEMY_WORK* pEm)
     }
 }
 
-static VOID Em31_mv03(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em31_mv03(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     SVECTOR Sv0; // unused; kept to reserve this stack slot
     SVECTOR Sv1; // unused; kept to reserve this stack slot
@@ -1116,7 +1116,7 @@ static VOID Em31_mv04_br(ENEMY_WORK* pEm)
 {
 }
 
-static VOID Em31_mv04(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em31_mv04(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     PARTS_W* pP_ptr; // hand part; its Workm carries the hand matrix to Esp_call
     SVECTOR Sv0; // grab probe offset; later reused as the Esp_call offset
@@ -1463,7 +1463,7 @@ static VOID Em31_mv05_br1(ENEMY_WORK* pEm)
     }
 }
 
-static VOID Em31_mv05(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em31_mv05(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     switch (pEm->Routine_2)
     {
@@ -1508,7 +1508,7 @@ static VOID Em31_mv06_br(ENEMY_WORK* pEm)
 {
 }
 
-static VOID Em31_mv06(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em31_mv06(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     PARTS_W* pP_ptr; // hand part; its Workm carries the hand matrix to Esp_call
     SVECTOR Sv0; // claw hit probe offset; later reused as the Esp_call offset
@@ -1597,7 +1597,7 @@ static VOID Em31_mv07_br(ENEMY_WORK* pEm)
 {
 }
 
-static VOID Em31_mv07(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em31_mv07(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     PARTS_W* pP_ptr; // part that emits the effects
     SVECTOR Sv; // Esp_call offset
@@ -1744,7 +1744,7 @@ static VOID Em31_mv08_br(ENEMY_WORK* pEm)
     }
 }
 
-static VOID Em31_mv08(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em31_mv08(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     SHORT No; // combined into its single use
     ULONG Joint_move(); // block-scope declaration
@@ -1789,7 +1789,7 @@ static VOID Em31_mv09_br(ENEMY_WORK* pEm)
 {
 }
 
-static VOID Em31_mv09(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em31_mv09(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     SVECTOR Sv0; // hit probe offset; later reused as the Esp_call offset
     MATRIX M; // hand matrix from Em31_hand
@@ -2034,7 +2034,7 @@ static VOID Em31_mv0a_br(ENEMY_WORK* pEm)
 {
 }
 
-static VOID Em31_mv0a(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em31_mv0a(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     PARTS_W* pP_ptr; // part being animated or emitting effects
     SVECTOR Sv; // Esp_call offset
@@ -2446,7 +2446,7 @@ static VOID Em31_mv0b_br(ENEMY_WORK* pEm)
 {
 }
 
-static VOID Em31_mv0b(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em31_mv0b(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     PARTS_W* pP_ptr; // hand part; its Workm carries the hand matrix to Esp_call
     SVECTOR Sv0; // claw hit probe offset; later reused as the Esp_call offset
@@ -2582,7 +2582,7 @@ static VOID Em31_mv0c_br(ENEMY_WORK* pEm)
 {
 }
 
-static VOID Em31_mv0c(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em31_mv0c(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     SVECTOR Sv0; // unused; kept to reserve this stack slot
     SVECTOR Sv1; // unused; kept to reserve this stack slot
@@ -2632,7 +2632,7 @@ static VOID Em31_mv0c(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
             pP_ptr->Be_flg &= ~EM31_PARTS_BE_STOWED;
         }
 
-        if (Joint_move(pEm, pEm->pRoom_kan_t_ptr, pEm->pRoom_seq_t_ptr, 0x200))
+        if (Joint_move(pEm, (ULONGPTR)pEm->pRoom_kan_t_ptr, (ULONGPTR)pEm->pRoom_seq_t_ptr, 0x200))
         {
             pEm->Routine_2 = 2;
             *(ULONG*)&pEm->Move_no = 0x70001;
@@ -2661,7 +2661,7 @@ static VOID Em31_mv0c(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
         break;
 
     case 3:
-        if (Joint_move(pEm, pEm->pRoom_kan_t_ptr, pEm->pRoom_seq_t_ptr, 0x200))
+        if (Joint_move(pEm, (ULONGPTR)pEm->pRoom_kan_t_ptr, (ULONGPTR)pEm->pRoom_seq_t_ptr, 0x200))
         {
             pEm->Routine_2 = 4;
             *(ULONG*)&pEm->Move_no = 0x70001;
@@ -2716,7 +2716,7 @@ static INT Em31_Tume_color(ENEMY_WORK* pEm)
     }
 }
 
-static VOID Em31_Damage(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em31_Damage(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     SVECTOR Sv; // blood spray position, first emitter
     SVECTOR Sv0; // blood spray position, second emitter
@@ -3118,7 +3118,7 @@ static VOID Em31_mgdm(ENEMY_WORK* pEm)
     }
 }
 
-static VOID Em31_dm00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em31_dm00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     switch (pEm->Routine_2)
     {
@@ -3153,11 +3153,11 @@ static VOID Em31_dm00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em31_dm01(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em31_dm01(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
 }
 
-static VOID Em31_Die(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em31_Die(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     SVECTOR Sv; // unused; kept to reserve this stack slot
     MATRIX M; // unused; kept to reserve this stack slot
@@ -3165,7 +3165,7 @@ static VOID Em31_Die(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     Em31_die00(pEm, Kan, Seq);
 }
 
-static VOID Em31_die00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em31_die00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     SVECTOR Sv0; // unused; kept to reserve this stack slot
     SVECTOR Sv1; // unused; kept to reserve this stack slot
@@ -3330,25 +3330,25 @@ static VOID Em31_die00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em31_Scenario(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em31_Scenario(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     Em31_sce[pEm->Routine_1](pEm, Kan, Seq);
 }
 
-static VOID Em31_sce00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em31_sce00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
 }
 
-static VOID Em31_Dead(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em31_Dead(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
 }
 
-VOID EM_PLDAMEGE(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+VOID EM_PLDAMEGE(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     Pldamage_Em31_tbl[pEm->Routine_1](pEm, Kan, Seq);
 }
 
-static VOID Em31_pldm00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em31_pldm00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     switch (pEm->Routine_2)
     {
@@ -3369,12 +3369,12 @@ static VOID Em31_pldm00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-VOID EM_PLDIE(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+VOID EM_PLDIE(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     Pldie_Em31_tbl[pEm->Routine_1](pEm, Kan, Seq);
 }
 
-static VOID Em31_pldie00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em31_pldie00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     PARTS_W* pP_ptr; // part pointer handed to Esp_call
     SVECTOR Sv0; // Esp_call offset

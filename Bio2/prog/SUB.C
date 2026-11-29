@@ -41,15 +41,15 @@ VOID Vram_clr(USHORT x, USHORT y, USHORT w, USHORT h)
 
 VOID Memcpy(VOID* p, VOID* q, LONG r)
 {
-    register ULONG end_adr; // address one past the last destination byte
+    register ULONGPTR end_adr; // address one past the last destination byte
 
-    end_adr = (ULONG)((INT)p + r);
+    end_adr = (ULONGPTR)((LONGPTR)p + r);
     do
     {
         *(UCHAR*)p = *(UCHAR*)q;
-        p = (VOID*)((INT)p + 1);
-        q = (VOID*)((INT)q + 1);
-    } while ((ULONG)p < end_adr);
+        p = (VOID*)((LONGPTR)p + 1);
+        q = (VOID*)((LONGPTR)q + 1);
+    } while ((ULONGPTR)p < end_adr);
 }
 
 VOID Memclr(VOID* p, LONG r)
@@ -58,7 +58,7 @@ VOID Memclr(VOID* p, LONG r)
     {
         *(ULONG*)p = 0;
         r--;
-        p = (VOID*)((INT)p + 4);
+        p = (VOID*)((LONGPTR)p + 4);
     } while (r > 0);
 }
 
@@ -71,7 +71,7 @@ VOID Mapping_tim(ULONG* pTim_Adr)
     RECT* pRect;              // VRAM destination rect of the image data
     SHORT vram_x;             // destination X, wrapped into the second page row when Ctpage >= 16
 
-    OpenTIM(pTim_Adr);
+    OpenTIM((u_long*)pTim_Adr);
     pTim = ReadTIM(&Tim_image);
     pRect = pTim->prect;
     vram_base = G.Ctpage * 0x40;
@@ -122,7 +122,7 @@ ULONG Mapping_tmd(ULONG Mode, ULONG* pTmd_adr, ULONG Ctp, ULONG Ccl)
     pTmd_adr += 3;
     pTmd = pTmd_adr;
 
-    pPrim2 = (ULONG*)pTmd[6];
+    pPrim2 = (ULONG*)ADR32_PTR(pTmd[6]);
     Psize = 0;
 
     Ctp <<= 16;
@@ -132,7 +132,7 @@ ULONG Mapping_tmd(ULONG Mode, ULONG* pTmd_adr, ULONG Ctp, ULONG Ccl)
     {
         pNp = pTmd + 5;
 
-        pPrim = (ULONG*)pNp[i * 7 + 1];
+        pPrim = (ULONG*)ADR32_PTR(pNp[i * 7 + 1]);
         nPoly = pNp[i * 7];
         Length = (i & 1) + 3;
 
@@ -151,13 +151,13 @@ ULONG Mapping_tmd(ULONG Mode, ULONG* pTmd_adr, ULONG Ctp, ULONG Ccl)
     if (Mode == 0)
     {
         // relocate the primitive data into the Prim_work_buf scratch area (top at 0x8018FFF0)
-        pPrim = (ULONG*)(0x8018FFF0 - Psize);
+        pPrim = (ULONG*)(PSX_ADDR(0x8018FFF0) - Psize);
         memcpy16(pPrim, pPrim2, Psize);
 
         for (i = 0; i < nObj; i++)
         {
             pNp = pTmd + 5;
-            pNp[i * 7 + 1] = (ULONG)pPrim;
+            pNp[i * 7 + 1] = PTR_ADR32(pPrim);
             nPoly = pNp[i * 7];
             Length = (i & 1) + 3;
 
@@ -225,7 +225,7 @@ VOID Set_light(VECTOR* pV)
     auto UCHAR Col[4];               // attenuated RGBA of the light
     register LIGHT_CUT_DATA* pLight; // light data of the current cut
 
-    pLight = (G.pRoom)->pLight + G.SaveData.Cut_no;
+    pLight = ROOM_PTR(G.pRoom, pLight) + G.SaveData.Cut_no;
     for (i = 0; i < 3; i++)
     {
         if (pLight->Mode[i] == 0)
@@ -269,7 +269,7 @@ VOID Set_Light_data(ULONG No, VECTOR* pLig, UCHAR* pRgb)
     SHORT* pLm;             // row of LIGHTMATRIX for light No
     SHORT* pCm;             // column of COLORMATRIX for light No
 
-    pLight = (G.pRoom)->pLight + G.SaveData.Cut_no;
+    pLight = ROOM_PTR(G.pRoom, pLight) + G.SaveData.Cut_no;
     pLm = &LIGHTMATRIX.m[No][0];
     pCm = &COLORMATRIX.m[0][No];
     VectorNormal(pLig, &normVec);
@@ -408,7 +408,7 @@ static ULONG* pStack_bak;
 VOID SetSpadStack(VOID)
 {
     G.System_flg |= SYS_SPAD_STACK;
-#if defined(__mips__) || defined(__psx__) || defined(__R3000__)
+#if (defined(__mips__) || defined(__psx__) || defined(__R3000__)) && !defined(PLATFORM_PC)
     __asm__ volatile ("move $8, %0\n\tsw $29, 0($8)" : : "r"(&pStack_bak) : "$8", "memory");
     __asm__ volatile ("move $29, %0" : : "r"(0x1F8003FC));
 #endif
@@ -417,7 +417,7 @@ VOID SetSpadStack(VOID)
 VOID ResetSpadStack(VOID)
 {
     G.System_flg &= ~SYS_SPAD_STACK;
-#if defined(__mips__) || defined(__psx__) || defined(__R3000__)
+#if (defined(__mips__) || defined(__psx__) || defined(__R3000__)) && !defined(PLATFORM_PC)
     __asm__ volatile ("move $29, %0" : : "r"(pStack_bak));
 #endif
 }
@@ -425,7 +425,7 @@ VOID ResetSpadStack(VOID)
 VOID SetSpadStack2(VOID)
 {
     G.System_flg &= ~SYS_SPAD_STACK;
-#if defined(__mips__) || defined(__psx__) || defined(__R3000__)
+#if (defined(__mips__) || defined(__psx__) || defined(__R3000__)) && !defined(PLATFORM_PC)
     __asm__ volatile ("move $8, %0\n\tsw $29, 0($8)" : : "r"(&G.Sp_bak) : "$8", "memory");
     __asm__ volatile ("move $8, %0\n\tlw $29, 0($8)" : : "r"(&pStack_bak) : "$8");
 #endif
@@ -434,12 +434,12 @@ VOID SetSpadStack2(VOID)
 VOID ResetSpadStack2(VOID)
 {
     G.System_flg |= SYS_SPAD_STACK;
-#if defined(__mips__) || defined(__psx__) || defined(__R3000__)
+#if (defined(__mips__) || defined(__psx__) || defined(__R3000__)) && !defined(PLATFORM_PC)
     __asm__ volatile ("move $8, %0\n\tlw $29, 0($8)" : : "r"(&G.Sp_bak) : "$8");
 #endif
 }
 
-ULONG Get_work(VOID** p, ULONG Size)
+ULONGPTR Get_work(VOID** p, ULONG Size)
 {
     VOID* pFree;         // start of the block handed out
     MEMORY_MANAGE* pMem; // free Mem_man slot receiving the block
@@ -456,7 +456,7 @@ ULONG Get_work(VOID** p, ULONG Size)
         {
             pCmem_man++;
         } while (pCmem_man->pAddress != (VOID*)0);
-        return (ULONG)pCmem_man;
+        return (ULONGPTR)pCmem_man;
     }
     return 1;
 }

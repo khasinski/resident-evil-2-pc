@@ -14,15 +14,15 @@ VOID EM_MAIN(ENEMY_WORK* pEm)
     switch (pEm->Routine_0)
     {
     case 0:
-        Em2c_Init(pEm, pEm->pKan_t_ptr, pEm->pSeq_t_ptr);
+        Em2c_Init(pEm, (ULONGPTR)pEm->pKan_t_ptr, (ULONGPTR)pEm->pSeq_t_ptr);
         break;
 
     case 1:
-        Em2c_Move(pEm, pEm->pKan_t_ptr, pEm->pSeq_t_ptr);
+        Em2c_Move(pEm, (ULONGPTR)pEm->pKan_t_ptr, (ULONGPTR)pEm->pSeq_t_ptr);
     }
 }
 
-static VOID Em2c_Init(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em2c_Init(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     *(LONG*)&pEm->Routine_0 = 1;
     Joint_move(pEm, Kan, Seq, 0x1000);
@@ -34,7 +34,7 @@ static VOID Em2c_Init(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     Em2c_esp_set(pEm);
 }
 
-static VOID Em2c_Move(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em2c_Move(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     switch (pEm->Routine_1)
     {

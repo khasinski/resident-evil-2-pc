@@ -401,7 +401,7 @@ static VOID Em37_after(ENEMY_WORK* pEm)
     }
 }
 
-static VOID Em37_Init(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em37_Init(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register PARTS_W* pP_ptr;  // this enemy's parts array (tentacle segments)
     SVECTOR Sv;                // this slot's offset from the parent, rotated into world space
@@ -543,7 +543,7 @@ static VOID Em37_Init(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
 
     if (!pEm->Pos_y)
     {
-        G.pFree_work = (UCHAR*)G5s_Jh_init(pEm, (ULONG)G.pFree_work);
+        G.pFree_work = (UCHAR*)G5s_Jh_init(pEm, (ULONGPTR)G.pFree_work);
     }
 
     pEm->pTafter_func = Em37_after;
@@ -574,19 +574,19 @@ static VOID Em37_Init(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em37_Move(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em37_Move(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     Em37_Move_type[pEm->Type & 0x3F](pEm, Kan, Seq);
 }
 
-static VOID Em37_Move_type00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em37_Move_type00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     Em37_mv_br_type00[pEm->Routine_1](pEm);
 
     Em37_mv_type00[pEm->Routine_1](pEm, Kan, Seq);
 }
 
-static VOID Em37_Move_type01(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em37_Move_type01(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     Em37_mv_br_type01[pEm->Routine_1](pEm);
 
@@ -597,7 +597,7 @@ static VOID Em37_mv00_br(ENEMY_WORK* pEm)
 {
 }
 
-static VOID Em37_mv00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em37_mv00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register PARTS_W* pP_ptr;  // this enemy's parts array
 
@@ -619,7 +619,7 @@ static VOID Em37_mv01_br(ENEMY_WORK* pEm)
 {
 }
 
-static VOID Em37_mv01(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em37_mv01(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register PARTS_W* pP_ptr;  // this enemy's parts array
     register PARTS_W* pTa;     // player's parts (aim target)
@@ -697,7 +697,7 @@ static VOID Em37_mv02_br(ENEMY_WORK* pEm)
 {
 }
 
-static VOID Em37_mv02(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em37_mv02(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register PARTS_W* pP_ptr;  // this enemy's parts array
     register PARTS_W* pTa;     // player's parts (aim target)
@@ -908,7 +908,7 @@ static VOID Em37_mv03_br(ENEMY_WORK* pEm)
 {
 }
 
-static VOID Em37_mv03(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em37_mv03(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register PARTS_W* pP_ptr;  // this enemy's parts array
 
@@ -999,7 +999,7 @@ static VOID Em37_mv03(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
                 {
                     // the dead Kan parameter carries the Cdir_ck() result
                     Kan = Cdir_ck(pEm, &G.Player);
-                    *(LONG*)&G.Player.Routine_0 = ((~Kan & 1) << 8) + 5;
+                    *(LONG*)&G.Player.Routine_0 = (LONG)(((~Kan & 1) << 8) + 5);
 
                     if (pEm->L_pl > 6000)
                     {
@@ -1041,7 +1041,7 @@ static VOID Em37_mv04_br(ENEMY_WORK* pEm)
 {
 }
 
-static VOID Em37_mv04(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em37_mv04(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register PARTS_W* pTa;  // player's parts (aim target)
 
@@ -1072,7 +1072,7 @@ static VOID Em37_mv05_br(ENEMY_WORK* pEm)
 {
 }
 
-static VOID Em37_mv05(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em37_mv05(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register PARTS_W* pP_ptr;  // this enemy's parts array
     register PARTS_W* pTa;     // player's parts (aim target)
@@ -1120,7 +1120,7 @@ static VOID Em37_mv06_br(ENEMY_WORK* pEm)
 {
 }
 
-static VOID Em37_mv06(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em37_mv06(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register PARTS_W* pP_ptr;  // this enemy's parts array
 
@@ -1147,7 +1147,7 @@ static VOID Em37_mv07_br(ENEMY_WORK* pEm)
 {
 }
 
-static VOID Em37_mv07(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em37_mv07(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register PARTS_W* pTa;  // player's parts (aim target)
 
@@ -1172,7 +1172,7 @@ static VOID Em37_mv08_br(ENEMY_WORK* pEm)
 {
 }
 
-static VOID Em37_mv08(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em37_mv08(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register PARTS_W* pP_ptr;  // this enemy's parts array
     SVECTOR Sv0;               // unused; reserves a stack slot
@@ -1312,7 +1312,7 @@ static VOID Em37_mv09_br(ENEMY_WORK* pEm)
 {
 }
 
-static VOID Em37_mv09(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em37_mv09(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register PARTS_W* pP_ptr;  // this enemy's parts array
     register LONG X;           // summed segment z rotation, wrapped to 0..0xFFF to pick the shrink phase
@@ -1517,7 +1517,7 @@ static VOID Em37_mv0a_br(ENEMY_WORK* pEm)
 {
 }
 
-static VOID Em37_mv0a(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em37_mv0a(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register PARTS_W* pP_ptr;  // this enemy's parts array
 
@@ -1592,7 +1592,7 @@ static VOID Em37_mv0b_br(ENEMY_WORK* pEm)
 {
 }
 
-static VOID Em37_mv0b(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em37_mv0b(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register PARTS_W* pP_ptr;  // this enemy's parts array
     register LONG X;           // summed segment z rotation, wrapped to 0..0xFFF; also the size-scaling input
@@ -1694,7 +1694,7 @@ static VOID Em37_mv0b(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
             // the dead Kan parameter carries the Cdir_ck() result
             Pl_life_down(15, 1);
             Kan = Cdir_ck(pEm, &G.Player);
-            *(LONG*)&G.Player.Routine_0 = ((~Kan & 1) << 8) + 5;
+            *(LONG*)&G.Player.Routine_0 = (LONG)(((~Kan & 1) << 8) + 5);
 
             G.Player.Damage_cnt |= 0x80;
             G.Player.pEnemy_ptr = (ULONG*)pEm;
@@ -1853,7 +1853,7 @@ static VOID Em37_mv0c_br(ENEMY_WORK* pEm)
 {
 }
 
-static VOID Em37_mv0c(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em37_mv0c(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register PARTS_W* pP_ptr;  // this enemy's parts array
 
@@ -1917,7 +1917,7 @@ static VOID Em37_mv0d_br(ENEMY_WORK* pEm)
 {
 }
 
-static VOID Em37_mv0d(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em37_mv0d(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register PARTS_W* pP_ptr;  // this enemy's parts array
 
@@ -2035,7 +2035,7 @@ static VOID Em37_mv0e_br(ENEMY_WORK* pEm)
 {
 }
 
-static VOID Em37_mv0e(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em37_mv0e(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register PARTS_W* pP_ptr;  // this enemy's parts array
     SVECTOR Sv0;               // random spray-effect velocity jitter passed to Esp_call
@@ -2227,7 +2227,7 @@ static VOID Em37_mv0f_br(ENEMY_WORK* pEm)
 {
 }
 
-static VOID Em37_mv0f(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em37_mv0f(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register PARTS_W* pP_ptr;  // this enemy's parts array
 
@@ -2260,49 +2260,49 @@ static VOID Em37_mv0f(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em37_Damage(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em37_Damage(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     Em37_dm[pEm->Routine_1 - 1][pEm->Damage_no](pEm, Kan, Seq);
 }
 
-static VOID Em37_dm00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em37_dm00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
 }
 
-static VOID Em37_dm01(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em37_dm01(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
 }
 
-static VOID Em37_Die(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em37_Die(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     extern CODE_PTR Em37_die[][9];  // the dispatch table this block calls through
 
     Em37_die[pEm->Routine_1 - 1][pEm->Damage_no](pEm, Kan, Seq);
 }
 
-static VOID Em37_die00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em37_die00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
 }
 
-static VOID Em37_Scenario(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em37_Scenario(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     Em37_sce[pEm->Routine_1](pEm, Kan, Seq);
 }
 
-static VOID Em37_sce00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em37_sce00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
 }
 
-static VOID Em37_Dead(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em37_Dead(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
 }
 
-VOID PLDAMEGE_EM(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+VOID PLDAMEGE_EM(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     Pldamage_Em37_tbl[pEm->Routine_1](pEm, Kan, Seq);
 }
 
-static VOID Em37_pldm00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em37_pldm00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     MATRIX M;       // rotation facing the parent, used to build the knock-back velocity
     SVECTOR Sv0;    // facing angle (vy) then the knock-back speed vector (vx = 800)
@@ -2328,7 +2328,7 @@ static VOID Em37_pldm00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
         ApplyMatrixSV(&M, &Sv0, (SVECTOR*)&pEm->Spd_x);
 
     case 1:
-        pEm->Routine_2 += Joint_move(pEm, pEm->pKan_t_ptr, pEm->pSeq_t_ptr, 0x200);
+        pEm->Routine_2 += Joint_move(pEm, (ULONGPTR)pEm->pKan_t_ptr, (ULONGPTR)pEm->pSeq_t_ptr, 0x200);
 
         pEm->Pos_x += pEm->Spd_x;
         pEm->Pos_z += pEm->Spd_z;
@@ -2346,7 +2346,7 @@ static VOID Em37_pldm00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em37_pldm01(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em37_pldm01(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     switch (pEm->Routine_2)
     {
@@ -2412,7 +2412,7 @@ static VOID Em37_pldm01(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
         break;
 
     case 5:
-        if (Joint_move(pEm, pEm->pKan_t_ptr, pEm->pSeq_t_ptr, 0x10200))
+        if (Joint_move(pEm, (ULONGPTR)pEm->pKan_t_ptr, (ULONGPTR)pEm->pSeq_t_ptr, 0x10200))
         {
             *(LONG*)&pEm->Routine_0 = 1;
         }
@@ -2421,7 +2421,7 @@ static VOID Em37_pldm01(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     Add_speedXZ(pEm, 0x800);
 }
 
-static VOID func_801046AC(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID func_801046AC(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     MATRIX M;   // rotation facing the parent, used to build the knock-back velocity
     SVECTOR Sv; // facing angle (vy) then the knock-back speed vector (vx = 600)
@@ -2481,14 +2481,14 @@ static VOID func_801046AC(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
         break;
 
     case 4:
-        if (Joint_move(pEm, pEm->pKan_t_ptr, pEm->pSeq_t_ptr, 0x10200))
+        if (Joint_move(pEm, (ULONGPTR)pEm->pKan_t_ptr, (ULONGPTR)pEm->pSeq_t_ptr, 0x10200))
         {
             *(LONG*)&pEm->Routine_0 = 1;
         }
     }
 }
 
-static VOID Em37_pldm03(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em37_pldm03(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     MATRIX M;   // rotation facing the parent, used to build the knock-back velocity
     SVECTOR Sv; // facing angle (vy) then the knock-back speed vector (vx = 600)
@@ -2552,14 +2552,14 @@ static VOID Em37_pldm03(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
         break;
 
     case 4:
-        if (Joint_move(pEm, pEm->pKan_t_ptr, pEm->pSeq_t_ptr, 0x10200))
+        if (Joint_move(pEm, (ULONGPTR)pEm->pKan_t_ptr, (ULONGPTR)pEm->pSeq_t_ptr, 0x10200))
         {
             *(LONG*)&pEm->Routine_0 = 1;
         }
     }
 }
 
-VOID PLDIE_EM(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+VOID PLDIE_EM(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     Pldie_Em37_tbl[pEm->Routine_1](pEm, Kan, Seq);
 }
@@ -2581,7 +2581,7 @@ static VOID Em37_move(ENEMY_WORK* pEm, PARTS_W* pP_ptr)
     RotMatrix((SVECTOR*)&pP_ptr[3].Cdir_x, (MATRIX*)pP_ptr[3].M);
 }
 
-static ULONG G5s_Jh_init(ENEMY_WORK* pEm, ULONG Mem_top)
+static ULONGPTR G5s_Jh_init(ENEMY_WORK* pEm, ULONGPTR Mem_top)
 {
     Mem_top = Jh_set(pEm, pEm->pSin_parts_ptr, G5s_jh0_head, Mem_top);
     Mem_top = Jh_set(pEm, pEm->pSin_parts_ptr, G5s_jh1_head, Mem_top);
@@ -2699,7 +2699,7 @@ static ENEMY_WORK* EM37_Set_enemy_work(UCHAR Id, ENEMY_WORK* pMoto)
     register ENEMY_WORK** ppEm;     // table slot being scanned / claimed
     register ENEMY_WORK** pTmp;     // saved previous ppEnemy_end for rollback
     register GLOBAL* pG = &G;       // local alias for global G
-    register ULONG Mem_top;         // bump pointer into the free work memory
+    register ULONGPTR Mem_top;      // bump pointer into the free work memory
 
     i = 0x20;
 
@@ -2722,13 +2722,13 @@ static ENEMY_WORK* EM37_Set_enemy_work(UCHAR Id, ENEMY_WORK* pMoto)
         Flg = 1;
     }
 
-    Mem_top = (ULONG)pG->pFree_work;
+    Mem_top = (ULONGPTR)pG->pFree_work;
 
     *ppEm = (ENEMY_WORK*)Mem_top;
     pEm = (ENEMY_WORK*)Mem_top;
     Mem_top += sizeof(ENEMY_WORK);
 
-    if (Mem_top > 0x8018FFFF)
+    if (Mem_top > (EM_WORK_LIMIT - 1))
     {
         pEm->Be_flg = 0;
         if (Flg)

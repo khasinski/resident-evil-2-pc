@@ -36,12 +36,12 @@ typedef struct
 // dispatch table for Spl_Sp_Move, indexed [Id - 0x40][Routine_1]; defined below
 static VOID* Spl_sp[24][8];
 
-VOID Spl_Sp_Move(register ENEMY_WORK* pEm, register ULONG Kan, register ULONG Seq)
+VOID Spl_Sp_Move(register ENEMY_WORK* pEm, register ULONGPTR Kan, register ULONGPTR Seq)
 {
     ((CODE_PTR)(Spl_sp[pEm->Id - 0x40][pEm->Routine_1]))(pEm, Kan, Seq);
 }
 
-static VOID Spl_sp40_00(register ENEMY_WORK* pEm, register ULONG Kan, register ULONG Seq)
+static VOID Spl_sp40_00(register ENEMY_WORK* pEm, register ULONGPTR Kan, register ULONGPTR Seq)
 {
     register PARTS_W* pP_ptr;    // walking pointer to the part currently being updated
     SVECTOR Sv0;                 // offset passed to Esp_call for the blood spray effect
@@ -245,7 +245,7 @@ static VOID Spl_sp40_00(register ENEMY_WORK* pEm, register ULONG Kan, register U
         {
             G.pEnemy[3]->Routine_2 = 5;
         }
-        pEm->Routine_2 += (CHAR)Joint_move(pEm, (ULONG)Kan_t_ptr, (ULONG)Seq_t_ptr, 0x100);
+        pEm->Routine_2 += (CHAR)Joint_move(pEm, (ULONGPTR)Kan_t_ptr, (ULONGPTR)Seq_t_ptr, 0x100);
         break;
     case 2:
         pEm->Timer0 = 150;
@@ -341,7 +341,7 @@ static VOID* Spl_sp[24][8] =
     { 0, 0, 0, 0, 0, 0, 0, 0 },                      // 23 //
 };
 
-static VOID Spl_sp44_00(register ENEMY_WORK* pEm, register ULONG Kan, register ULONG Seq)
+static VOID Spl_sp44_00(register ENEMY_WORK* pEm, register ULONGPTR Kan, register ULONGPTR Seq)
 {
     register PARTS_W* pP_ptr;    // walking pointer to the part currently being updated
     SVECTOR Sv0;                 // offset passed to Esp_call for the blood spray effect
@@ -548,7 +548,7 @@ static VOID Spl_sp44_00(register ENEMY_WORK* pEm, register ULONG Kan, register U
         {
             G.pEnemy[3]->Routine_2 = 5;
         }
-        pEm->Routine_2 += (CHAR)Joint_move(pEm, (ULONG)Kan_t_ptr, (ULONG)Seq_t_ptr, 0x100);
+        pEm->Routine_2 += (CHAR)Joint_move(pEm, (ULONGPTR)Kan_t_ptr, (ULONGPTR)Seq_t_ptr, 0x100);
         break;
     case 2:
         pEm->Timer0 = 150;

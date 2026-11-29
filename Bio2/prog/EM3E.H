@@ -40,15 +40,15 @@ VOID EM_MAIN(ENEMY_WORK* pEm);
     sets up a freshly spawned enemy: clears its overlay work area, resets
     the shared joint-move pose, shadow, and flags
  */
-static VOID Em3e_init(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em3e_init(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // movement dispatch by Routine_1: advances the shared joint-move sequence until it finishes
-static VOID Em3e_move(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em3e_move(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // empty; unused wait routine
-static VOID Em3e_wait(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em3e_wait(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // empty; unused scenario routine
-static VOID Em3e_sce(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em3e_sce(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 #endif    // EM3E_H

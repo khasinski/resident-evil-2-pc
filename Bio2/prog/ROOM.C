@@ -238,11 +238,14 @@ VOID Set_room(VOID)
     register tagGLOBAL* pG = &G;    // local alias for global game state G
     register ULONG i;    // loop counter
     register ULONG Size;            // value returned by Cd_read for the RDT, added to pFree_work
-    register ULONG* pRcut;          // walks the room header's pointer table while relocating entries
+    register ULONG* pRcut;          // walks the room header's pointer words while relocating entries
     register ENEMY_WORK* pEm;       // the player work area, viewed as an enemy work
     register ENEMY_WORK** ppEm;     // walks the enemy pointer table while resetting slots
     register UCHAR old_pl_id;       // player id before the change, selects whether life is restored
 
+#if defined(PLATFORM_PC)
+    printf("[room] Set_room stage %d room %02X\n", pG->SaveData.Stage_no, pG->SaveData.Room_no);
+#endif
     pEm = (ENEMY_WORK*)&pG->Player;
     pG->Rbj_set_flg = 0;
     pG->Player.pOn_om = (OBJ_MODEL_WORK*)0;
@@ -323,10 +326,10 @@ VOID Set_room(VOID)
     {
         pG->Dummy8[0] = (UCHAR)pG->SaveData.Stage_no;
         // Dummy8[0] is read back here (lbu masks to 0xFF) rather than re-masking Stage_no directly
-        Cd_read((ULONG)pG->Dummy8[0] + ST1_FONT_TIM, ((ULONG*)0x801BFA14), 1, (UCHAR*)"FONT TIM");
+        Cd_read((ULONG)pG->Dummy8[0] + ST1_FONT_TIM, ((ULONG*)PSX_ADDR(0x801BFA14)), 1, (UCHAR*)"FONT TIM");
         // Ctpage (low byte) and Cclut (high byte) are stored together as one halfword
         *(USHORT*)&G.Ctpage = 0x001D;
-        Mapping_tim(((ULONG*)0x801BFA14));
+        Mapping_tim(((ULONG*)PSX_ADDR(0x801BFA14)));
         Task_sleep(1);
         Pl_set_packet();
     }
@@ -346,6 +349,31 @@ VOID Set_room(VOID)
     }
 
     // relocate room-internal pointers (non-null entries) to absolute addresses
+#if defined(PLATFORM_PC)
+    // PC port: the header words stay 32-bit; they become game addresses of the RDT buffer
+    pRcut = &(pG->pRoom)->pEdt0;
+    do
+    {
+        if (*pRcut != 0)
+        {
+            *pRcut += PTR_ADR32(pG->pRoom);
+        }
+        pRcut++;
+    } while (pRcut < (ULONG*)(pG->pRoom)->Cut);
+
+    for (i = 0; i < (pG->pRoom)->nCut; i++)
+    {
+        ROOM_PTR(pG->pRoom, pRcut)[i].pSp += PTR_ADR32(pG->pRoom);
+    }
+
+    pG->pFree_work += Size;
+
+    for (i = 0; i < (pG->pRoom)->nOmodel; i++)
+    {
+        ROOM_PTR(pG->pRoom, pOmodel)[i].Tim_adr += PTR_ADR32(pG->pRoom);
+        ROOM_PTR(pG->pRoom, pOmodel)[i].Tmd_adr += PTR_ADR32(pG->pRoom);
+    }
+#else
     pRcut = &(pG->pRoom)->pEdt0;
     do
     {
@@ -369,6 +397,7 @@ VOID Set_room(VOID)
         (pG->pRoom)->pOmodel[i].Tim_adr = (ULONG*)((INT)(pG->pRoom)->pOmodel[i].Tim_adr + (INT)pG->pRoom);
         (pG->pRoom)->pOmodel[i].Tmd_adr = (ULONG*)((INT)(pG->pRoom)->pOmodel[i].Tmd_adr + (INT)pG->pRoom);
     }
+#endif
 
     Cut_change((INT)pG->SaveData.Cut_no);
     Esp_init_R();
@@ -376,9 +405,9 @@ VOID Set_room(VOID)
     Sce_model_init();
     Snd_bgm_play_ck();
 
-    if ((pG->pRoom)->pVb0 != (ULONG*)0)
+    if (ROOM_PTR(pG->pRoom, pVb0) != (ULONG*)0)
     {
-        pG->pFree_work = (UCHAR*)(pG->pRoom)->pVb0;
+        pG->pFree_work = (UCHAR*)ROOM_PTR(pG->pRoom, pVb0);
     }
 
     pG->pEm = (ENEMY_WORK*)&pG->Player;
@@ -419,17 +448,17 @@ VOID Replace_rdt(VOID)
     ULONG Adj;       // bytes the tail of the RDT shifts down by after compaction
     ULONG Ent_no;    // index of the entry being examined
 
-    if (!pG->pRoom->pRbj)
+    if (!ROOM_PTR(pG->pRoom, pRbj))
     {
         return;
     }
 
-    Dst_ofs = *(ULONG*)((ULONG)pG->pRoom->pRbj + pG->pRoom->pRbj[0]);
-    Rbj_num = pG->pRoom->pRbj[1];
+    Dst_ofs = *(ULONG*)((ULONGPTR)ROOM_PTR(pG->pRoom, pRbj) + ROOM_PTR(pG->pRoom, pRbj)[0]);
+    Rbj_num = ROOM_PTR(pG->pRoom, pRbj)[1];
 
     for (Keep_num = Ent_no = 0; Ent_no < Rbj_num; Ent_no++)
     {
-        Ent_ofs = *(ULONG*)((Ent_no * sizeof(RBJ_ENTRY)) + (ULONG)pG->pRoom->pRbj + pG->pRoom->pRbj[0]);
+        Ent_ofs = *(ULONG*)((Ent_no * sizeof(RBJ_ENTRY)) + (ULONGPTR)ROOM_PTR(pG->pRoom, pRbj) + ROOM_PTR(pG->pRoom, pRbj)[0]);
 
         if (!(pG->Rbj_set_flg & 0x80000000))
         {
@@ -440,28 +469,28 @@ VOID Replace_rdt(VOID)
 
                 if (Ent_no == Rbj_num - 1)
                 {
-                    Size = pG->pRoom->pRbj[0] - Ent_ofs;
+                    Size = ROOM_PTR(pG->pRoom, pRbj)[0] - Ent_ofs;
                 }
                 else
                 {
-                    Next_ofs = *(ULONG*)((Ent_no * sizeof(RBJ_ENTRY)) + (ULONG)pG->pRoom->pRbj + pG->pRoom->pRbj[0] + 12);
+                    Next_ofs = *(ULONG*)((Ent_no * sizeof(RBJ_ENTRY)) + (ULONGPTR)ROOM_PTR(pG->pRoom, pRbj) + ROOM_PTR(pG->pRoom, pRbj)[0] + 12);
                     Size = Next_ofs - Ent_ofs;
                 }
 
                 Diff = Ent_ofs - Dst_ofs;
-                Memcpy((UCHAR*)pG->pRoom->pRbj + Dst_ofs, (UCHAR*)pG->pRoom->pRbj + Ent_ofs, Size);
+                Memcpy((UCHAR*)ROOM_PTR(pG->pRoom, pRbj) + Dst_ofs, (UCHAR*)ROOM_PTR(pG->pRoom, pRbj) + Ent_ofs, Size);
 
-                *(ULONG*)((Keep_num * sizeof(RBJ_ENTRY)) + (ULONG)pG->pRoom->pRbj + pG->pRoom->pRbj[0]) = *(ULONG*)((Ent_no * sizeof(RBJ_ENTRY)) + (ULONG)pG->pRoom->pRbj + pG->pRoom->pRbj[0]) - Diff;
-                *(ULONG*)(pG->pRoom->pRbj[0] + ((Keep_num * sizeof(RBJ_ENTRY)) + (ULONG)pG->pRoom->pRbj) + 4) = *(ULONG*)(pG->pRoom->pRbj[0] + ((Ent_no * sizeof(RBJ_ENTRY)) + (ULONG)pG->pRoom->pRbj) + 4) - Diff;
+                *(ULONG*)((Keep_num * sizeof(RBJ_ENTRY)) + (ULONGPTR)ROOM_PTR(pG->pRoom, pRbj) + ROOM_PTR(pG->pRoom, pRbj)[0]) = *(ULONG*)((Ent_no * sizeof(RBJ_ENTRY)) + (ULONGPTR)ROOM_PTR(pG->pRoom, pRbj) + ROOM_PTR(pG->pRoom, pRbj)[0]) - Diff;
+                *(ULONG*)(ROOM_PTR(pG->pRoom, pRbj)[0] + ((Keep_num * sizeof(RBJ_ENTRY)) + (ULONGPTR)ROOM_PTR(pG->pRoom, pRbj)) + 4) = *(ULONG*)(ROOM_PTR(pG->pRoom, pRbj)[0] + ((Ent_no * sizeof(RBJ_ENTRY)) + (ULONGPTR)ROOM_PTR(pG->pRoom, pRbj)) + 4) - Diff;
             }
 
             if (Ent_no != Rbj_num - 1)
             {
-                Next_ofs = *(ULONG*)((Ent_no * sizeof(RBJ_ENTRY)) + (ULONG)pG->pRoom->pRbj + pG->pRoom->pRbj[0] + 8) - Ent_ofs;
+                Next_ofs = *(ULONG*)((Ent_no * sizeof(RBJ_ENTRY)) + (ULONGPTR)ROOM_PTR(pG->pRoom, pRbj) + ROOM_PTR(pG->pRoom, pRbj)[0] + 8) - Ent_ofs;
             }
             else
             {
-                Next_ofs = pG->pRoom->pRbj[0] - Ent_ofs;
+                Next_ofs = ROOM_PTR(pG->pRoom, pRbj)[0] - Ent_ofs;
             }
             Dst_ofs += Next_ofs;
 
@@ -470,22 +499,32 @@ VOID Replace_rdt(VOID)
         pG->Rbj_set_flg <<= 1;
     }
 
-    Memcpy((UCHAR*)pG->pRoom->pRbj + Dst_ofs, (UCHAR*)pG->pRoom->pRbj + pG->pRoom->pRbj[0], Keep_num * sizeof(RBJ_ENTRY));
+    Memcpy((UCHAR*)ROOM_PTR(pG->pRoom, pRbj) + Dst_ofs, (UCHAR*)ROOM_PTR(pG->pRoom, pRbj) + ROOM_PTR(pG->pRoom, pRbj)[0], Keep_num * sizeof(RBJ_ENTRY));
 
-    pG->pRoom->pRbj[0] = Dst_ofs;
+    ROOM_PTR(pG->pRoom, pRbj)[0] = Dst_ofs;
     Dst_ofs += Keep_num * sizeof(RBJ_ENTRY);
-    pG->pRoom->pRbj[1] = Keep_num;
+    ROOM_PTR(pG->pRoom, pRbj)[1] = Keep_num;
 
-    Adj = (ULONG)pG->pRoom->pEdt0 - ((ULONG)pG->pRoom->pRbj + Dst_ofs);
-    Memcpy((UCHAR*)pG->pRoom->pRbj + Dst_ofs, pG->pRoom->pEdt0, (ULONG)pG->pRoom->pVb0 - (ULONG)pG->pRoom->pEdt0);
+    Adj = (ULONG)((ULONGPTR)ROOM_PTR(pG->pRoom, pEdt0) - ((ULONGPTR)ROOM_PTR(pG->pRoom, pRbj) + Dst_ofs));
+    Memcpy((UCHAR*)ROOM_PTR(pG->pRoom, pRbj) + Dst_ofs, ROOM_PTR(pG->pRoom, pEdt0), (LONG)((ULONGPTR)ROOM_PTR(pG->pRoom, pVb0) - (ULONGPTR)ROOM_PTR(pG->pRoom, pEdt0)));
 
-    pG->pRoom->pEdt0 = (ULONG*)((ULONG)pG->pRoom->pEdt0 - Adj);
-    pG->pRoom->pVh0 = (ULONG*)((ULONG)pG->pRoom->pVh0 - Adj);
+    ROOM_SET(pG->pRoom, pEdt0, (ULONG*)((ULONGPTR)ROOM_PTR(pG->pRoom, pEdt0) - Adj));
+    ROOM_SET(pG->pRoom, pVh0, (ULONG*)((ULONGPTR)ROOM_PTR(pG->pRoom, pVh0) - Adj));
 
-    pG->pFree_work = (UCHAR*)((ULONG)pG->pRoom->pVb0 - Adj);
+    pG->pFree_work = (UCHAR*)((ULONGPTR)ROOM_PTR(pG->pRoom, pVb0) - Adj);
 
     Snd_sys_pset();
 }
+
+// G.pEnemy[Id + 0x12] is Em_move_tbl[Id - 0x10] (pEnemy[34] is followed by Em_move_tbl in GLOBAL).
+// PC port: its entries are PS1 enemy-overlay bank addresses, resolved by psx_em_resolve
+// (pc/src/em_ovl.c); calling them directly runs the PS1 R3000 code in the bank.
+#if defined(PLATFORM_PC)
+#define EM_CALL_INIT(pEm) do { EM_ROUTINE f_ = (EM_ROUTINE)psx_em_resolve(G.pEnemy[(pEm)->Id + 0x12]); \
+                               psx_check_fn((VOID*)f_, "enemy init Id", (pEm)->Id); if (f_) f_(pEm); } while (0)
+#else
+#define EM_CALL_INIT(pEm) ((EM_ROUTINE)G.pEnemy[(pEm)->Id + 0x12])(pEm)
+#endif
 
 VOID Em_init_move(VOID)
 {
@@ -522,14 +561,14 @@ VOID Em_init_move(VOID)
                 pEm->Type = Type_save & 0x7FFF;
                 Type_hi = Type_save & 0x8000;
                 Timer0_save = pEm->Timer0;
-                ((EM_ROUTINE)G.pEnemy[pEm->Id + 0x12])(pEm);
+                EM_CALL_INIT(pEm);
                 if ((INT)Timer0_save != 0)
                 {
                     Routine = (((INT)Timer0_save & 0xFF00U) - 0x100) | 4;
                     *(UINT*)&pEm->Routine_0 = Routine; // Routine_0 to Routine_3 are the four bytes of Routine
                     pEm->Move_no = (UCHAR)Timer0_save;
                     pEm->Sce_flg = pEm->Timer1;
-                    ((EM_ROUTINE)G.pEnemy[pEm->Id + 0x12])(pEm);
+                    EM_CALL_INIT(pEm);
                 }
                 pEm->Type |= Type_hi;
             }

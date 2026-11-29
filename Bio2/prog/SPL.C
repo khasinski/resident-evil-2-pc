@@ -272,7 +272,7 @@ static VOID Spl_mv00(register ENEMY_WORK* pEm)
 {
 }
 
-static VOID Spl_Init(register ENEMY_WORK* pEm, register ULONG Kan, register ULONG Seq)
+static VOID Spl_Init(register ENEMY_WORK* pEm, register ULONGPTR Kan, register ULONGPTR Seq)
 {
     PARTS_W* pParts;        // this enemy's parts array
     USHORT parts0_pos_y;    // part 0 base height for this Id, taken from parts0_y_tbl
@@ -478,7 +478,7 @@ static VOID Spl_Init(register ENEMY_WORK* pEm, register ULONG Kan, register ULON
     pEm->Atd[0].At_d = (atd_tbl.at - 0x40)[pEm->Id];
     pEm->Atd[0].W = (atd_tbl.at - 0x40)[pEm->Id];
     pEm->Atd[0].D = (atd_tbl.at - 0x40)[pEm->Id];
-    Kage_work_set((ULONG*)&pEm->pKage_work, 0, (INT)(kage_tbl.lo - 0x40)[pEm->Id] | ((INT)(kage_tbl.hi - 0x40)[pEm->Id] << 16), 0, (VECTOR*)pEm->pSin_parts_ptr->Workm.t);
+    Kage_work_set(&pEm->pKage_work, 0, (INT)(kage_tbl.lo - 0x40)[pEm->Id] | ((INT)(kage_tbl.hi - 0x40)[pEm->Id] << 16), 0, (VECTOR*)pEm->pSin_parts_ptr->Workm.t);
     pEm->Type |= 0x1000;
     if ((pEm->Type & 0x400) != 0)
     {
@@ -648,7 +648,7 @@ static VOID Spl_in41(register ENEMY_WORK* pEm)
     pEm->pTafter_func = Aida_after;
     if ((pEm->Type & 0x80) == 0)
     {
-        G.pFree_work = (UCHAR*)Aida_Jh_init(pEm, (ULONG)G.pFree_work);
+        G.pFree_work = (UCHAR*)Aida_Jh_init(pEm, (ULONGPTR)G.pFree_work);
     }
     pEm->Type |= 0x80;
     if ((G.Status_flg & STAT_SUB_PLAYER) != 0)
@@ -879,7 +879,7 @@ static VOID Spl_in_jelly_hair(register ENEMY_WORK* pEm)
     pEm->pTafter_func = Aida_after;
     if ((pEm->Type & 0x80) == 0)
     {
-        G.pFree_work = (UCHAR*)Pl_jh_init(pEm, (ULONG)G.pFree_work);
+        G.pFree_work = (UCHAR*)Pl_jh_init(pEm, (ULONGPTR)G.pFree_work);
     }
     SPL_FREE(pEm)->Flg = 0;
     SPL_FREE(pEm)->Timer4 = 0;
@@ -932,22 +932,22 @@ static VOID Spl_in00(register ENEMY_WORK* pEm)
 {
 }
 
-static VOID Spl_Damage(register ENEMY_WORK* pEm, register ULONG Kan, register ULONG Seq)
+static VOID Spl_Damage(register ENEMY_WORK* pEm, register ULONGPTR Kan, register ULONGPTR Seq)
 {
     ((CODE_PTR)(Spl_dm[pEm->Routine_1]))(pEm, Kan, Seq);
 }
 
-static VOID Spl_Die(register ENEMY_WORK* pEm, register ULONG Kan, register ULONG Seq)
+static VOID Spl_Die(register ENEMY_WORK* pEm, register ULONGPTR Kan, register ULONGPTR Seq)
 {
     ((CODE_PTR)(Spl_die[pEm->Routine_1]))(pEm, Kan, Seq);
 }
 
-static VOID Spl_Dead(register ENEMY_WORK* pEm, register ULONG Kan, register ULONG Seq)
+static VOID Spl_Dead(register ENEMY_WORK* pEm, register ULONGPTR Kan, register ULONGPTR Seq)
 {
     ((CODE_PTR)(Spl_dead[pEm->Routine_1]))(pEm, Kan, Seq);
 }
 
-static VOID Spl_dead00(register ENEMY_WORK* pEm, register ULONG Kan, register ULONG Seq)
+static VOID Spl_dead00(register ENEMY_WORK* pEm, register ULONGPTR Kan, register ULONGPTR Seq)
 {
 }
 

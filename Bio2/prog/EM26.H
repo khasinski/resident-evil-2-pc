@@ -39,103 +39,103 @@ VOID EM_MAIN(ENEMY_WORK* pEm);
     sets up a freshly spawned enemy: clears its work area, picks its
     attack box and initial speed by type, and places its shadow
 */
-static VOID Em26_Init(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em26_Init(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     dispatches to the current movement sub-routine
 */
-static VOID Em26_Move(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em26_Move(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     idle movement: keeps the joints posed without advancing
 */
-static VOID Em26_Mv_dummy(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em26_Mv_dummy(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     walking movement: chases the target, checks the catch distance, and
     vibrates the pad when the player is cornered nearby
 */
-static VOID Em26_Mv_walk(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em26_Mv_walk(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     walk sub-state 0: picks the next pause timer and turn direction,
     and may switch targets while scenario mode is active
 */
-static VOID Em26_Mv_walk00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em26_Mv_walk00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     walk sub-state 1: turns toward the target and counts down the walk timer
 */
-static VOID Em26_Mv_walk10(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em26_Mv_walk10(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     falling movement: accelerates downward until it lands on ground or water
 */
-static VOID Em26_Mv_fall(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em26_Mv_fall(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     jump-attack movement: leaps, checks for a bite hit, and lands
 */
-static VOID Em26_Mv_jump(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em26_Mv_jump(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     swimming movement: chases the target through water, leaving a
     trail of blood while submerged
 */
-static VOID Em26_Mv_swim(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em26_Mv_swim(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     damage reaction: no special reaction for this enemy
 */
-static VOID Em26_Damage(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em26_Damage(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     damage sub-state 0: no special reaction for this enemy
 */
-static VOID Em26_dm00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em26_dm00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     damage sub-state 1: no special reaction for this enemy
 */
-static VOID Em26_dm01(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em26_dm01(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     damage sub-state 2: no special reaction for this enemy
 */
-static VOID Em26_dm02(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em26_dm02(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     picks between the two death sequences by whether the enemy is over
     ground or water, or already mid-jump
 */
-static VOID Em26_Die(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em26_Die(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     death on land or mid-jump: flattens the shadow primitives (or marks
     it floating), plays the death sound, spawns blood, then frees the work
 */
-static VOID Em26_Die00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em26_Die00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     death in water: sinks and tumbles until clear of the ground/water
     band, then frees the work
 */
-static VOID Em26_Die10(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em26_Die10(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     scenario reaction: no special reaction for this enemy
 */
-static VOID Em26_Scenario(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em26_Scenario(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     dead-state update: no special reaction for this enemy
 */
-static VOID Em26_Dead(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em26_Dead(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     player-damage reaction: no special reaction for this enemy
 */
-VOID PLDAMAGE_EM(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+VOID PLDAMAGE_EM(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     checks whether this enemy can bite the given player (0 = main,

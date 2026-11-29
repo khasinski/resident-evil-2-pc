@@ -32,7 +32,11 @@ VOID Psp_init1(VOID)
     TSPRT* pPrim1;  // start of the second primitive buffer; reused as the base of the new free work pointer
 
     pPsp_prim[0] = (TSPRT*)G.pFree_work;
+#if defined(PLATFORM_PC)
+    pPrim1 = (TSPRT*)G.pFree_work + G.pRoom->nSprite_max;    // PC port: TSPRT is larger than the PS1's 0x20 bytes
+#else
     pPrim1 = (TSPRT*)(G.pFree_work + (UINT)G.pRoom->nSprite_max * 0x20);
+#endif
     pPsp_prim[1] = pPrim1;
     G.pFree_work = (UCHAR*)(pPrim1 + G.pRoom->nSprite_max);
 }
@@ -57,7 +61,7 @@ VOID Psp_set(VOID)
     register ULONG grp_cnt;    // groups left, also the group id stored in each sprite
     register ULONG* pPrim;    // word pointer into the primitive being written
 
-    pGrp = (UCHAR*)G.pRoom->pRcut[G.SaveData.Cut_no].pSp;
+    pGrp = (UCHAR*)ADR32_PTR(ROOM_PTR(G.pRoom, pRcut)[G.SaveData.Cut_no].pSp);
 
     if (*(ULONG*)pGrp == 0xFFFFFFFF)
     {
@@ -113,6 +117,21 @@ VOID Psp_set(VOID)
             }
 
             // both primitive buffers get the same sprite: word 1 is the 0x65 textured sprite command with neutral RGB, word 2 xy, word 3 uv, word 4 wh
+#if defined(PLATFORM_PC)
+            // PC port: PsyZ's tag is 16 bytes, so the sprite words are addressed by field
+            {
+                INT k;
+                for (k = 0; k < 2; k++)
+                {
+                    SPRT* s = &pPsp_prim[k][idx].sprt;
+                    *(ULONG*)&s->r0 = 0x65808080;
+                    *(ULONG*)&s->x0 = xy;
+                    *(ULONG*)&s->u0 = uvc;
+                    *(ULONG*)&s->w = wh;
+                }
+                (VOID)pPrim;
+            }
+#else
             pPrim = (ULONG*)&pPsp_prim[0][idx].sprt;
             pPrim[1] = 0x65808080;
             pPrim[2] = xy;
@@ -123,6 +142,7 @@ VOID Psp_set(VOID)
             pPrim[2] = xy;
             pPrim[3] = uvc;
             pPrim[4] = wh;
+#endif
         } while (spr_cnt);
         pGrp += 8;
         grp_cnt--;

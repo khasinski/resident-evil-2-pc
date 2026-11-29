@@ -227,7 +227,7 @@ VOID EM_MAIN(ENEMY_WORK* pEm)
     Oba_set_ofs(pEm, &G.pEm->Pos_x);
 }
 
-static VOID Em29_Init(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em29_Init(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register PARTS_W* pParts;   // this roach's own part array (pSin_parts_ptr)
 
@@ -294,7 +294,7 @@ static VOID Em29_Init(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     Em29_vib_cnt = 0;
 }
 
-static VOID Em29_Move(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em29_Move(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     Em29_mv_br[pEm->Routine_1](pEm);
     Em29_mv[pEm->Routine_1](pEm, Kan, Seq);
@@ -304,7 +304,7 @@ static VOID Em29_taiki_br(ENEMY_WORK* pEm)
 {
 }
 
-static VOID Em29_taiki(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em29_taiki(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     EF->Attribute |= EM29_ATTR_FLYING;
 
@@ -341,7 +341,7 @@ static VOID Em29_run_br(ENEMY_WORK* pEm)
 {
 }
 
-static VOID Em29_run(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em29_run(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     SVECTOR Spd;   // forward speed vector, rotated into world space by Cdir_y
     SHORT Ck;      // signed turn step from Goto01_ck toward Dest_dir; 0 once facing it
@@ -410,7 +410,7 @@ static VOID Em29_fly_br(ENEMY_WORK* pEm)
 {
 }
 
-static VOID Em29_fly(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em29_fly(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register PARTS_W* pParts;   // this roach's own part array (pSin_parts_ptr)
     register LONG z;            // Z offset from the orbit centre (-25200)
@@ -584,7 +584,7 @@ static VOID Em29_hold_br(ENEMY_WORK* pEm)
 {
 }
 
-static VOID Em29_hold(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em29_hold(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register PARTS_W* pParts;   // player's part array, the roach attaches to one of its parts
     register HOLD_TBL* pH;      // grab-point entry for the current target slot
@@ -645,7 +645,7 @@ static VOID Em29_fall_br(ENEMY_WORK* pEm)
 {
 }
 
-static VOID Em29_fall(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em29_fall(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register SHORT Gnd;                                  // ground height under the roach, capped by Ground_in_pos
     register PARTS_W* pParts = pEm->pSin_parts_ptr;      // this roach's own part array
@@ -742,7 +742,7 @@ static VOID Em29_die_ck(ENEMY_WORK* pEm)
     }
 }
 
-static VOID Em29_Die(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em29_Die(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     if (pEm->Routine_1 != 0xFF)
     {
@@ -754,15 +754,15 @@ static VOID Em29_Die(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     Em29_die[pEm->Damage_no](pEm, Kan, Seq);
 }
 
-static VOID Em29_Scenario(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em29_Scenario(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
 }
 
-static VOID Em29_Dead(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em29_Dead(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
 }
 
-static VOID Em29_die0(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em29_die0(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register PARTS_W* pParts;   // this roach's own part array (pSin_parts_ptr)
     register SHORT Gnd;         // ground height under the roach, capped by Ground_in_pos
@@ -825,7 +825,7 @@ static VOID Em29_die0(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em29_die1(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em29_die1(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     SVECTOR Svec;               // Esp_call spawn position (roach position at death)
     register PARTS_W* pParts;   // this roach's own part array (pSin_parts_ptr)
@@ -850,7 +850,7 @@ static VOID Em29_die1(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-VOID EM_PLDM(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+VOID EM_PLDM(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register ULONG D0;   // 1 when G.Player.Id == 15 (selects Em29_Pl0f), else 0
 
@@ -859,7 +859,7 @@ VOID EM_PLDM(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     Em29_pldm_tbl[D0](pEm, Kan, Seq);
 }
 
-static VOID Em29_Pl00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em29_Pl00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     switch (pEm->Routine_2)
     {
@@ -881,7 +881,7 @@ static VOID Em29_Pl00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em29_Pl0f(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em29_Pl0f(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     switch (pEm->Routine_2)
     {
@@ -891,7 +891,7 @@ static VOID Em29_Pl0f(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
         pEm->Routine_2++;
 
     case 1:
-        Joint_move(pEm, pEm->pRoom_kan_t_ptr, pEm->pRoom_seq_t_ptr, 0x400);
+        Joint_move(pEm, (ULONGPTR)pEm->pRoom_kan_t_ptr, (ULONGPTR)pEm->pRoom_seq_t_ptr, 0x400);
     }
 }
 

@@ -31,7 +31,7 @@ extern MATRIX GsIDMATRIX;            // identity matrix used by the ESP calls
 extern VOID Pad_vib_set0();          // controller vibration: sets pattern 0
 extern VOID Pad_vib_set1();          // controller vibration: sets pattern 1
 extern VOID Pad_vib_fade_set();      // controller vibration: sets a fading pattern
-extern ULONG Jh_set();       // builds a joint-shape (jh) entry from its head table
+extern ULONGPTR Jh_set();       // builds a joint-shape (jh) entry from its head table
 extern UCHAR Rnd();          // returns a random byte
 extern VOID Goto00(ENEMY_WORK* pEm, LONG Vec_x, LONG Vec_z, SHORT Add_dir);  // turns toward and moves to a point
 extern VOID Goto01(ENEMY_WORK* pEm, SHORT Dir, SHORT Add_dir);               // turns toward a direction
@@ -47,7 +47,7 @@ VOID Em12a(ENEMY_WORK* pEm);
 /*
     dispatches the player-damage callback for the enemy's current attack
 */
-VOID Em12a_Pldamage(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+VOID Em12a_Pldamage(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     advances the joint-shape (Ty_Jh) simulation after the main pose update
@@ -58,13 +58,13 @@ static VOID Em2a_after(ENEMY_WORK* pEm);
     sets up a 2A enemy: life table selection, attack box, joint-shape
     data and neck tracking
 */
-static VOID Em2a_Init(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em2a_Init(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     runs the current move sub-state's break/move pair, then flips the
     motion buffer
 */
-static VOID Em2a_Move(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em2a_Move(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     decides whether to switch the enemy into an attack routine, based on
@@ -81,7 +81,7 @@ static VOID Em2a_damage_ck(ENEMY_WORK* pEm);
 /*
     applies a pending weapon hit, then dispatches the damage reaction routine
 */
-static VOID Em2a_Damage(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em2a_Damage(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     clears the pending damage-reaction state before death
@@ -91,17 +91,17 @@ static VOID Em2a_die_ck(ENEMY_WORK* pEm);
 /*
     dispatches the death reaction routine
 */
-static VOID Em2a_Die(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em2a_Die(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     unused: no scenario routine
 */
-static VOID Em2a_Scenario(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em2a_Scenario(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     unused: no dead routine
 */
-static VOID Em2a_Dead(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em2a_Dead(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     idle break: does nothing
@@ -111,7 +111,7 @@ static VOID Em2a_taiki_br(ENEMY_WORK* pEm);
 /*
     idle: does nothing
 */
-static VOID Em2a_taiki(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em2a_taiki(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     walk break: does nothing
@@ -122,7 +122,7 @@ static VOID Em2a_walk_br(ENEMY_WORK* pEm);
     walks the enemy toward its destination, escaping walls, until close
     enough to switch to a run
 */
-static VOID Em2a_walk(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em2a_walk(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     walk-fast break: does nothing
@@ -133,7 +133,7 @@ static VOID Em2a_walkf_br(ENEMY_WORK* pEm);
     runs the enemy toward its destination, escaping walls, until close
     enough to switch to a walk
 */
-static VOID Em2a_walkf(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em2a_walkf(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     close-attack break: does nothing
@@ -143,7 +143,7 @@ static VOID Em2a_att_c_br(ENEMY_WORK* pEm);
 /*
     performs the close attack, applying damage and a kill-grab on a lethal hit
 */
-static VOID Em2a_att_c(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em2a_att_c(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     right-arm grab-attack break: does nothing
@@ -153,7 +153,7 @@ static VOID Em2a_att2_r_br(ENEMY_WORK* pEm);
 /*
     performs the right-arm grab attack, applying damage on a hit
 */
-static VOID Em2a_att2_r(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em2a_att2_r(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     left-arm grab-attack break: does nothing
@@ -163,7 +163,7 @@ static VOID Em2a_att2_l_br(ENEMY_WORK* pEm);
 /*
     performs the left-arm grab attack, applying damage on a hit
 */
-static VOID Em2a_att2_l(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em2a_att2_l(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     wide-attack break: does nothing
@@ -174,7 +174,7 @@ static VOID Em2a_att_w_br(ENEMY_WORK* pEm);
     performs the wide attack, knocking the player down and pushing a damage
     effect on a hit
 */
-static VOID Em2a_att_w(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em2a_att_w(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     throw-attack break: does nothing
@@ -184,7 +184,7 @@ static VOID Em2a_att_t_br(ENEMY_WORK* pEm);
 /*
     performs the throw attack, downing then follow-up damaging the player
 */
-static VOID Em2a_att_t(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em2a_att_t(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     close-follow-attack break: does nothing
@@ -194,7 +194,7 @@ static VOID Em2a_att_cf_br(ENEMY_WORK* pEm);
 /*
     performs the close follow-up attack, applying damage on a hit
 */
-static VOID Em2a_att_cf(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em2a_att_cf(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     scripted-scene 117 break: does nothing
@@ -204,7 +204,7 @@ static VOID Em2a_117_br(ENEMY_WORK* pEm);
 /*
     runs scripted scene 117: repositions the enemy and advances its motion
 */
-static VOID Em2a_117(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em2a_117(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     scripted-scene 30a break: does nothing
@@ -214,7 +214,7 @@ static VOID Em2a_30a_br(ENEMY_WORK* pEm);
 /*
     runs scripted scene 30a, following the room's motion data
 */
-static VOID Em2a_30a(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em2a_30a(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     scripted-scene 602 break: does nothing
@@ -224,7 +224,7 @@ static VOID Em2a_602_br(ENEMY_WORK* pEm);
 /*
     runs scripted scene 602, dropping the enemy into position
 */
-static VOID Em2a_602(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em2a_602(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     scripted-scene 507 break: does nothing
@@ -234,7 +234,7 @@ static VOID Em2a_507_br(ENEMY_WORK* pEm);
 /*
     runs scripted scene 507
 */
-static VOID Em2a_507(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em2a_507(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     scripted-scene 604l break: does nothing
@@ -244,7 +244,7 @@ static VOID Em2a_604l_br(ENEMY_WORK* pEm);
 /*
     runs scripted scene 604l, following the room's motion data
 */
-static VOID Em2a_604l(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em2a_604l(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     scripted-scene 604c break: does nothing
@@ -254,7 +254,7 @@ static VOID Em2a_604c_br(ENEMY_WORK* pEm);
 /*
     runs scripted scene 604c, following the room's motion data
 */
-static VOID Em2a_604c(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em2a_604c(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     scripted-scene 20d break: does nothing
@@ -264,7 +264,7 @@ static VOID Em2a_20d_br(ENEMY_WORK* pEm);
 /*
     runs scripted scene 20d
 */
-static VOID Em2a_20d(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em2a_20d(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     lunge-attack break: does nothing
@@ -274,7 +274,7 @@ static VOID Em2a_cri_br(ENEMY_WORK* pEm);
 /*
     runs the lunge approach-and-strike sequence toward the player
 */
-static VOID Em2a_cri(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em2a_cri(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     scripted-scene 612 break: does nothing
@@ -284,7 +284,7 @@ static VOID Em2a_612_br(ENEMY_WORK* pEm);
 /*
     runs scripted scene 612
 */
-static VOID Em2a_612(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em2a_612(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     where-is-player break: does nothing
@@ -294,42 +294,42 @@ static VOID Em2a_where_br(ENEMY_WORK* pEm);
 /*
     turns the enemy to face the player
 */
-static VOID Em2a_where(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em2a_where(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     front-hit stagger reaction
 */
-static VOID Em2a_dm_f(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em2a_dm_f(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     back-hit stagger reaction
 */
-static VOID Em2a_dm_b(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em2a_dm_b(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     knockdown reaction: falls, then lies dead
 */
-static VOID Em2a_dm_down(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em2a_dm_down(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     resumes the move routine interrupted by a non-reaction hit
 */
-static VOID Em2a_dm_no(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em2a_dm_no(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     runs the player's right-arm grab-damage sequence
 */
-static VOID Em2a_pl_dm(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em2a_pl_dm(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     runs the player's left-arm grab-damage sequence
 */
-static VOID Em2a_pl_dm_b(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em2a_pl_dm_b(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     runs the player's grab-damage sequence against this enemy
 */
-static VOID Em2a_pl_dm_c(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em2a_pl_dm_c(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // ---- functions of EM2A_SUB.C ----
 
@@ -337,7 +337,7 @@ static VOID Em2a_pl_dm_c(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
     sets up this enemy's joint-shape (jh) tables, returns the next free
     memory top
 */
-static ULONG Ty_Jh_init(ENEMY_WORK* pEm, ULONG Mem_top);
+static ULONGPTR Ty_Jh_init(ENEMY_WORK* pEm, ULONGPTR Mem_top);
 
 /*
     updates and sorts the enemy's joint-shape matrices for this frame

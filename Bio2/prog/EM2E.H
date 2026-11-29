@@ -37,7 +37,7 @@ extern VOID Pad_vib_set1(LONG Time, LONG Power, LONG Attr);                     
 extern VOID Pad_vib_fade_set(LONG Time, LONG Pow_st, LONG Pow_ed, LONG Attr);                 // starts a vibration pulse that fades between two power levels
 extern ENEMY_WORK *Set_enemy_work(UCHAR Id);                                                  // allocates and initialises a new enemy work slot
 extern ULONG Spl_life_down(ENEMY_WORK *pEm, LONG Down_life, ULONG Mode);                      // applies damage to a twin's sub-player enemy
-extern ULONG Joint_move(ENEMY_WORK *pEm, ULONG Kan_t_ptr, ULONG Seq_t_ptr, ULONG Late_flg);   // advances the joint animation, returns nonzero at sequence end
+extern ULONG Joint_move(ENEMY_WORK *pEm, ULONGPTR Kan_t_ptr, ULONGPTR Seq_t_ptr, ULONG Late_flg);   // advances the joint animation, returns nonzero at sequence end
 extern ULONG Flg_ck(ULONG* p, ULONG x);                                                       // tests a bit in a scenario flag word
 
 /*
@@ -48,17 +48,17 @@ VOID EM_MAIN(ENEMY_WORK *pEm);
 /*
     clears per-instance state and sets up life, hands and the initial move table for a new Ivy
 */
-static VOID Em2e_Init(ENEMY_WORK *pEm, ULONG Kan, ULONG Seq);
+static VOID Em2e_Init(ENEMY_WORK *pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     per-frame think: runs the current movement routine, rotates the neck and updates the flower bloom
 */
-static VOID Em2e_Move(ENEMY_WORK *pEm, ULONG Kan, ULONG Seq);
+static VOID Em2e_Move(ENEMY_WORK *pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     idle routine: raises up from rest, then waits for the target to come close before standing
 */
-static VOID Em2e_Mv_taiki(ENEMY_WORK *pEm, ULONG Kan, ULONG Seq);
+static VOID Em2e_Mv_taiki(ENEMY_WORK *pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     switches to the gas-death or open-mouth routine once the fire death counter saturates
@@ -68,7 +68,7 @@ static VOID Fire_die_ck(ENEMY_WORK *pEm);
 /*
     walk routine: paths toward the target, then settles and re-paths on a timer
 */
-static VOID Em2e_Mv_walk(ENEMY_WORK *pEm, ULONG Kan, ULONG Seq);
+static VOID Em2e_Mv_walk(ENEMY_WORK *pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     shared walk tail: checks for a grab or an attack opportunity once close enough
@@ -83,12 +83,12 @@ static VOID Em2e_atck_ck(ENEMY_WORK *pEm);
 /*
     reverse routine: dispatches to the lean-back or spin-around sub-routine
 */
-static VOID Em2e_Mv_reverse(ENEMY_WORK *pEm, ULONG Kan, ULONG Seq);
+static VOID Em2e_Mv_reverse(ENEMY_WORK *pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     leans away from the target, then settles back once the lean animation ends
 */
-static VOID Em2e_Mv_rev00(ENEMY_WORK *pEm, ULONG Kan, ULONG Seq);
+static VOID Em2e_Mv_rev00(ENEMY_WORK *pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     flips the facing side and clears the attack cooldowns after a reversal
@@ -98,27 +98,27 @@ static VOID Mv_rev00_0(ENEMY_WORK *pEm);
 /*
     spins to face the other way, then runs the shared reversal finish
 */
-static VOID Em2e_Mv_rev10(ENEMY_WORK *pEm, ULONG Kan, ULONG Seq);
+static VOID Em2e_Mv_rev10(ENEMY_WORK *pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     turns in place toward the target by a timed rotation, then resumes walking
 */
-static VOID Em2e_Mv_turn(ENEMY_WORK *pEm, ULONG Kan, ULONG Seq);
+static VOID Em2e_Mv_turn(ENEMY_WORK *pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     struck routine: dispatches to the current hit-reaction sub-routine, then checks for fire death
 */
-static VOID Em2e_Mv_struck(ENEMY_WORK *pEm, ULONG Kan, ULONG Seq);
+static VOID Em2e_Mv_struck(ENEMY_WORK *pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     enters the hit-reaction animation and stops in place
 */
-static VOID Em2e_Mv_struck000(ENEMY_WORK *pEm, ULONG Kan, ULONG Seq);
+static VOID Em2e_Mv_struck000(ENEMY_WORK *pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     arm-swing hit reaction: paths toward the target and checks for an arm hit each swing
 */
-static VOID Em2e_Mv_struck001(ENEMY_WORK *pEm, ULONG Kan, ULONG Seq);
+static VOID Em2e_Mv_struck001(ENEMY_WORK *pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     rolls fresh attack cooldowns and returns to walking once a hit reaction ends
@@ -128,142 +128,142 @@ static VOID Mv_struck001_0(ENEMY_WORK *pEm);
 /*
     lunging hit reaction: advances until the lunge animation ends, then checks for an arm hit
 */
-static VOID Em2e_Mv_struck002(ENEMY_WORK *pEm, ULONG Kan, ULONG Seq);
+static VOID Em2e_Mv_struck002(ENEMY_WORK *pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     poison routine: dispatches to the current poison-breath sub-routine
 */
-static VOID Em2e_Mv_poison(ENEMY_WORK *pEm, ULONG Kan, ULONG Seq);
+static VOID Em2e_Mv_poison(ENEMY_WORK *pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     sets up the poison-breath animation, skipping the charge phase if no flower is attached
 */
-static VOID Em2e_Mv_poison00(ENEMY_WORK *pEm, ULONG Kan, ULONG Seq);
+static VOID Em2e_Mv_poison00(ENEMY_WORK *pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     grows the attached flower, then fires the poison cloud once the charge animation signals
 */
-static VOID Em2e_Mv_poison10(ENEMY_WORK *pEm, ULONG Kan, ULONG Seq);
+static VOID Em2e_Mv_poison10(ENEMY_WORK *pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     same growth-then-fire sequence as Em2e_Mv_poison10, for the case with no flower yet attached
 */
-static VOID Em2e_Mv_poison20(ENEMY_WORK *pEm, ULONG Kan, ULONG Seq);
+static VOID Em2e_Mv_poison20(ENEMY_WORK *pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     rolls the poison cooldown and returns to walking after the poison cloud is released
 */
-static VOID Em2e_Mv_poison30(ENEMY_WORK *pEm, ULONG Kan, ULONG Seq);
+static VOID Em2e_Mv_poison30(ENEMY_WORK *pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     neck-grab routine: dispatches to the current neck-grab sub-routine, then locks out other attacks
 */
-static VOID Em2e_Mv_neck(ENEMY_WORK *pEm, ULONG Kan, ULONG Seq);
+static VOID Em2e_Mv_neck(ENEMY_WORK *pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     drags the grabbed player along until they are both close and facing, then begins the finisher
 */
-static VOID Em2e_Mv_neck00(ENEMY_WORK *pEm, ULONG Kan, ULONG Seq);
+static VOID Em2e_Mv_neck00(ENEMY_WORK *pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     plays the neck-grab finisher animation and vibration cues
 */
-static VOID Em2e_Mv_neck10(ENEMY_WORK *pEm, ULONG Kan, ULONG Seq);
+static VOID Em2e_Mv_neck10(ENEMY_WORK *pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     plays the neck snap, applies its damage and blood effects, then starts the flower regrowing
 */
-static VOID Em2e_Mv_neck20(ENEMY_WORK *pEm, ULONG Kan, ULONG Seq);
+static VOID Em2e_Mv_neck20(ENEMY_WORK *pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     mouth-open routine: opens the mouth, drops occasional blood, then returns to combat once it closes
 */
-static VOID Em2e_Mv_open(ENEMY_WORK *pEm, ULONG Kan, ULONG Seq);
+static VOID Em2e_Mv_open(ENEMY_WORK *pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     fall routine: dispatches to the current fall sub-routine, then locks out other attacks
 */
-static VOID Em2e_Mv_fall(ENEMY_WORK *pEm, ULONG Kan, ULONG Seq);
+static VOID Em2e_Mv_fall(ENEMY_WORK *pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     enters the fall, choosing to land soon or wait depending on range and target state
 */
-static VOID Em2e_Mv_fall00(ENEMY_WORK *pEm, ULONG Kan, ULONG Seq);
+static VOID Em2e_Mv_fall00(ENEMY_WORK *pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     free-falls under gravity until the enemy reaches the ground
 */
-static VOID Em2e_Mv_fall10(ENEMY_WORK *pEm, ULONG Kan, ULONG Seq);
+static VOID Em2e_Mv_fall10(ENEMY_WORK *pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     plays the landing and recovery animation after a fall
 */
-static VOID Em2e_Mv_fall20(ENEMY_WORK *pEm, ULONG Kan, ULONG Seq);
+static VOID Em2e_Mv_fall20(ENEMY_WORK *pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     gas-cloud routine: breathes an expanding and contracting gas cloud
 */
-static VOID Em2e_Mv_gas(ENEMY_WORK *pEm, ULONG Kan, ULONG Seq);
+static VOID Em2e_Mv_gas(ENEMY_WORK *pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     catch routine: dispatches to the current catch sub-routine, then locks out other attacks
 */
-static VOID Em2e_Mv_catch(ENEMY_WORK *pEm, ULONG Kan, ULONG Seq);
+static VOID Em2e_Mv_catch(ENEMY_WORK *pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     grabs the player into the catch hold
 */
-static VOID Em2e_Mv_catch00(ENEMY_WORK *pEm, ULONG Kan, ULONG Seq);
+static VOID Em2e_Mv_catch00(ENEMY_WORK *pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     holds the player and periodically bites, applying damage until the hold ends
 */
-static VOID Em2e_Mv_catch10(ENEMY_WORK *pEm, ULONG Kan, ULONG Seq);
+static VOID Em2e_Mv_catch10(ENEMY_WORK *pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     releases the player from the catch hold and resumes walking
 */
-static VOID Em2e_Mv_catch20(ENEMY_WORK *pEm, ULONG Kan, ULONG Seq);
+static VOID Em2e_Mv_catch20(ENEMY_WORK *pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     move routine: dispatches to its two sub-routines
 */
-static VOID Em2e_Mv_0b(ENEMY_WORK *pEm, ULONG Kan, ULONG Seq);
+static VOID Em2e_Mv_0b(ENEMY_WORK *pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     move sub-routine: waits for a scenario flag before continuing
 */
-static VOID Em2e_Mv_0b00(ENEMY_WORK *pEm, ULONG Kan, ULONG Seq);
+static VOID Em2e_Mv_0b00(ENEMY_WORK *pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     move sub-routine: plays a timed animation, then an idle loop until a scenario trigger
 */
-static VOID Em2e_Mv_0b10(ENEMY_WORK *pEm, ULONG Kan, ULONG Seq);
+static VOID Em2e_Mv_0b10(ENEMY_WORK *pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     damage dispatch: runs the damage-type routine, then updates neck rotation and flower bloom
 */
-static VOID Em2e_Damage(ENEMY_WORK *pEm, ULONG Kan, ULONG Seq);
+static VOID Em2e_Damage(ENEMY_WORK *pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     normal hit reaction: plays a blood mark, a hit sound, and resumes the interrupted routine
 */
-static VOID Em2e_dmg_nml(ENEMY_WORK *pEm, ULONG Kan, ULONG Seq);
+static VOID Em2e_dmg_nml(ENEMY_WORK *pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     fatal-class hit reaction: knocks back before resuming the interrupted routine
 */
-static VOID Em2e_dmg_ftl(ENEMY_WORK *pEm, ULONG Kan, ULONG Seq);
+static VOID Em2e_dmg_ftl(ENEMY_WORK *pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     combo hit reaction: plays combo blood marks and a hit sound
 */
-static VOID Em2e_dmg_combo(ENEMY_WORK *pEm, ULONG Kan, ULONG Seq);
+static VOID Em2e_dmg_combo(ENEMY_WORK *pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     grab-vulnerable hit reaction: plays a head blood mark, then the normal hit reaction
 */
-static VOID Em2e_dmg_gnml(ENEMY_WORK *pEm, ULONG Kan, ULONG Seq);
+static VOID Em2e_dmg_gnml(ENEMY_WORK *pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     scatters a run of fire-mark blood effects starting from a random table offset
@@ -273,42 +273,42 @@ static VOID Set_dmg_fire(ENEMY_WORK *pEm, ULONG type, LONG max);
 /*
     fire hit reaction: adds fire marks, then the normal hit reaction
 */
-static VOID Em2e_dmg_fire(ENEMY_WORK *pEm, ULONG Kan, ULONG Seq);
+static VOID Em2e_dmg_fire(ENEMY_WORK *pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     acid hit reaction: the normal hit reaction, plus a hand request and fire marks
 */
-static VOID Em2e_dmg_H2SO4(ENEMY_WORK *pEm, ULONG Kan, ULONG Seq);
+static VOID Em2e_dmg_H2SO4(ENEMY_WORK *pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     electric hit reaction: sparking blood marks, a shock timer, then the normal hit reaction
 */
-static VOID Em2e_dmg_spark(ENEMY_WORK *pEm, ULONG Kan, ULONG Seq);
+static VOID Em2e_dmg_spark(ENEMY_WORK *pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     second fire hit reaction: adds fire marks once per cooldown, then the normal hit reaction
 */
-static VOID Em2e_dmg_fire2(ENEMY_WORK *pEm, ULONG Kan, ULONG Seq);
+static VOID Em2e_dmg_fire2(ENEMY_WORK *pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     death dispatch: runs the death-type routine, rotates the neck, then marks the enemy dead
 */
-static VOID Em2e_Die(ENEMY_WORK *pEm, ULONG Kan, ULONG Seq);
+static VOID Em2e_Die(ENEMY_WORK *pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     normal death: enters the death pose, then plays its ending animation
 */
-static VOID Em2e_Die_nml(ENEMY_WORK *pEm, ULONG Kan, ULONG Seq);
+static VOID Em2e_Die_nml(ENEMY_WORK *pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     enters the death pose and clears any pending twin-enemy grab state
 */
-static VOID Em2e_Die_nml00(ENEMY_WORK *pEm, ULONG Kan, ULONG Seq);
+static VOID Em2e_Die_nml00(ENEMY_WORK *pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     plays the death pose's animation out to its final hand-position signal
 */
-static VOID Em2e_Die_nml10(ENEMY_WORK *pEm, ULONG Kan, ULONG Seq);
+static VOID Em2e_Die_nml10(ENEMY_WORK *pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     marks a run of parts as breakable debris with an outward launch velocity
@@ -318,32 +318,32 @@ static VOID Break_parts(ENEMY_WORK *pEm, ULONG st, ULONG ed);
 /*
     fatal-class death: the normal death pose, plus a blood mark and breaking parts
 */
-static VOID Em2e_Die_ftl(ENEMY_WORK *pEm, ULONG Kan, ULONG Seq);
+static VOID Em2e_Die_ftl(ENEMY_WORK *pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     grab-vulnerable death: the shared gnml death body, plus a hand request
 */
-static VOID Em2e_Die_gnml(ENEMY_WORK *pEm, ULONG Kan, ULONG Seq);
+static VOID Em2e_Die_gnml(ENEMY_WORK *pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     shared death body for the grab-vulnerable deaths: the normal death pose, a blood mark and breaking parts
 */
-static VOID Em2e_Die_gnml00(ENEMY_WORK *pEm, ULONG Kan, ULONG Seq);
+static VOID Em2e_Die_gnml00(ENEMY_WORK *pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     fire death: burns with fire marks, fading its color, with a longer fade when already sick
 */
-static VOID Em2e_Die_fire(ENEMY_WORK *pEm, ULONG Kan, ULONG Seq);
+static VOID Em2e_Die_fire(ENEMY_WORK *pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     acid death: the normal death pose, a hand request, fire marks and a color change on all parts
 */
-static VOID Em2e_Die_H2SO4(ENEMY_WORK *pEm, ULONG Kan, ULONG Seq);
+static VOID Em2e_Die_H2SO4(ENEMY_WORK *pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     electric death: the normal death pose, sparking blood marks and a color change on all parts
 */
-static VOID Em2e_Die_spark(ENEMY_WORK *pEm, ULONG Kan, ULONG Seq);
+static VOID Em2e_Die_spark(ENEMY_WORK *pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     fades every part's color toward black by one step
@@ -353,57 +353,57 @@ static VOID Pcolor_dec(ENEMY_WORK *pEm);
 /*
     second grab-vulnerable death: the shared gnml death body, plus a random choice of parts to break
 */
-static VOID func_801042AC(ENEMY_WORK *pEm, ULONG Kan, ULONG Seq);
+static VOID func_801042AC(ENEMY_WORK *pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     scenario routine: no-op
 */
-static VOID Em2e_Scenario(ENEMY_WORK *pEm, ULONG Kan, ULONG Seq);
+static VOID Em2e_Scenario(ENEMY_WORK *pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     player-damage callback: dispatches to the current damage-to-player sub-routine
 */
-VOID PLDAMEGE_EM(ENEMY_WORK *pEm, ULONG Kan, ULONG Seq);
+VOID PLDAMEGE_EM(ENEMY_WORK *pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     damages the player with an impaling lunge whose offset eases toward the target
 */
-static VOID Em2e_Pl_dmg00(ENEMY_WORK *pEm, ULONG Kan, ULONG Seq);
+static VOID Em2e_Pl_dmg00(ENEMY_WORK *pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     damages the player with a slower lunge, then applies a hit effect partway through
 */
-static VOID Em2e_Pl_dmg10(ENEMY_WORK *pEm, ULONG Kan, ULONG Seq);
+static VOID Em2e_Pl_dmg10(ENEMY_WORK *pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     damages the player by flinging them away along the enemy's facing direction
 */
-static VOID Em2e_Pl_dmg20(ENEMY_WORK *pEm, ULONG Kan, ULONG Seq);
+static VOID Em2e_Pl_dmg20(ENEMY_WORK *pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     player-death callback: dispatches to the current death-of-player sub-routine
 */
-static VOID PLDIE_EM(ENEMY_WORK *pEm, ULONG Kan, ULONG Seq);
+static VOID PLDIE_EM(ENEMY_WORK *pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     plays the player's death-by-impale animation
 */
-static VOID Em2e_Pl_die00(ENEMY_WORK *pEm, ULONG Kan, ULONG Seq);
+static VOID Em2e_Pl_die00(ENEMY_WORK *pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     plays the player's death-by-lunge animation in two timed phases
 */
-static VOID Em2e_Pl_die10(ENEMY_WORK *pEm, ULONG Kan, ULONG Seq);
+static VOID Em2e_Pl_die10(ENEMY_WORK *pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     plays the player's death-by-fling animation
 */
-static VOID Em2e_Pl_die20(ENEMY_WORK *pEm, ULONG Kan, ULONG Seq);
+static VOID Em2e_Pl_die20(ENEMY_WORK *pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     dead-state think: clears the fire death counter and moves the shadow
 */
-static VOID Em2e_Dead(ENEMY_WORK *pEm, ULONG Kan, ULONG Seq);
+static VOID Em2e_Dead(ENEMY_WORK *pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     grows the dead enemy's shadow for a short time after death

@@ -694,12 +694,12 @@ VOID Sce_model_init(VOID)
     }
 
     S0 = (ULONG)pG->pRoom->nOmodel;
-    pMi = pG->pRoom->pOmodel;
+    pMi = ROOM_PTR(pG->pRoom, pOmodel);
     pOm = pG->Ob_model;
     for (; S0 != 0; S0--)
     {
         tpage = pG->Ctpage;
-        pTim = (ULONG*)pMi->Tim_adr;
+        pTim = (ULONG*)ADR32_PTR(pMi->Tim_adr);
         clut = pG->Cclut;
         pOm->Tpage = tpage;
         pOm->Clut = clut;
@@ -952,9 +952,9 @@ VOID Sce_mirror_init(VOID)
         pParts[11].pTmd2 = (ULONG*)gpPl_tmd2_ptr;
         pParts[11].pPacket = (ULONG*)gpPl_pac_ptr;
         pParts[11].pPacket2 = (ULONG*)gpPl_pac2_ptr;
-        G.pFree_work = (UCHAR*)Mirror_model_cp(pEm, (ULONG)G.pFree_work);
+        G.pFree_work = (UCHAR*)Mirror_model_cp(pEm, (ULONGPTR)G.pFree_work);
         Pl_weapon_ch(pEm);
-        G.pFree_work = (UCHAR*)Init_mirror_weapon(pEm, (ULONG)G.pFree_work);
+        G.pFree_work = (UCHAR*)Init_mirror_weapon(pEm, (ULONGPTR)G.pFree_work);
         Mirror_weapon_cp(pEm);
     }
 }
@@ -1054,9 +1054,9 @@ VOID Sce_scheduler_set(VOID)
     Sce_work_clr();
     Sce_work_clr_set();
     Sce.Type = 0;
-    Sce.pCScd = (UCHAR*)G.pRoom->pScdx;
+    Sce.pCScd = (UCHAR*)ROOM_PTR(G.pRoom, pScdx);
     Event_exec(0, 0);
-    Sce.pCScd = (UCHAR*)G.pRoom->pScd;
+    Sce.pCScd = (UCHAR*)ROOM_PTR(G.pRoom, pScd);
     Event_exec(1, 0);
     Sce_scheduler_main();
     Sce_se_set();
@@ -1073,7 +1073,7 @@ VOID Sce_scheduler(VOID)
         memcpy16((ULONG*)ScratchPad, (ULONG*)Sce_jmp_tbl, 0x400);
         Sce_rnd_set();
         Sce.Type = 0;
-        Sce.pCScd = (UCHAR*)G.pRoom->pScd;
+        Sce.pCScd = (UCHAR*)ROOM_PTR(G.pRoom, pScd);
         Event_exec(0, 1);
         Sce_scheduler_main();
     }
@@ -1094,7 +1094,16 @@ VOID Sce_scheduler_main(VOID)
         }
         while (1)
         {
+#if defined(PLATFORM_PC)
+            // PC port: 143 64-bit entries do not fit the 0x400-byte ScratchPad copy
+            psx_check_fn((VOID*)Sce_jmp_tbl[*pSce->Data], "SCE opcode", *pSce->Data);
+            D0 = Sce_jmp_tbl[*pSce->Data](pSce);
+#else
+#if defined(PLATFORM_PC)
+            psx_check_fn((VOID*)((SCE_JMP_FUNC*)ScratchPad)[*pSce->Data], "SCE opcode", *pSce->Data);
+#endif
             D0 = ((SCE_JMP_FUNC*)ScratchPad)[*pSce->Data](pSce);
+#endif
             if (D0 == 1)
             {
                 continue;

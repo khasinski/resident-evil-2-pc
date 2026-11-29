@@ -695,7 +695,7 @@ static VOID Em36_after(ENEMY_WORK* pEm)
     G5a_Jh_move(pEm);
 }
 
-static VOID Em36_Init(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em36_Init(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     PARTS_W* pP_ptr;    // part being initialised
     PARTS_W* pO_ptr;    // parent part the current part is attached to
@@ -812,7 +812,7 @@ static VOID Em36_Init(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     pEm->pSin_parts_ptr->Be_flg |= 0x4000;
     if (!G.pEnemy[3]->Pos_y)
     {
-        G.pFree_work = (UCHAR*)G5a_Jh_init(pEm, (ULONG)G.pFree_work);
+        G.pFree_work = (UCHAR*)G5a_Jh_init(pEm, (ULONGPTR)G.pFree_work);
     }
 
     pEm->pTafter_func = Em36_after;
@@ -869,12 +869,12 @@ static VOID Em36_Init(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     pEm->Routine_1 = 2;
 }
 
-static VOID Em36_Move(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em36_Move(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     Em36_Move_type[pEm->Type & 0x3F](pEm, Kan, Seq);
 }
 
-static VOID Em36_Move_type00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em36_Move_type00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     if ((EF->Etc_flg & (EM36_ETC_ROUTINE_BUSY | EM36_ETC_DYING)) == EM36_ETC_DYING)
     {
@@ -906,7 +906,7 @@ static VOID Em36_mv00_br(ENEMY_WORK* pEm)
     }
 }
 
-static VOID Em36_mv00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em36_mv00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     ULONG i;
     ULONG j;    // tentacle index being scanned (bit number in Syoku_flg)
@@ -1052,7 +1052,7 @@ static VOID Em36_mv01_br(ENEMY_WORK* pEm)
     // empty; no branch/transition logic
 }
 
-static VOID Em36_mv01(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em36_mv01(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     // tentacle activation orders, one permutation per row
     UCHAR Em36_mv01[4][4] =
@@ -1166,7 +1166,7 @@ static VOID Em36_mv02_br(ENEMY_WORK* pEm)
 {
 }
 
-static VOID Em36_mv02(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em36_mv02(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     PARTS_W* pP_ptr;    // part whose Sa morph data is driven by the current state
     ENEMY_WORK* pKem;    // tentacle (EM37) enemy being commanded
@@ -1498,7 +1498,7 @@ static VOID Em36_mv03_br(ENEMY_WORK* pEm)
     // empty; no branch/transition logic
 }
 
-static VOID Em36_mv03(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em36_mv03(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     ULONG i;
     ULONG j;    // tentacle index being scanned (bit number in Syoku_flg)
@@ -1591,7 +1591,7 @@ static VOID Em36_mv04_br(ENEMY_WORK* pEm)
 {
 }
 
-static VOID Em36_mv04(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em36_mv04(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     SVECTOR Sv0;    // random effect spawn offset
     PARTS_W* pP_ptr;    // part the effects are attached to (parts[4] or parts[2]); folded away: no distinct instruction touches this pointer
@@ -1671,7 +1671,7 @@ static VOID Em36_mv05_br(ENEMY_WORK* pEm)
 {
 }
 
-static VOID Em36_mv05(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em36_mv05(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
 }
 
@@ -1679,7 +1679,7 @@ static VOID Em36_mv06_br(ENEMY_WORK* pEm)
 {
 }
 
-static VOID Em36_mv06(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em36_mv06(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
 }
 
@@ -1687,7 +1687,7 @@ static VOID Em36_mv07_br(ENEMY_WORK* pEm)
 {
 }
 
-static VOID Em36_mv07(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em36_mv07(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
 }
 
@@ -1695,7 +1695,7 @@ static VOID Em36_mv08_br(ENEMY_WORK* pEm)
 {
 }
 
-static VOID Em36_mv08(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em36_mv08(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
 }
 
@@ -1703,7 +1703,7 @@ static VOID Em36_mv09_br(ENEMY_WORK* pEm)
 {
 }
 
-static VOID Em36_mv09(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em36_mv09(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
 }
 
@@ -1812,7 +1812,7 @@ static VOID Em36_spdm(ENEMY_WORK* pEm)
     Esp_call(((Rnd() << 2) + 4000) | 0x40F0000, pEm->Cdir_y, &pP_ptr->Workm, &Sv);
 }
 
-static VOID Em36_Damage(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em36_Damage(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     SVECTOR Sv;    // player facing direction vector (scratch rotation input/output)
     SVECTOR Sv0;    // effect spawn position on the creature's front
@@ -1950,7 +1950,7 @@ static VOID Em36_Damage(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     Em36_dm00(pEm, Kan, Seq);
 }
 
-static VOID Em36_dm00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em36_dm00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     EF->Etc_flg |= EM36_ETC_ROUTINE_BUSY;
 
@@ -1978,12 +1978,12 @@ static VOID Em36_dm00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em36_Die(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em36_Die(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     Em36_die00(pEm, Kan, Seq);
 }
 
-static VOID Em36_die00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em36_die00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     PARTS_W* pP_ptr;    // part the burst effects are attached to
     SVECTOR Sv0;    // effect spawn position
@@ -2342,39 +2342,39 @@ static VOID Em36_die00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em36_Scenario(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em36_Scenario(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     Em36_sce[pEm->Routine_1](pEm, Kan, Seq);
 }
 
-static VOID Em36_sce00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em36_sce00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
 }
 
-static VOID Em36_Dead(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em36_Dead(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
 }
 
-VOID EM_PLDM(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+VOID EM_PLDM(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     Pldamage_Em36_tbl[pEm->Routine_1](pEm, Kan, Seq);
 }
 
-static VOID Em36_pldm00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em36_pldm00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
 }
 
-static VOID Em36_pldm01(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em36_pldm01(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     PARTS_W* pP_ptr;    // unused declaration; opens the empty block
 }
 
-VOID EM_PLDIE(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+VOID EM_PLDIE(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     Pldie_Em36_tbl[pEm->Routine_1](pEm, Kan, Seq);
 }
 
-static VOID Em36_pldie00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em36_pldie00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     SVECTOR Sv0;    // unused stack slot
     switch (pEm->Routine_2)
@@ -2416,7 +2416,7 @@ static VOID Em36_pldie00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static ULONG G5a_Jh_init(ENEMY_WORK* pEm, ULONG Mem_top)
+static ULONGPTR G5a_Jh_init(ENEMY_WORK* pEm, ULONGPTR Mem_top)
 {
     Mem_top = Jh_set(pEm, pEm->pSin_parts_ptr, G5a_jh0_head, Mem_top);
     return Jh_set(pEm, pEm->pSin_parts_ptr, G5a_jh1_head, Mem_top);

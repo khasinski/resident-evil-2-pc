@@ -327,7 +327,7 @@ UINT Wslot_check(VOID);
 /*
     build the save-summary message block shown on a slot
  */
-VOID Card_mess_make(VOID* Mess, ULONG Save_data, CHAR Cursor);
+VOID Card_mess_make(VOID* Mess, ULONGPTR Save_data, CHAR Cursor);
 
 /*
     copy the player state into the save image before writing

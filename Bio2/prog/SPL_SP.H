@@ -28,18 +28,18 @@ extern const UCHAR Spl_sp44_me4_rom[14];       // Spl_sp44_00's eye (me) poly-id
     dispatches to the special-move handler selected from Spl_sp[Id - 0x40][Routine_1]
     and runs it with the motion data Kan and Seq.
 */
-extern VOID Spl_Sp_Move(register ENEMY_WORK* pEm, register ULONG Kan, register ULONG Seq);
+extern VOID Spl_Sp_Move(register ENEMY_WORK* pEm, register ULONGPTR Kan, register ULONGPTR Seq);
 
 /*
     runs Id 0x40's special-move state machine: blends its sub-air-particle (SA) weight,
     spawns Esp particles, retextures its mouth/neck polys, and hands motion off to Joint_move.
 */
-static VOID Spl_sp40_00(register ENEMY_WORK* pEm, register ULONG Kan, register ULONG Seq);
+static VOID Spl_sp40_00(register ENEMY_WORK* pEm, register ULONGPTR Kan, register ULONGPTR Seq);
 
 /*
     runs Id 0x44/0x46's special-move state machine: blends its sub-air-particle (SA) weight,
     spawns Esp particles, retextures its mouth/neck/eye polys, and hands motion off to Joint_move.
 */
-static VOID Spl_sp44_00(register ENEMY_WORK* pEm, register ULONG Kan, register ULONG Seq);
+static VOID Spl_sp44_00(register ENEMY_WORK* pEm, register ULONGPTR Kan, register ULONGPTR Seq);
 
 #endif // SPL_SP_H

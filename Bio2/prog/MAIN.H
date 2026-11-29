@@ -30,6 +30,9 @@
 // PSX break instruction
 #if defined(_MSC_VER)
 #define trap(code) ((VOID)0)
+#elif defined(PLATFORM_PC)
+// PC port: the PS1 break codes are debugger traps; logged by the port layer instead
+#define trap(code) psx_trap(code)
 #else
 #define trap(code) __asm__ volatile ("break %0" : : "i"(code))
 #endif // _MSC_VER
@@ -817,12 +820,12 @@ extern ULONG Ev13;                 // card event handle 13
 // global work area G (struct tagGLOBAL)
 struct tagGLOBAL
 {
-    ULONG Ot0[2][8];                   // GTE ordering table, near layer, one per display buffer
-    ULONG* pOt0;                       // current-buffer Ot0 head
-    ULONG Ot1[2][1024];                // GTE ordering table, main layer, one per display buffer
-    ULONG* pOt1;                       // current-buffer Ot1 head
-    ULONG Ot2[2][16];                  // GTE ordering table, far layer, one per display buffer
-    ULONG* pOt2;                       // current-buffer Ot2 head
+    OT_TYPE Ot0[2][8];                 // GTE ordering table, near layer, one per display buffer
+    OT_TYPE* pOt0;                     // current-buffer Ot0 head
+    OT_TYPE Ot1[2][1024];              // GTE ordering table, main layer, one per display buffer
+    OT_TYPE* pOt1;                     // current-buffer Ot1 head
+    OT_TYPE Ot2[2][16];                // GTE ordering table, far layer, one per display buffer
+    OT_TYPE* pOt2;                     // current-buffer Ot2 head
     UCHAR Padd_data[2][36];            // raw pad data, one block per controller port
     ULONG Padd;                        // current pad button state
     ULONG Padd_trg;                    // pad buttons pressed this frame

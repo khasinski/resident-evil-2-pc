@@ -38,12 +38,12 @@ VOID EM_MAIN(ENEMY_WORK* pEm);
 /*
     sets up the enemy on first entry and starts its joint motion
 */
-static VOID Em2c_Init(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em2c_Init(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     advances the enemy's joint motion once it is clear to move
 */
-static VOID Em2c_Move(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em2c_Move(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     runs three particle effects on parts 0-2; the first vector setup is

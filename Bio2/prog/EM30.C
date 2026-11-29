@@ -423,7 +423,7 @@ static VOID Em30_after(ENEMY_WORK* pEm)
 {
 }
 
-static VOID Em30_Init(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em30_Init(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     PARTS_W* pP_ptr;    // part being initialised
     PARTS_W* pO_ptr;    // parent part (part 6, or another enemy's part 8) for attach and swap
@@ -692,26 +692,26 @@ static VOID Em30_Init(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em30_Move(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em30_Move(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     Em30_Move_type[pEm->Type & 0x3F](pEm, Kan, Seq);
 }
 
-static VOID Em30_Move_type00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em30_Move_type00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     Em30_mv_br_type00[pEm->Routine_1](pEm);
 
     Em30_mv_type00[pEm->Routine_1](pEm, Kan, Seq);
 }
 
-static VOID Em30_Move_type01(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em30_Move_type01(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     Em30_mv_br_type01[pEm->Routine_1](pEm);
 
     Em30_mv_type01[pEm->Routine_1](pEm, Kan, Seq);
 }
 
-static VOID Em30_Move_type05(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em30_Move_type05(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     Em30_syoku(pEm, pEm->pSin_parts_ptr + 18);
 }
@@ -722,7 +722,7 @@ static VOID Em30_mv00_br(ENEMY_WORK* pEm)
     Goto00_ck(pEm, G.Player.Pos_x, G.Player.Pos_z, 0x320);
 }
 
-static VOID Em30_mv00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em30_mv00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     PARTS_W* pP_ptr;    // part being resized or morphed
     ULONG i;
@@ -843,7 +843,7 @@ static VOID Em30_mv01_br(ENEMY_WORK* pEm)
     }
 }
 
-static VOID Em30_mv01(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em30_mv01(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     switch (pEm->Routine_2)
     {
@@ -890,7 +890,7 @@ static VOID Em30_mv02_br(ENEMY_WORK* pEm)
 {
 }
 
-static VOID Em30_mv02(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em30_mv02(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     SVECTOR Sv0;    // claw hit-test offset, near end (hand-local)
     SVECTOR Sv1;    // claw hit-test offset, far end (hand-local)
@@ -1094,7 +1094,7 @@ static VOID Em30_mv03_br(ENEMY_WORK* pEm)
 {
 }
 
-static VOID Em30_mv03(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em30_mv03(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     SVECTOR Sv0;    // claw hit-test offset, near end (hand-local)
     SVECTOR Sv1;    // claw hit-test offset, far end (hand-local)
@@ -1163,7 +1163,7 @@ static VOID Em30_mv04_br(ENEMY_WORK* pEm)
 {
 }
 
-static VOID Em30_mv04(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em30_mv04(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     PARTS_W* pP_ptr;    // hand part (6), or the player's parts for the grab effects
     SVECTOR Sv0;    // claw hit-test offset, near end (hand-local)
@@ -1416,7 +1416,7 @@ static VOID Em30_mv05_br(ENEMY_WORK* pEm)
     }
 }
 
-static VOID Em30_mv05(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em30_mv05(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     switch (pEm->Routine_2)
     {
@@ -1453,7 +1453,7 @@ static VOID Em30_mv06_br(ENEMY_WORK* pEm)
 {
 }
 
-static VOID Em30_mv06(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em30_mv06(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     switch (pEm->Routine_2)
     {
@@ -1488,7 +1488,7 @@ static VOID Em30_mv07_br(ENEMY_WORK* pEm)
 {
 }
 
-static VOID Em30_mv07(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em30_mv07(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     switch (pEm->Routine_2)
     {
@@ -1514,7 +1514,7 @@ static VOID Em30_mv08_br(ENEMY_WORK* pEm)
 {
 }
 
-static VOID Em30_mv08(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em30_mv08(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     LONG x;    // X offset from the enemy to the candidate flee point
     LONG z;    // Z offset from the enemy to the candidate flee point
@@ -1654,7 +1654,7 @@ static VOID Em30_mv09_br(ENEMY_WORK* pEm)
 {
 }
 
-static VOID Em30_mv09(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em30_mv09(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     PARTS_W* pP_ptr;    // part being resized or swapped
     ULONG i;
@@ -1960,7 +1960,7 @@ static VOID Em30_mv0a_br(ENEMY_WORK* pEm)
 {
 }
 
-static VOID Em30_mv0a(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em30_mv0a(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     PARTS_W* pP_ptr;    // part being resized or hidden
     ULONG i;
@@ -2421,7 +2421,7 @@ static VOID Em30_mv0b_br(ENEMY_WORK* pEm)
 {
 }
 
-static VOID Em30_mv0b(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em30_mv0b(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     PARTS_W* pP_ptr;    // shell part (1, then 2) driven by the breathing table
 
@@ -2456,8 +2456,8 @@ static VOID Em30_mv0b(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
         pEm->Routine_2 = 3;
 
         case 3:
-        Kan = (ULONG)pEm->pRoom_kan_t_ptr;
-        Seq = (ULONG)pEm->pRoom_seq_t_ptr;
+        Kan = (ULONGPTR)pEm->pRoom_kan_t_ptr;
+        Seq = (ULONGPTR)pEm->pRoom_seq_t_ptr;
         Spd_get(pEm, Kan, Seq, 0);
         Joint_move(pEm, Kan, Seq, 0x80);
         Add_speedXZ(pEm, 0);
@@ -2492,7 +2492,7 @@ static VOID Em30_mv0c_br(ENEMY_WORK* pEm)
 {
 }
 
-static VOID Em30_mv0c(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em30_mv0c(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     PARTS_W* pP_ptr;    // part being hidden or resized
     ULONG i;
@@ -2563,8 +2563,8 @@ static VOID Em30_mv0c(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
         pEm->Routine_2 = 3;
 
         case 3:
-        Kan = (ULONG)pEm->pRoom_kan_t_ptr;
-        Seq = (ULONG)pEm->pRoom_seq_t_ptr;
+        Kan = (ULONGPTR)pEm->pRoom_kan_t_ptr;
+        Seq = (ULONGPTR)pEm->pRoom_seq_t_ptr;
         Spd_get(pEm, Kan, Seq, 0);
         pEm->Routine_2 += Joint_move(pEm, Kan, Seq, 0x80);
         Add_speedXZ(pEm, 0);
@@ -2656,7 +2656,7 @@ static VOID Em30_mv0c(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     Sa_parts_allmv(pEm, pP_ptr);
 }
 
-static VOID Em30_Damage(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em30_Damage(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     SVECTOR Sv;    // hit-effect offset; direction-rotated, then moved to part 1's position
     MATRIX M;    // rotation matrix of the player-facing yaw Dir
@@ -2788,7 +2788,7 @@ static VOID Em30_Damage(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     Em30_dm00(pEm, Kan, Seq);
 }
 
-static VOID Em30_dm00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em30_dm00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     switch (pEm->Routine_2)
     {
@@ -3038,11 +3038,11 @@ static VOID Em30_mgdm(ENEMY_WORK* pEm)
     }
 }
 
-static VOID Em30_dm01(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em30_dm01(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
 }
 
-static VOID Em30_Die(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em30_Die(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     SVECTOR Sv;    // hit-effect offset; direction-rotated, then moved to part 1's position
     MATRIX M;    // rotation matrix of the player-facing yaw Dir
@@ -3132,7 +3132,7 @@ static VOID Em30_Die(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     Em30_die00(pEm, Kan, Seq);
 }
 
-static VOID Em30_die00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em30_die00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     SVECTOR Sv0;    // claw hit-test offset, near end (hand-local)
     SVECTOR Sv1;    // claw hit-test offset, far end (hand-local)
@@ -3280,25 +3280,25 @@ static VOID Em30_die00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em30_Scenario(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em30_Scenario(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     Em30_sce[pEm->Routine_1](pEm, Kan, Seq);
 }
 
-static VOID Em30_sce00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em30_sce00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
 }
 
-static VOID Em30_Dead(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em30_Dead(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
 }
 
-VOID PLDAMEGE_EM(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+VOID PLDAMEGE_EM(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     Pldamage_Em30_tbl[pEm->Routine_1](pEm, Kan, Seq);
 }
 
-static VOID Em30_pldm00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em30_pldm00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     switch (pEm->Routine_2)
     {
@@ -3334,7 +3334,7 @@ static VOID Em30_pldm00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em30_pldm01(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em30_pldm01(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     switch (pEm->Routine_2)
     {
@@ -3386,12 +3386,12 @@ static VOID Em30_pldm01(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     Add_speedXZ(pEm, 0x800);
 }
 
-VOID PLDIE_EM(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+VOID PLDIE_EM(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     Pldie_Em30_tbl[pEm->Routine_1](pEm, Kan, Seq);
 }
 
-static VOID Em30_pldie00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em30_pldie00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     PARTS_W* pP_ptr;    // part anchoring the effects and flags below
     extern VOID Pad_vib_set0();

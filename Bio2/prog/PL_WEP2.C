@@ -35,10 +35,10 @@
 #include "def/DIV_CK.H"
 #include "def/CONTROLLER.H"
 
-VOID pl_mv05(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+VOID pl_mv05(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     G.Status_flg |= STAT_PL_BUSY | STAT_BG_HOLD;
-    pl_mv05_w_tbl[(pEm->Type & 0xFFF) - 1](pEm, (ULONG)pEm->pSub0_kan_t_ptr, (ULONG)pEm->pSub0_seq_t_ptr, G.Key);
+    pl_mv05_w_tbl[(pEm->Type & 0xFFF) - 1](pEm, (ULONGPTR)pEm->pSub0_kan_t_ptr, (ULONGPTR)pEm->pSub0_seq_t_ptr, G.Key);
     if ((pEm->Spd_x == 0) && ((pEm->Routine_2 != 0 || (pEm->Hokan_flg == 0))))
     {
         Foot_set_pl(pEm, 0, (ULONG)(Pl_weapon_kyan[(pEm->Type & 0xFFF) - 1][pEm->Id & 1] >> 7));
@@ -771,7 +771,7 @@ VOID pl_w12_t2_move(ENEMY_WORK* pEm)
     return;
 }
 
-VOID pl_mv05_w1_t3(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq, ULONG Key)
+VOID pl_mv05_w1_t3(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq, ULONG Key)
 {
     LONG rnd_r;         // random value fed into the Esp_call splash-effect id
     ULONG ck_ret;       // Joint_move return code
@@ -820,7 +820,7 @@ VOID pl_mv05_w1_t3(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq, ULONG Key)
     return;
 }
 
-VOID pl_mv05_w1_t4(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq, ULONG Key)
+VOID pl_mv05_w1_t4(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq, ULONG Key)
 {
     ULONG ck_ret;       // Joint_move return code
     PARTS_W* pP_ptr;    // this enemy's parts array (muzzle part for the ejection effect)
@@ -864,7 +864,7 @@ VOID pl_mv05_w1_t4(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq, ULONG Key)
     return;
 }
 
-VOID pl_mv05_w1_t5(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq, ULONG Key)
+VOID pl_mv05_w1_t5(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq, ULONG Key)
 {
     CHAR tmr_old;       // Timer3 before this frame's decrement, used to detect its expiry (was nonzero, now 0)
     LONG ck_ret;        // Goto00_ck arrival-check result (0 = arrived)
@@ -1178,7 +1178,7 @@ ENEMY_WORK* Bow_Lim_dir_ck(VECTOR* pV, SHORT Cdir_y, ULONG Lim, SHORT Dir)
 // pl_bow walks the bow parts two at a time through pP_bow; pBow_w, pBow_wm and pBow_pos alias the Free area, the world matrix and its translation of *pP_bow.
 #define pBow_w ((SHORT*)pP_bow->Free)
 #define pBow_wm (&pP_bow->Workm)
-#define pBow_pos ((VECTOR*)((INT)(pP_bow->Workm).t))
+#define pBow_pos ((VECTOR*)(pP_bow->Workm).t)
 
 // BF accesses the PARTS_BOW_FREE_WORK overlay of pP_ptr->Free. The water and hit-effect Esp_call sites
 // use Rnd_s32() (defined above, #undef'd below this function) so the Rnd() result is not masked, and
@@ -1599,7 +1599,7 @@ SHORT Rot_3D(LONG Vx, LONG Vz)
     return Kakudo;
 }
 
-ULONG Pos_em_at_ck(VECTOR* pP, SHORT Cdir_y, ATTACK_WORK* pAtw, ULONG W_no)
+ULONGPTR Pos_em_at_ck(VECTOR* pP, SHORT Cdir_y, ATTACK_WORK* pAtw, ULONG W_no)
 {
     tagGLOBAL* pG = &G;         // local alias for &G
     ENEMY_WORK** ppTgt;         // walking cursor over G.pEnemy, from slot 2 to G.ppEnemy_end
@@ -1711,7 +1711,7 @@ ULONG Pos_em_at_ck(VECTOR* pP, SHORT Cdir_y, ATTACK_WORK* pAtw, ULONG W_no)
         } while (ppTgt != pG->ppEnemy_end);
 
         if (W_no & 0x10000)
-            return (ULONG)pHit;
+            return (ULONGPTR)pHit;
 
         if (pHit)
         {
@@ -1765,13 +1765,13 @@ ULONG Pos_em_at_ck(VECTOR* pP, SHORT Cdir_y, ATTACK_WORK* pAtw, ULONG W_no)
             {
                 pHit->Damage_flg |= DAMAGE_FLG_HIT_RIGHT;
             }
-            return (ULONG)pHit;
+            return (ULONGPTR)pHit;
         }
     }
     return 0;
 }
 
-ULONG Pos_pl_at_ck(VECTOR* pP, ULONG Len, LONG Down_life)
+ULONGPTR Pos_pl_at_ck(VECTOR* pP, ULONG Len, LONG Down_life)
 {
     INT dx;             // x distance from pP to the current target
     SHORT ofs_y;        // target's Atd[0].Ofs_y
@@ -1853,7 +1853,7 @@ ULONG Pos_pl_at_ck(VECTOR* pP, ULONG Len, LONG Down_life)
         idx++;
         ppTgt++;
     } while (--Pl_num != 0);
-    return (ULONG)pHit;
+    return (ULONGPTR)pHit;
 }
 
 ULONG Bow_goto_parts_no(ENEMY_WORK* pTa, MATRIX* pM, BOW_HIT_PARTS* pBow_t)
@@ -1903,13 +1903,13 @@ ULONG Bow_goto_parts_no(ENEMY_WORK* pTa, MATRIX* pM, BOW_HIT_PARTS* pBow_t)
     return Hit_no;
 }
 
-VOID pl_mv05_w2(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq, ULONG Key)
+VOID pl_mv05_w2(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq, ULONG Key)
 {
     pl_mv05_w2_tbl[pEm->Routine_2](pEm, Kan, Seq, Key);
     return;
 }
 
-VOID pl_mv05_w2_t1(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq, ULONG Key)
+VOID pl_mv05_w2_t1(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq, ULONG Key)
 {
     register USHORT mv_idx;     // aim-angle index from Status_flg bits 13-15 (up/level/down)
     // 10-byte initialiser template in .rdata, block-copied into the local (lwl/lwr, lh, swl/swr, sh)
@@ -1996,7 +1996,7 @@ VOID pl_mv05_w2_t1(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq, ULONG Key)
     return;
 }
 
-VOID pl_mv05_w2_t2(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq, ULONG Key)
+VOID pl_mv05_w2_t2(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq, ULONG Key)
 {
     USHORT mv_no_tp;    // starting Move_no, from mv_tbl[Status_flg aim index]
     ULONG reload_ck;    // Tama_reload_ck result: nonzero if a reload started
@@ -2163,7 +2163,7 @@ VOID pl_mv05_w2_t2(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq, ULONG Key)
     return;
 }
 
-VOID pl_mv05_w2_t4(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq, ULONG Key)
+VOID pl_mv05_w2_t4(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq, ULONG Key)
 {
     ULONG ck_ret;    // Joint_move return code
 
@@ -2194,16 +2194,16 @@ VOID pl_mv05_w2_t4(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq, ULONG Key)
     return;
 }
 
-VOID pl_mv05_w3(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq, ULONG Key)
+VOID pl_mv05_w3(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq, ULONG Key)
 {
     pl_mv05_w3_tbl[pEm->Routine_2](pEm, Kan, Seq, Key);
     return;
 }
 
-VOID pl_mv05_w3_t2(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq, ULONG Key)
+VOID pl_mv05_w3_t2(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq, ULONG Key)
 {
     UCHAR sub_st;       // grenade hit-slot index, counts down from 2 to 1
-    ULONG ck_ret;       // Joint_move / Weapon_at_ck return code, reused across calls
+    ULONGPTR ck_ret;    // Joint_move / Weapon_at_ck return code, reused across calls
     INT hit_res;        // Sce_free2 snapshot: Weapon_at_ck's packed hit result, read at Move_cnt 4
     INT hit_res2;       // Sce_free2 snapshot: Weapon_at_ck's packed hit result, read at Move_cnt 1
     ATTACK_WEAPON_TBL* At_tbl_top;     // this grenade slot's weapon-table row
@@ -2226,7 +2226,7 @@ VOID pl_mv05_w3_t2(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq, ULONG Key)
             At_tbl_top = &Pl_weapon_tbl[(pEm->Type & 0xFFF) - 1][Gun_jtg_bit[jtg_sel]];
             init_Weapon_at(pEm, At_tbl_top);
             ck_ret = Weapon_at_ck(pEm, ((pEm->Type & 0xFFF) - 1) * 0x10000 | (ULONG)jtg_sel | 0x8000, At_tbl_top);
-            *(ULONG*)&pEm->Sce_free2 = ck_ret;
+            *(ULONG*)&pEm->Sce_free2 = PTR_ADR32(ck_ret);    // 32-bit game address of the hit enemy
             if (ck_ret != 0)
             {
                 break;
@@ -2322,13 +2322,13 @@ VOID pl_mv05_w3_t2(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq, ULONG Key)
     return;
 }
 
-VOID pl_mv05_w4(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq, ULONG Key)
+VOID pl_mv05_w4(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq, ULONG Key)
 {
     pl_mv05_w4_tbl[pEm->Routine_2](pEm, Kan, Seq, Key);
     return;
 }
 
-VOID pl_mv05_w4_t2(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq, ULONG Key)
+VOID pl_mv05_w4_t2(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq, ULONG Key)
 {
     ULONG ck_ret;       // Tama_ck_i / Joint_move return code, reused across calls
     ULONG wep_type;     // pEm->Type & 0xFFF
@@ -2348,7 +2348,7 @@ VOID pl_mv05_w4_t2(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq, ULONG Key)
     {
         pEm->Routine_3 = 1;
         *(INT*)&pEm->Move_no =
-             *(SHORT*)((INT)Gun_at_mot + (ULONG)(pEm->Status_flg >> 0xD) * 2) + 0x70000;
+             *(SHORT*)((LONGPTR)Gun_at_mot + (ULONG)(pEm->Status_flg >> 0xD) * 2) + 0x70000;
         G.Room_player_flg |= 1;
         pl_mv05_t2_init[(pEm->Type & 0xFFF) - 1](pEm);
         *(UINT*)&pEm->Spd_x = 0; // Spd_x and Spd_y
@@ -2415,13 +2415,13 @@ skip_shot_init:
     return;
 }
 
-VOID pl_mv05_w5(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq, ULONG Key)
+VOID pl_mv05_w5(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq, ULONG Key)
 {
     pl_mv05_w5_tbl[pEm->Routine_2](pEm, Kan, Seq, Key);
     return;
 }
 
-VOID pl_mv05_w5_t2(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq, ULONG Key)
+VOID pl_mv05_w5_t2(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq, ULONG Key)
 {
     ULONG reload_ck;    // Tama_reload_ck result: nonzero if a reload started
     ULONG wep_type;     // pEm->Type & 0xFFF

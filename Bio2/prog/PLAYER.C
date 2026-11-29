@@ -43,11 +43,11 @@
 
 const UCHAR s_PLD_80010ec8[4] = "PLD";    // Cd_read file name (.rdata)
 
-ULONG Pl_model_set(ENEMY_WORK* pEm, ULONG pData, UCHAR Tpage, UCHAR Clut)
+ULONGPTR Pl_model_set(ENEMY_WORK* pEm, ULONGPTR pData, UCHAR Tpage, UCHAR Clut)
 {
     ULONG* pOfs;    // offset table at the head of the PLD data
     ULONG* pTmd_top;    // TMD header base before the +3 / +10 word skips
-    ULONG  Mem;    // end of the TIM block, where the PartsWork area starts
+    ULONGPTR Mem;    // end of the TIM block, where the PartsWork area starts
 
     pOfs = (ULONG*)(pData + *(ULONG*)pData);
     pEm->pSeq_t_ptr = (ULONG*)(pData + pOfs[0]);
@@ -111,7 +111,7 @@ PL_FUNC Pl_routine[9] =
     (PL_FUNC)0x80700FB8     // 8 //
 };
 
-PL_FUNC Pl_mv_pad[12] =    // pad-input move dispatch table
+PL_PAD_FUNC Pl_mv_pad[12] =    // pad-input move dispatch table
 {
     pl_mv00_pad,    // 0 //
     pl_mv01_pad,    // 1 //
@@ -166,15 +166,20 @@ VOID Player_set(ENEMY_WORK* pEm)
         Jh_top = Mem;
         Mem += 0x2800;
     }
-    G.pPl_emd_top = (ULONG*)PartsWork_set(pEm, (ULONG)Mem);
+    G.pPl_emd_top = (ULONG*)PartsWork_set(pEm, (ULONGPTR)Mem);
+#if defined(PLATFORM_PC)
+    // PC port: the packets outgrow the 0xDA00 bytes before the model copy at Cd_top
+    Mem = (UCHAR*)PartsWork_link(pEm, PC_PLD_PACKET_BUF, pEm->pKan_t_ptr, 1);
+#else
     Mem = (UCHAR*)PartsWork_link(pEm, PLDFile, pEm->pKan_t_ptr, 1);
+#endif
     if (pEm->Id == 14)
     {
-        Aida_Jh_init(pEm, (ULONG)Jh_top);
+        Aida_Jh_init(pEm, (ULONGPTR)Jh_top);
     }
     if (pEm->Id == 10)
     {
-        Pl_jh_init(pEm, (ULONG)Jh_top);
+        Pl_jh_init(pEm, (ULONGPTR)Jh_top);
     }
     G.pPl_pac_top = (ULONG*)Mem;
     G.Random = 0xD2706CA4;
@@ -337,7 +342,7 @@ VOID Player_move(ENEMY_WORK* pEm)
             }
         }
     }
-    PL_TBL_FN(Pl_routine, pEm->Routine_0)(pEm, (ULONG)pEm->pKan_t_ptr, (ULONG)pEm->pSeq_t_ptr);
+    PL_TBL_FN(Pl_routine, pEm->Routine_0)(pEm, (ULONGPTR)pEm->pKan_t_ptr, (ULONGPTR)pEm->pSeq_t_ptr);
     Pl_neck(pEm, 7000, 1500);
     Rot_neck(pEm, pEm->Cdir_y);
     if ((pEm->Type & 0xFFF) == 0xC)
@@ -350,7 +355,7 @@ VOID Player_move(ENEMY_WORK* pEm)
     return;
 }
 
-VOID Pl_init(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+VOID Pl_init(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     ULONG ck_res;    // Flg_ck result
     PARTS_W* pParts;    // player parts array of the Id 14 / Id 15 extra parts
@@ -370,7 +375,7 @@ VOID Pl_init(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     pEm->pEnemy_ptr = (ULONG*)pEm;
     pEm->pEnemy_neck = &pEm->Be_flg;
     *(UINT*)&pEm->Move_no = 0x2;    // Move_no 2, Move_cnt 0, Hokan_flg 0, Mplay_flg 0, packed as one word
-    Joint_move(pEm, (ULONG)pEm->pSub0_kan_t_ptr, (ULONG)pEm->pSub0_seq_t_ptr, 0x100);
+    Joint_move(pEm, (ULONGPTR)pEm->pSub0_kan_t_ptr, (ULONGPTR)pEm->pSub0_seq_t_ptr, 0x100);
     half_x = 500;
     pNeck = pEm->pSin_parts_ptr;
     pEm->Neck_no = 8;
@@ -487,7 +492,7 @@ VOID Pl_init(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
     if ((G.Kage9[0].Be_flg & 1) == 0)
     {
-        Kage_work9_set((ULONG*)&pEm->pKage_work, 0, half_x | half_z << 0x10, 0, (VECTOR*)pEm->pSin_parts_ptr->Workm.t);
+        Kage_work9_set(&pEm->pKage_work, 0, half_x | half_z << 0x10, 0, (VECTOR*)pEm->pSin_parts_ptr->Workm.t);
     }
     if ((pEm->Type & 0xFFF) == 0xC)
     {
@@ -496,10 +501,10 @@ VOID Pl_init(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     return;
 }
 
-VOID Pl_move(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+VOID Pl_move(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
-    PL_TBL_FN(Pl_mv_pad, pEm->Routine_1)(pEm, G.Key, G.Key_trg);
-    PL_TBL_FN(Pl_mv, pEm->Routine_1)(pEm, (ULONG)pEm->pKan_t_ptr, (ULONG)pEm->pSeq_t_ptr);
+    PL_PAD_TBL_FN(Pl_mv_pad, pEm->Routine_1)(pEm, G.Key, G.Key_trg);
+    PL_TBL_FN(Pl_mv, pEm->Routine_1)(pEm, (ULONGPTR)pEm->pKan_t_ptr, (ULONGPTR)pEm->pSeq_t_ptr);
     return;
 }
 
@@ -572,7 +577,7 @@ VOID pl_mv00_pad(ENEMY_WORK* pEm, ULONG Key, ULONG Key_trg)
     return;
 }
 
-VOID pl_mv00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+VOID pl_mv00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     SHORT timer0_new;    // new Timer0 value after the increment
     ULONG jnt_ret;    // Joint_move return value (nonzero when the motion finished)
@@ -591,7 +596,7 @@ VOID pl_mv00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
         pEm->Timer0 = 0;
         // falls through: the first call runs the waiting code as well
     case 1:
-        Joint_move(pEm, (ULONG)pEm->pSub0_kan_t_ptr, (ULONG)pEm->pSub0_seq_t_ptr, 0x200);
+        Joint_move(pEm, (ULONGPTR)pEm->pSub0_kan_t_ptr, (ULONGPTR)pEm->pSub0_seq_t_ptr, 0x200);
         timer0_new = pEm->Timer0 + 1;
         pEm->Timer0 = timer0_new;
         if ((300 < timer0_new) && (pEm->Id == 11))
@@ -605,7 +610,7 @@ VOID pl_mv00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
         }
         break;
     case 2:
-        jnt_ret = Joint_move(pEm, (ULONG)pEm->pSub0_kan_t_ptr, (ULONG)pEm->pSub0_seq_t_ptr, 0x200);
+        jnt_ret = Joint_move(pEm, (ULONGPTR)pEm->pSub0_kan_t_ptr, (ULONGPTR)pEm->pSub0_seq_t_ptr, 0x200);
         if (jnt_ret == 0)
         {
             return;
@@ -614,7 +619,7 @@ VOID pl_mv00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
         pEm->Routine_2 = 3;
         break;
     case 3:
-        Joint_move(pEm, (ULONG)pEm->pSub0_kan_t_ptr, (ULONG)pEm->pSub0_seq_t_ptr, 0x200);
+        Joint_move(pEm, (ULONGPTR)pEm->pSub0_kan_t_ptr, (ULONGPTR)pEm->pSub0_seq_t_ptr, 0x200);
         break;
     }
     return;
@@ -709,7 +714,7 @@ VOID pl_mv01_pad(ENEMY_WORK* pEm, ULONG Key, ULONG Key_trg)
     return;
 }
 
-VOID pl_mv01(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+VOID pl_mv01(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     INT s_tmp;    // walk motion number
     SHORT spd_x;    // Spd_x copy, damped while wading
@@ -728,8 +733,8 @@ VOID pl_mv01(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
         G.Room_player_flg |= 2;
         // falls through: the first call runs the walking code as well
     case 1:
-        Spd_get(pEm, (ULONG)pEm->pSub0_kan_t_ptr, (ULONG)pEm->pSub0_seq_t_ptr, 0);
-        Joint_move(pEm, (ULONG)pEm->pSub0_kan_t_ptr, (ULONG)pEm->pSub0_seq_t_ptr, 0x200);
+        Spd_get(pEm, (ULONGPTR)pEm->pSub0_kan_t_ptr, (ULONGPTR)pEm->pSub0_seq_t_ptr, 0);
+        Joint_move(pEm, (ULONGPTR)pEm->pSub0_kan_t_ptr, (ULONGPTR)pEm->pSub0_seq_t_ptr, 0x200);
         if ((*pEm->pNow_seq & 0x4000) != 0)
         {
             Snd_se_walk(0, (SHORT)((*pEm->pNow_seq & 0x2000) >> 0xD) * 3 + 4, pEm);
@@ -852,7 +857,7 @@ VOID pl_mv02_pad(ENEMY_WORK* pEm, ULONG Key, ULONG Key_trg)
     return;
 }
 
-VOID pl_mv02(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+VOID pl_mv02(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     LONG dir_ofs;    // random yaw offset for the Id 13 effect
     UCHAR mot_no;    // run motion number
@@ -873,8 +878,8 @@ VOID pl_mv02(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
         G.Room_player_flg |= 4;
         // falls through: the first call runs the walking code as well
     case 1:
-        Spd_get(pEm, (ULONG)pEm->pSub0_kan_t_ptr, (ULONG)pEm->pSub0_seq_t_ptr, 0);
-        Joint_move(pEm, (ULONG)pEm->pSub0_kan_t_ptr, (ULONG)pEm->pSub0_seq_t_ptr, 0x200);
+        Spd_get(pEm, (ULONGPTR)pEm->pSub0_kan_t_ptr, (ULONGPTR)pEm->pSub0_seq_t_ptr, 0);
+        Joint_move(pEm, (ULONGPTR)pEm->pSub0_kan_t_ptr, (ULONGPTR)pEm->pSub0_seq_t_ptr, 0x200);
         if ((*pEm->pNow_seq & 0x4000) != 0)
         {
             Snd_se_walk(1, (SHORT)((*pEm->pNow_seq & 0x2000) >> 0xD) * 3 + 4, pEm);
@@ -1002,7 +1007,7 @@ PL_FUNC Pl_mv[12] =
     pl_mv0b     // 11 //
 };
 
-VOID pl_mv03(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+VOID pl_mv03(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     UINT b_tmp;    // Move_cnt snapshot taken before the motion is reset
     UCHAR mot_no;    // backwalk motion number
@@ -1318,7 +1323,7 @@ VOID pl_mv04_pad(ENEMY_WORK* pEm, ULONG Key, ULONG Key_trg)
     return;
 }
 
-VOID pl_mv04(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+VOID pl_mv04(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     LONG mot_no;    // walk motion number
     LONG rnd;    // Rnd_s32 result, scales the splash effect id
@@ -1342,7 +1347,7 @@ VOID pl_mv04(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     default:
         return;
     }
-    Joint_move(pEm, (ULONG)pEm->pSub0_kan_t_ptr, (ULONG)pEm->pSub0_seq_t_ptr, 0x200);
+    Joint_move(pEm, (ULONGPTR)pEm->pSub0_kan_t_ptr, (ULONGPTR)pEm->pSub0_seq_t_ptr, 0x200);
     if ((*pEm->pNow_seq & 0x4000) != 0)
     {
         Snd_se_walk(0, (SHORT)((*pEm->pNow_seq & 0x2000) >> 0xD) * 3 + 4, pEm);
@@ -1374,7 +1379,7 @@ VOID pl_mv06_pad(ENEMY_WORK* pEm, ULONG Key, ULONG Key_trg)
     return;
 }
 
-VOID pl_mv06(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+VOID pl_mv06(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     switch (pEm->Routine_2)
     {
@@ -1419,7 +1424,7 @@ VOID pl_mv07_pad(ENEMY_WORK* pEm, ULONG Key, ULONG Key_trg)
     use an explicit *(SCHAR*)&pEm->Timer2 pointer cast to force a signed byte read. Timer2 itself must
     stay unsigned: SPL_SP.C's Spl_sp40_00 and Spl_sp44_00 rely on its bare read for their own Tmr/-1 idiom.
 */
-VOID pl_mv07(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+VOID pl_mv07(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     UCHAR pl_mv07_mot[2] = { 0, 3 };    // motion number base indexed by the side in Timer2
     SVECTOR Sv = { 0, 0, 0, 0 };    // offset vector (X is the slide along the player's side), rotated by M
@@ -1441,7 +1446,7 @@ VOID pl_mv07(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
             pEm->Routine_2 = 2;
             Goto01(pEm, pEm->Timer0, 80);
         }
-        Joint_move(pEm, (ULONG)pEm->pSub0_kan_t_ptr, (ULONG)pEm->pSub0_seq_t_ptr, 0x200);
+        Joint_move(pEm, (ULONGPTR)pEm->pSub0_kan_t_ptr, (ULONGPTR)pEm->pSub0_seq_t_ptr, 0x200);
         break;
 
     case 2:
@@ -1456,8 +1461,8 @@ VOID pl_mv07(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
         pEm->Timer0 = 0;
         // fall through
     case 3:
-        Spd_get(pEm, (ULONG)pEm->pRoom_kan_t_ptr, (ULONG)pEm->pRoom_seq_t_ptr, 0);
-        if (Joint_move(pEm, (ULONG)pEm->pRoom_kan_t_ptr, (ULONG)pEm->pRoom_seq_t_ptr, 0x400))
+        Spd_get(pEm, (ULONGPTR)pEm->pRoom_kan_t_ptr, (ULONGPTR)pEm->pRoom_seq_t_ptr, 0);
+        if (Joint_move(pEm, (ULONGPTR)pEm->pRoom_kan_t_ptr, (ULONGPTR)pEm->pRoom_seq_t_ptr, 0x400))
         {
             pEm->Routine_2 = 4;
             *(LONG*)&pEm->Move_no = pl_mv07_mot[(SCHAR)pEm->Timer2] + 1;
@@ -1499,8 +1504,8 @@ VOID pl_mv07(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
         break;
 
     case 4:
-        Spd_get(pEm, (ULONG)pEm->pRoom_kan_t_ptr, (ULONG)pEm->pRoom_seq_t_ptr, 0);
-        if (Joint_move(pEm, (ULONG)pEm->pRoom_kan_t_ptr, (ULONG)pEm->pRoom_seq_t_ptr, 0x200))
+        Spd_get(pEm, (ULONGPTR)pEm->pRoom_kan_t_ptr, (ULONGPTR)pEm->pRoom_seq_t_ptr, 0);
+        if (Joint_move(pEm, (ULONGPTR)pEm->pRoom_kan_t_ptr, (ULONGPTR)pEm->pRoom_seq_t_ptr, 0x200))
         {
             pEm->Timer1--;
             if (!pEm->Timer1)
@@ -1523,8 +1528,8 @@ VOID pl_mv07(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
         break;
 
     case 5:
-        Spd_get(pEm, (ULONG)pEm->pRoom_kan_t_ptr, (ULONG)pEm->pRoom_seq_t_ptr, 0);
-        if (Joint_move(pEm, (ULONG)pEm->pRoom_kan_t_ptr, (ULONG)pEm->pRoom_seq_t_ptr, 0x200))
+        Spd_get(pEm, (ULONGPTR)pEm->pRoom_kan_t_ptr, (ULONGPTR)pEm->pRoom_seq_t_ptr, 0);
+        if (Joint_move(pEm, (ULONGPTR)pEm->pRoom_kan_t_ptr, (ULONGPTR)pEm->pRoom_seq_t_ptr, 0x200))
         {
             pEm->Routine_2 = 6;
         }
@@ -1577,8 +1582,8 @@ VOID pl_mv07(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
         Pl_kage_pos.vx = Sv.vx + pP_ptr->Workm.t[0];
         Pl_kage_pos.vy = Sv.vy + pP_ptr->Workm.t[1];
         Pl_kage_pos.vz = Sv.vz + pP_ptr->Workm.t[2];
-        Spd_get(pEm, (ULONG)pEm->pSub0_kan_t_ptr, (ULONG)pEm->pSub0_seq_t_ptr, 0);
-        Joint_move(pEm, (ULONG)pEm->pSub0_kan_t_ptr, (ULONG)pEm->pSub0_seq_t_ptr, 0x200);
+        Spd_get(pEm, (ULONGPTR)pEm->pSub0_kan_t_ptr, (ULONGPTR)pEm->pSub0_seq_t_ptr, 0);
+        Joint_move(pEm, (ULONGPTR)pEm->pSub0_kan_t_ptr, (ULONGPTR)pEm->pSub0_seq_t_ptr, 0x200);
         Add_speedXZ(pEm, 0);
         if (pEm->Move_cnt >= 10)
         {
@@ -1606,7 +1611,7 @@ VOID pl_mv08_pad(ENEMY_WORK* pEm, ULONG Key, ULONG Key_trg)
     return;
 }
 
-VOID pl_mv08(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+VOID pl_mv08(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     USHORT cdir_y;    // Cdir_y copy used for the turn-to-face step
     UCHAR rnd;    // Rnd result; a nonzero low two bits pick the alternate Id 15 motion
@@ -1631,7 +1636,7 @@ VOID pl_mv08(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
         pEm->Be_flg |= 4;
         // fall through
     case 1:
-        Joint_move(pEm, (ULONG)pEm->pSub0_kan_t_ptr, (ULONG)pEm->pSub0_seq_t_ptr, 0x200);
+        Joint_move(pEm, (ULONGPTR)pEm->pSub0_kan_t_ptr, (ULONGPTR)pEm->pSub0_seq_t_ptr, 0x200);
         cdir_y = pEm->Cdir_y;
         if ((cdir_y & 0x200) != 0)
         {
@@ -1709,7 +1714,7 @@ VOID pl_mv08(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
             pEm->Be_flg &= ~0x4;
             pEm->Be_flg &= ~0x8;
         }
-        jnt_ret = Joint_move(pEm, (ULONG)pEm->pRoom_kan_t_ptr, (ULONG)pEm->pRoom_seq_t_ptr, 0x400);
+        jnt_ret = Joint_move(pEm, (ULONGPTR)pEm->pRoom_kan_t_ptr, (ULONGPTR)pEm->pRoom_seq_t_ptr, 0x400);
         pEm->Routine_3 = pEm->Routine_3 + (CHAR)jnt_ret;
         if (((pEm->Water < pEm->Ground) && (pEm->Move_cnt < 0xF)) && ((pEm->Move_cnt & 1) != 0))
         {
@@ -1745,7 +1750,7 @@ VOID pl_mv09_pad(ENEMY_WORK* pEm, ULONG Key, ULONG Key_trg)
     return;
 }
 
-VOID pl_mv09(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+VOID pl_mv09(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register OBJ_MODEL_WORK* pOm;    // object model being tested for standing support
 
@@ -1757,7 +1762,7 @@ VOID pl_mv09(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
         pEm->Be_flg |= 4;    // Be_flg 0x4 is set when the fall starts and cleared on landing in case 4
         // fall through
     case 1:
-        pEm->Routine_3 += Joint_move(pEm, (ULONG)pEm->pRoom_kan_t_ptr, (ULONG)pEm->pRoom_seq_t_ptr, 0x200);
+        pEm->Routine_3 += Joint_move(pEm, (ULONGPTR)pEm->pRoom_kan_t_ptr, (ULONGPTR)pEm->pRoom_seq_t_ptr, 0x200);
         if (pEm->Id != 15)
         {
             if (pEm->Move_cnt == 14)
@@ -1816,7 +1821,7 @@ VOID pl_mv09(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
         {
             Oma_ob_pull2((ENEMY_WORK*)&G.Player, pEm->pOn_om, (UINT)pEm->Sc_id << 8, 48);
         }
-        Joint_move(pEm, (ULONG)pEm->pRoom_kan_t_ptr, (ULONG)pEm->pRoom_seq_t_ptr, 0x200);
+        Joint_move(pEm, (ULONGPTR)pEm->pRoom_kan_t_ptr, (ULONGPTR)pEm->pRoom_seq_t_ptr, 0x200);
         if (pEm->Water < pEm->Ground && (pEm->Timer3 == 0))
         {
             pEm->Timer3 = -123;    // stored as signed char so the value is -123
@@ -1858,7 +1863,7 @@ VOID pl_mv09(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
         {
             Oma_ob_pull2((ENEMY_WORK*)&G.Player, pEm->pOn_om, (UINT)pEm->Sc_id << 8, 48);
         }
-        pEm->Routine_3 += Joint_move(pEm, (ULONG)pEm->pRoom_kan_t_ptr, (ULONG)pEm->pRoom_seq_t_ptr, 0x200);
+        pEm->Routine_3 += Joint_move(pEm, (ULONGPTR)pEm->pRoom_kan_t_ptr, (ULONGPTR)pEm->pRoom_seq_t_ptr, 0x200);
         break;
     case 6:
         G.Status_flg &= ~STAT_PL_BUSY;
@@ -1887,7 +1892,7 @@ VOID pl_mv0a_pad(ENEMY_WORK* pEm, ULONG Key, ULONG Key_trg)
     return;
 }
 
-VOID pl_mv0a(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+VOID pl_mv0a(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     USHORT cdir_y;    // Cdir_y copy used for the turn-to-face step
     SHORT walk_mot[3] = { 0, 3, 6 };    // local copy of Pl_walk_mot
@@ -1904,7 +1909,7 @@ VOID pl_mv0a(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
             Snd_se_walk(1, (SHORT)((*pEm->pNow_seq & 0x2000) >> 0xD) * 3 + 4, pEm);
             G.Room_player_flg |= 4;
         }
-        Joint_move(pEm, (ULONG)pEm->pSub0_kan_t_ptr, (ULONG)pEm->pSub0_seq_t_ptr, 0x200);
+        Joint_move(pEm, (ULONGPTR)pEm->pSub0_kan_t_ptr, (ULONGPTR)pEm->pSub0_seq_t_ptr, 0x200);
         cdir_y = pEm->Cdir_y;
         if ((cdir_y & 0x200) != 0)
         {
@@ -1972,7 +1977,7 @@ VOID pl_mv0b_pad(ENEMY_WORK* pEm, ULONG Key, ULONG Key_trg)
     return;
 }
 
-VOID pl_mv0b(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+VOID pl_mv0b(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     USHORT cdir_y;    // Cdir_y copy used for the turn-to-face step
     SHORT timer0_old;    // Timer0 before the decrement
@@ -2005,11 +2010,11 @@ VOID pl_mv0b(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
             pEm->Routine_2 = 2;
             pEm->Timer0 = 0x2D;
         }
-        Joint_move(pEm, (ULONG)pEm->pSub0_kan_t_ptr, (ULONG)pEm->pSub0_seq_t_ptr, 0x200);
+        Joint_move(pEm, (ULONGPTR)pEm->pSub0_kan_t_ptr, (ULONGPTR)pEm->pSub0_seq_t_ptr, 0x200);
         break;
     case 2:
-        Spd_get(pEm, (ULONG)pEm->pSub0_kan_t_ptr, (ULONG)pEm->pSub0_seq_t_ptr, 0);
-        Joint_move(pEm, (ULONG)pEm->pSub0_kan_t_ptr, (ULONG)pEm->pSub0_seq_t_ptr, 0x200);
+        Spd_get(pEm, (ULONGPTR)pEm->pSub0_kan_t_ptr, (ULONGPTR)pEm->pSub0_seq_t_ptr, 0);
+        Joint_move(pEm, (ULONGPTR)pEm->pSub0_kan_t_ptr, (ULONGPTR)pEm->pSub0_seq_t_ptr, 0x200);
         timer0_old = pEm->Timer0;
         pEm->Timer0 = timer0_old - 1;
         if (timer0_old == 0)
@@ -2027,14 +2032,14 @@ VOID pl_mv0b(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     return;
 }
 
-VOID Pl_damage(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+VOID Pl_damage(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     G.Status_flg |= STAT_PL_BUSY;
-    PL_TBL_FN(Pl_dm, pEm->Routine_1)(pEm, (ULONG)pEm->pKan_t_ptr, (ULONG)pEm->pSeq_t_ptr);
+    PL_TBL_FN(Pl_dm, pEm->Routine_1)(pEm, (ULONGPTR)pEm->pKan_t_ptr, (ULONGPTR)pEm->pSeq_t_ptr);
     return;
 }
 
-VOID pl_dm00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+VOID pl_dm00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     switch (pEm->Routine_2)
     {
@@ -2067,7 +2072,7 @@ VOID pl_dm00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-VOID pl_dm01(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+VOID pl_dm01(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     ULONG jnt_ret;    // Joint_move return value (nonzero when the motion finished)
 
@@ -2102,7 +2107,7 @@ VOID pl_dm01(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-VOID pl_dm02(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+VOID pl_dm02(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     ULONG res;    // Joint_move / Gacha_ch result
     SHORT spd_new;    // Spd_x after deceleration
@@ -2127,7 +2132,7 @@ VOID pl_dm02(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
             pEm->Routine_2 = 2;
         }
         Add_speedXZ(pEm, 0);
-        Joint_move(pEm, (ULONG)pEm->pSub1_kan_t_ptr, (ULONG)pEm->pSub1_seq_t_ptr, 0x400);
+        Joint_move(pEm, (ULONGPTR)pEm->pSub1_kan_t_ptr, (ULONGPTR)pEm->pSub1_seq_t_ptr, 0x400);
         pEm->Spd_x += 0x96;
         if ((pEm->Sca_info & 1) != 0)
         {
@@ -2141,7 +2146,7 @@ VOID pl_dm02(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
         // fall through
     case 3:
         Add_speedXZ(pEm, 0);
-        res = Joint_move(pEm, (ULONG)pEm->pSub1_kan_t_ptr, (ULONG)pEm->pSub1_seq_t_ptr, 0x400);
+        res = Joint_move(pEm, (ULONGPTR)pEm->pSub1_kan_t_ptr, (ULONGPTR)pEm->pSub1_seq_t_ptr, 0x400);
         pEm->Routine_2 = pEm->Routine_2 + (CHAR)res;
         spd_new = pEm->Spd_x + 0xF;
         pEm->Spd_x = spd_new;
@@ -2164,7 +2169,7 @@ VOID pl_dm02(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
         Pad_vib_set1(5, 0xFA, 0);
         // fall through
     case 6:
-        res = Joint_move(pEm, (ULONG)pEm->pSub1_kan_t_ptr, (ULONG)pEm->pSub1_seq_t_ptr, 0x400);
+        res = Joint_move(pEm, (ULONGPTR)pEm->pSub1_kan_t_ptr, (ULONGPTR)pEm->pSub1_seq_t_ptr, 0x400);
         pEm->Routine_2 = pEm->Routine_2 + (CHAR)res;
         break;
     case 7:
@@ -2189,7 +2194,7 @@ VOID pl_dm02(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
         }
         // fall through
     case 8:
-        Joint_move(pEm, (ULONG)pEm->pSub1_kan_t_ptr, (ULONG)pEm->pSub1_seq_t_ptr, 0x10400);
+        Joint_move(pEm, (ULONGPTR)pEm->pSub1_kan_t_ptr, (ULONGPTR)pEm->pSub1_seq_t_ptr, 0x10400);
         res = Gacha_ch();
         timer0_new = (USHORT)pEm->Timer0 - 1;
         timer0_new -= res * 5;
@@ -2205,7 +2210,7 @@ VOID pl_dm02(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
         pEm->Damage_cnt = 0;
         // fall through
     case 10:
-        res = Joint_move(pEm, (ULONG)pEm->pSub1_kan_t_ptr, (ULONG)pEm->pSub1_seq_t_ptr, 0x400);
+        res = Joint_move(pEm, (ULONGPTR)pEm->pSub1_kan_t_ptr, (ULONGPTR)pEm->pSub1_seq_t_ptr, 0x400);
         if (res == 0)
         {
             return;
@@ -2214,7 +2219,7 @@ VOID pl_dm02(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
         *(UINT*)&pEm->Move_no = 0x30006;    // Move_no 6, Move_cnt 0, Hokan_flg 3, Mplay_flg 0, packed as one word
         return;
     case 11:
-        res = Joint_move(pEm, (ULONG)pEm->pKan_t_ptr, (ULONG)pEm->pSeq_t_ptr, 0x10400);
+        res = Joint_move(pEm, (ULONGPTR)pEm->pKan_t_ptr, (ULONGPTR)pEm->pSeq_t_ptr, 0x10400);
         if (res != 0)
         {
             pEm->Routine_2 = 4;
@@ -2226,7 +2231,7 @@ VOID pl_dm02(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     return;
 }
 
-VOID pl_dm03(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+VOID pl_dm03(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     ULONG res;    // Joint_move / Gacha_ch result
     INT timer0_new;    // Timer0 after the mash-button reduction
@@ -2250,7 +2255,7 @@ VOID pl_dm03(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
             Snd_se_stad(0x4020001, (VECTOR*)&pEm->Pos_x);
         }
         Add_speedXZ(pEm, 0);
-        res = Joint_move(pEm, (ULONG)pEm->pSub1_kan_t_ptr, (ULONG)pEm->pSub1_seq_t_ptr, 0x400);
+        res = Joint_move(pEm, (ULONGPTR)pEm->pSub1_kan_t_ptr, (ULONGPTR)pEm->pSub1_seq_t_ptr, 0x400);
         pEm->Routine_2 = pEm->Routine_2 + (CHAR)res;
         if (pEm->Hokan_flg != 0)
         {
@@ -2287,7 +2292,7 @@ VOID pl_dm03(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
         }
         // fall through
     case 3:
-        Joint_move(pEm, (ULONG)pEm->pSub1_kan_t_ptr, (ULONG)pEm->pSub1_seq_t_ptr, 0x10400);
+        Joint_move(pEm, (ULONGPTR)pEm->pSub1_kan_t_ptr, (ULONGPTR)pEm->pSub1_seq_t_ptr, 0x10400);
         res = Gacha_ch();
         timer0_new = (USHORT)pEm->Timer0 - 1;
         timer0_new -= res * 3;
@@ -2303,7 +2308,7 @@ VOID pl_dm03(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
         pEm->Damage_cnt = 0;
         // fall through
     case 5:
-        res = Joint_move(pEm, (ULONG)pEm->pSub1_kan_t_ptr, (ULONG)pEm->pSub1_seq_t_ptr, 0x400);
+        res = Joint_move(pEm, (ULONGPTR)pEm->pSub1_kan_t_ptr, (ULONGPTR)pEm->pSub1_seq_t_ptr, 0x400);
         if (res == 0)
         {
             return;
@@ -2312,7 +2317,7 @@ VOID pl_dm03(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
         *(UINT*)&pEm->Move_no = 0x30006;    // Move_no 6, Move_cnt 0, Hokan_flg 3, Mplay_flg 0, packed as one word
         return;
     case 6:
-        res = Joint_move(pEm, (ULONG)pEm->pKan_t_ptr, (ULONG)pEm->pSeq_t_ptr, 0x10400);
+        res = Joint_move(pEm, (ULONGPTR)pEm->pKan_t_ptr, (ULONGPTR)pEm->pSeq_t_ptr, 0x10400);
         if (res != 0)
         {
             *(ULONG*)&pEm->Routine_0 = 0x1;    // Routine_0..Routine_3 packed as one word
@@ -2326,14 +2331,14 @@ VOID pl_dm03(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     return;
 }
 
-VOID Pl_die(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+VOID Pl_die(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     G.Status_flg |= STAT_PL_BUSY;
-    PL_TBL_FN(Pl_die_t, pEm->Routine_1)(pEm, (ULONG)pEm->pKan_t_ptr, (ULONG)pEm->pSeq_t_ptr);
+    PL_TBL_FN(Pl_die_t, pEm->Routine_1)(pEm, (ULONGPTR)pEm->pKan_t_ptr, (ULONGPTR)pEm->pSeq_t_ptr);
     return;
 }
 
-VOID pl_die00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+VOID pl_die00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     ULONG jnt_ret;    // Joint_move return value (nonzero when the motion finished)
 
@@ -2366,29 +2371,29 @@ VOID pl_die00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     return;
 }
 
-VOID Pl_Em_damage(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+VOID Pl_Em_damage(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     ENEMY_WORK* pEnemy;    // enemy that is attacking the player
 
     G.Status_flg |= STAT_PL_BUSY;
     pEm->Be_flg &= 0xFFFFFFFB;
     pEnemy = (ENEMY_WORK*)pEm->pEnemy_ptr;
-    PL_TBL_FN(G.pPldamage_Em, pEnemy->Id - 0x10)(pEm, (ULONG)pEm->pSub1_kan_t_ptr, (ULONG)pEm->pSub1_seq_t_ptr);
+    PL_TBL_FN(G.pPldamage_Em, pEnemy->Id - 0x10)(pEm, (ULONGPTR)pEm->pSub1_kan_t_ptr, (ULONGPTR)pEm->pSub1_seq_t_ptr);
     return;
 }
 
-VOID Pl_Em_die(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+VOID Pl_Em_die(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     ENEMY_WORK* pEnemy;    // enemy that is killing the player
 
     G.Status_flg |= STAT_PL_BUSY;
     pEm->Be_flg &= 0xFFFFFFFB;
     pEnemy = (ENEMY_WORK*)pEm->pEnemy_ptr;
-    PL_TBL_FN(G.pPldie_Em, pEnemy->Id - 0x10)(pEm, (ULONG)pEm->pSub1_kan_t_ptr, (ULONG)pEm->pSub1_seq_t_ptr);
+    PL_TBL_FN(G.pPldie_Em, pEnemy->Id - 0x10)(pEm, (ULONGPTR)pEm->pSub1_kan_t_ptr, (ULONGPTR)pEm->pSub1_seq_t_ptr);
     return;
 }
 
-VOID Pl_dead(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+VOID Pl_dead(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     LONG routine1;    // Routine_1 snapshot
     SHORT timer0_old;    // Timer0 before the decrement
@@ -2520,7 +2525,7 @@ VOID Pl_view_esp_set(ENEMY_WORK* pEm, PARTS_W* pParts)
     idx = view_no - 1;
     Ofs_dist = Pl_view_ofs_tbl[idx].Ofs_dist;
     Ofs_height = Pl_view_ofs_tbl[idx].Ofs_height;
-    pCut = &G.pRoom->pRcut[G.SaveData.Cut_no];
+    pCut = &ROOM_PTR(G.pRoom, pRcut)[G.SaveData.Cut_no];
     Dvx = pCut->View_r[0] - pCut->View_p[0];
     Dvz = pCut->View_r[2] - pCut->View_p[2];
     Dir = Direction_ck(pCut->View_p[0], pCut->View_p[2], pCut->View_r[0], pCut->View_r[2]);

@@ -17,7 +17,7 @@
     the Spl_sce handler selected by Routine_1 with motion data Kan and Seq, then plays footstep sounds from
     Sce_flg
 */
-extern VOID Spl_Scenario(register ENEMY_WORK* pEm, register ULONG Kan, register ULONG Seq);
+extern VOID Spl_Scenario(register ENEMY_WORK* pEm, register ULONGPTR Kan, register ULONGPTR Seq);
 
 /*
     runs the Room_kan/Room_seq motion-table scenario step via Spl_sce_mv00
@@ -27,7 +27,7 @@ static VOID Spl_sce00(register ENEMY_WORK* pEm);
 /*
     runs the scenario step via Spl_sce_mv00 using the caller-supplied Kan/Seq motion data
 */
-static VOID Spl_sce01(register ENEMY_WORK* pEm, register ULONG Kan, register ULONG Seq);
+static VOID Spl_sce01(register ENEMY_WORK* pEm, register ULONGPTR Kan, register ULONGPTR Seq);
 
 /*
     runs the Sub0_kan/Sub0_seq motion-table scenario step via Spl_sce_mv00
@@ -131,36 +131,36 @@ static VOID Spl_sce20(register ENEMY_WORK* pEm);
 
 /* backs away from the scenario point using Subpl_back's speed row, then hands off to routine 6 (or 7) once
     Spl_sce_mv02 reports arrival */
-static VOID Spl_sce07(register ENEMY_WORK* pEm, register ULONG Kan, register ULONG Seq);
+static VOID Spl_sce07(register ENEMY_WORK* pEm, register ULONGPTR Kan, register ULONGPTR Seq);
 
 /*
     sidesteps using Subpl_ato's speed row, then hands off to routine 6 (or 8) once Spl_sce_mv02 reports arrival
 */
-static VOID Spl_sce08(register ENEMY_WORK* pEm, register ULONG Kan, register ULONG Seq);
+static VOID Spl_sce08(register ENEMY_WORK* pEm, register ULONGPTR Kan, register ULONGPTR Seq);
 
 /*
     runs the scenario step via Spl_sce_mv04 using the caller-supplied Kan/Seq motion data
 */
-static VOID Spl_sce0b(register ENEMY_WORK* pEm, register ULONG Kan, register ULONG Seq);
+static VOID Spl_sce0b(register ENEMY_WORK* pEm, register ULONGPTR Kan, register ULONGPTR Seq);
 
 /* drives the entry's Joint_move step, selecting the flag bit that becomes bit 16 of its flags argument from
     Sce_flg bit 0x80 */
-static VOID Spl_sce_mv00(register ENEMY_WORK* pEm, register ULONG Kan, register ULONG Seq);
+static VOID Spl_sce_mv00(register ENEMY_WORK* pEm, register ULONGPTR Kan, register ULONGPTR Seq);
 
 /* walks the enemy toward Dest_x/Dest_z, playing a footstep sound on the sequence's foot-down bit, and
     reports whether the destination was reached */
-static UCHAR Spl_sce_mv01(register ENEMY_WORK* pEm, register ULONG Kan, register ULONG Seq);
+static UCHAR Spl_sce_mv01(register ENEMY_WORK* pEm, register ULONGPTR Kan, register ULONGPTR Seq);
 
 /* turns and moves the enemy toward Dest_x/Dest_z at a rate derived from Sce_free0, playing a footstep sound
     on the sequence's foot-down bit, and reports whether the destination is within 100 units */
-static UCHAR Spl_sce_mv02(register ENEMY_WORK* pEm, register ULONG Kan, register ULONG Seq);
+static UCHAR Spl_sce_mv02(register ENEMY_WORK* pEm, register ULONGPTR Kan, register ULONGPTR Seq);
 
 /* moves the enemy toward Dest_x via Goto01, playing a footstep sound on the sequence's foot-down bit, and
     reports whether the destination was reached */
-static UCHAR Spl_sce_mv03(register ENEMY_WORK* pEm, register ULONG Kan, register ULONG Seq);
+static UCHAR Spl_sce_mv03(register ENEMY_WORK* pEm, register ULONGPTR Kan, register ULONGPTR Seq);
 
 /* drives the entry's Joint_move step with speed from Spd_get, selecting the flag bit that becomes bit 16 of
     its flags argument from Sce_flg bit 0x80 */
-static VOID Spl_sce_mv04(register ENEMY_WORK* pEm, register ULONG Kan, register ULONG Seq);
+static VOID Spl_sce_mv04(register ENEMY_WORK* pEm, register ULONGPTR Kan, register ULONGPTR Seq);
 
 #endif // SPL_SCE_H

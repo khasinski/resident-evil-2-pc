@@ -44,7 +44,7 @@ UCHAR Root_ck(ENEMY_WORK* pEm, VECTOR* Dest, UCHAR Dest_area, UCHAR Mode)
     if ((cnt & 0x80) == 0)
     {
         pEm->Status_flg &= 0xF7FF;
-        line_hit = Sca_ck_line((VECTOR*)((INT)pEm->pSin_parts_ptr[pEm->Neck_no].Workm.t), (VECTOR*)((INT)G.Player.pSin_parts_ptr[G.Player.Neck_no].Workm.t), 0x2000, 1);
+        line_hit = Sca_ck_line((VECTOR*)((LONGPTR)pEm->pSin_parts_ptr[pEm->Neck_no].Workm.t), (VECTOR*)((LONGPTR)G.Player.pSin_parts_ptr[G.Player.Neck_no].Workm.t), 0x2000, 1);
         if (line_hit == 0)
         {
             pEm->Status_flg |= 0x800;
@@ -71,7 +71,7 @@ UCHAR Root_ck(ENEMY_WORK* pEm, VECTOR* Dest, UCHAR Dest_area, UCHAR Mode)
         if (Mode != 0)
         {
             area = Dest_area;
-            pBlock = (G.pRoom)->pBlock + area * 6;
+            pBlock = ROOM_PTR(G.pRoom, pBlock) + area * 6;
             target_x = (pBlock[2] + pBlock[4]) >> 1;
             target_z = (pBlock[3] + pBlock[5]) >> 1;
         }
@@ -96,7 +96,7 @@ UCHAR Rnd_area(VOID)
 {
     UINT atari_ctr;  // number of areas in the room block
 
-    atari_ctr = (UINT)(USHORT)*(G.pRoom)->pBlock;
+    atari_ctr = (UINT)(USHORT)*ROOM_PTR(G.pRoom, pBlock);
     if (atari_ctr == 0)
     {
         return 0xFF;
@@ -111,8 +111,8 @@ UCHAR Guide_check(SHORT target_x, SHORT target_z)
     register USHORT atari_size;   // extent of the area on the axis being tested
     register USHORT* atari_ptr;   // walks the area entries backwards, 6 SHORTs each
 
-    atari_ctr = *(USHORT*)(G.pRoom)->pBlock;
-    atari_ptr = (USHORT*)(G.pRoom)->pBlock + atari_ctr * 6 + 2;
+    atari_ctr = *(USHORT*)ROOM_PTR(G.pRoom, pBlock);
+    atari_ptr = (USHORT*)ROOM_PTR(G.pRoom, pBlock) + atari_ctr * 6 + 2;
     do
     {
         atari_ptr -= 6;
@@ -186,7 +186,7 @@ VOID kara_rootck2(UCHAR hontai_area, UCHAR target_area, SHORT target_x, SHORT ta
 
     __real__ radius = 800;
 
-    pBlock = G.pRoom->pBlock;
+    pBlock = ROOM_PTR(G.pRoom, pBlock);
 
     pEm = G.pEm;
 

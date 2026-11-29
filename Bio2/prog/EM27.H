@@ -45,45 +45,45 @@ VOID EM_MAIN(ENEMY_WORK* pEm);
 
 // sets up a freshly spawned enemy: clears its damage/timer state, builds its attack box, and
 // branches its setup by Type (0: default zombie, 1: dog-pack leader, 2: attached head, 3: alternate life roll)
-static VOID Em27_Init(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em27_Init(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // dispatches to the Type-00 movement handler
-static VOID Em27_Move(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em27_Move(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // runs this routine's border check then its movement handler, indexed by Routine_1
-static VOID Em27_Move_type00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em27_Move_type00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // border check for routine 0 (idle, no-op)
 static VOID Em27_mv00_br(ENEMY_WORK* pEm);
 
 // movement routine 0 (idle)
-static VOID Em27_mv00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em27_mv00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // border check for routine 1: switches to the grab approach once close enough and not turning
 static VOID Em27_mv01_br(ENEMY_WORK* pEm);
 
 // movement routine 1: wanders near the player with a wavering speed and heading, firing the
 // grab attack when close
-static VOID Em27_mv01(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em27_mv01(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // border check for routine 2 (no-op)
 static VOID Em27_mv02_br(ENEMY_WORK* pEm);
 
 // movement routine 2: jump arc toward the player, lands and switches to walking or the grab approach
-static VOID Em27_mv02(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em27_mv02(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // border check for routine 3 (no-op)
 static VOID Em27_mv03_br(ENEMY_WORK* pEm);
 
 // movement routine 3 (dog-pack leader): rides the leader's body parts through a multi-stage
 // attach/detach sequence
-static VOID Em27_mv03(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em27_mv03(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // border check for routine 4 (no-op)
 static VOID Em27_mv04_br(ENEMY_WORK* pEm);
 
 // movement routine 4 (grab attack): tracks and grabs the player, holds them, then throws them and lands
-static VOID Em27_mv04(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em27_mv04(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // returns the struggle-input strength: 1 for a struggle key press, plus 3 while in the struggle room state
 static ULONG Em27_gacha_ch(VOID);
@@ -92,46 +92,46 @@ static ULONG Em27_gacha_ch(VOID);
 static VOID Em27_mv05_br(ENEMY_WORK* pEm);
 
 // movement routine 5: slows to a stop near the player, pauses, then walks away
-static VOID Em27_mv05(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em27_mv05(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // border check for routine 6 (no-op)
 static VOID Em27_mv06_br(ENEMY_WORK* pEm);
 
 // movement routine 6 (attached-head arrival): flies in from the leader's parts, lands, grows,
 // then settles into routine 1
-static VOID Em27_mv06(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em27_mv06(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // border check for routine 7 (no-op)
 static VOID Em27_mv07_br(ENEMY_WORK* pEm);
 
 // movement routine 7: walks and slows, then either grabs the player or switches to walking by distance
-static VOID Em27_mv07(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em27_mv07(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // positions the enemy at distance L from the player along heading Dir
 static VOID Em27_pl_on(ENEMY_WORK* pEm, ULONG L, SHORT Dir);
 
 // damage routine (no-op)
-static VOID Em27_Damage(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em27_Damage(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // dispatches to the death routine indexed by Routine_1
-static VOID Em27_Die(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em27_Die(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // death sequence: fires an explosion effect, fades the body and its shadow, then falls to the ground
-static VOID Em27_die00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em27_die00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // scenario routine (no-op)
-static VOID Em27_Scenario(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em27_Scenario(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // post-death routine: fades the corpse out, then frees the enemy work slot
-static VOID Em27_Dead(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em27_Dead(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // dispatches the grab-attack damage routine indexed by Routine_1
-VOID PLDAMEGE_EM(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+VOID PLDAMEGE_EM(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // grab-attack sequence: lifts, drags, and releases the player; drives the attached neck parts and effects
-static VOID Em27_pldm00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em27_pldm00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // dispatches the grab-attack death routine indexed by Routine_1 (table is empty; unused)
-VOID PLDIE_EM(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+VOID PLDIE_EM(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 #endif // EM27_H

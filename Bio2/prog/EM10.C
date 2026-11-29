@@ -542,7 +542,7 @@ VOID EM_MAIN(ENEMY_WORK* pEm)
 
         Rot_neck_em(pEm, pEm->Cdir_y);
 
-        Em10_Kahannsin_walk(pEm, (ULONG)pEm->pSub0_kan_t_ptr, (ULONG)pEm->pSub0_seq_t_ptr);
+        Em10_Kahannsin_walk(pEm, (ULONGPTR)pEm->pSub0_kan_t_ptr, (ULONGPTR)pEm->pSub0_seq_t_ptr);
 
         if (pEm->Water && G.Player.Life >= 0)
         {
@@ -574,7 +574,7 @@ VOID EM_MAIN(ENEMY_WORK* pEm)
     }
 }
 
-static VOID Em10_Init(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em10_Init(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register PARTS_W* pP_ptr;   // walking enemy-part pointer, reused per part below
     SVECTOR Sv;                 // unused; reserves a stack slot
@@ -779,7 +779,7 @@ static VOID Em10_Init(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
         *(LONG*)&pEm->Routine_0 = 0xF01;
         pEm->Be_flg |= 8;
         *(LONG*)&pEm->Move_no = 0;
-        Joint_move(pEm, (ULONG)pEm->pRoom_kan_t_ptr, (ULONG)pEm->pRoom_seq_t_ptr, 0x100);
+        Joint_move(pEm, (ULONGPTR)pEm->pRoom_kan_t_ptr, (ULONGPTR)pEm->pRoom_seq_t_ptr, 0x100);
     }
 
     Kage_work_set(&pEm->pKage_work, 0, 0x2580190, 0, (VECTOR*)pEm->pSin_parts_ptr->Workm.t);
@@ -908,19 +908,19 @@ static VOID Em10_Init(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     G.pPldie_Em[pEm->Id - 16] = PLDIE_EM;
 }
 
-static VOID Em10_Move(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em10_Move(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     Em10_Move_type[pEm->Type & 0x3F](pEm, Kan, Seq);
 }
 
-static VOID Em10_Move_type00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em10_Move_type00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     Em10_mv_br_type00[pEm->Routine_1](pEm);
 
     Em10_mv_type00[pEm->Routine_1](pEm, Kan, Seq);
 }
 
-static VOID Em10_Move_type01(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em10_Move_type01(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     Em10_mv_br_type01[pEm->Routine_1](pEm);
 
@@ -954,7 +954,7 @@ static VOID Em10_mv00_br(ENEMY_WORK* pEm)
     }
 }
 
-static VOID Em10_mv00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em10_mv00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     switch (pEm->Routine_2)
     {
@@ -1011,8 +1011,8 @@ static VOID Em10_mv00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
 
     case 3:
         Goto00(pEm, pEm->Dest_x, pEm->Dest_z, 0x10);
-        Spd_get(pEm, (ULONG)pEm->pKan_t_ptr, (ULONG)pEm->pSeq_t_ptr, 0);
-        Joint_move(pEm, (ULONG)pEm->pKan_t_ptr, (ULONG)pEm->pSeq_t_ptr, 0x100);
+        Spd_get(pEm, (ULONGPTR)pEm->pKan_t_ptr, (ULONGPTR)pEm->pSeq_t_ptr, 0);
+        Joint_move(pEm, (ULONGPTR)pEm->pKan_t_ptr, (ULONGPTR)pEm->pSeq_t_ptr, 0x100);
 
         Add_speedXZ(pEm, 0);
 
@@ -1128,7 +1128,7 @@ static VOID Em10_mv01_br(ENEMY_WORK* pEm)
     }
 }
 
-static VOID Em10_mv01(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em10_mv01(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register SHORT Dir;     // Goto00's turn-rate limit for this frame
 
@@ -1143,9 +1143,9 @@ static VOID Em10_mv01(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
 
         pEm->Timer2 = (Rnd() & 0x1F) + 30;
 
-        Spd_get(pEm, (ULONG)pEm->pKan_t_ptr, (ULONG)pEm->pSeq_t_ptr, 0);
+        Spd_get(pEm, (ULONGPTR)pEm->pKan_t_ptr, (ULONGPTR)pEm->pSeq_t_ptr, 0);
         pEm->Move_cnt = Rnd() & 0x1F;
-        Spd_get(pEm, (ULONG)pEm->pKan_t_ptr, (ULONG)pEm->pSeq_t_ptr, 0);
+        Spd_get(pEm, (ULONGPTR)pEm->pKan_t_ptr, (ULONGPTR)pEm->pSeq_t_ptr, 0);
 
         pEm->Timer1 = (Rnd() >> 3) + 100;
 
@@ -1203,8 +1203,8 @@ static VOID Em10_mv01(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
             Goto00(pEm, pEm->Dest_x, pEm->Dest_z, 0x10);
         }
 
-        Spd_get(pEm, (ULONG)pEm->pKan_t_ptr, (ULONG)pEm->pSeq_t_ptr, 0);
-        Joint_move(pEm, (ULONG)pEm->pKan_t_ptr, (ULONG)pEm->pSeq_t_ptr, 0x100);
+        Spd_get(pEm, (ULONGPTR)pEm->pKan_t_ptr, (ULONGPTR)pEm->pSeq_t_ptr, 0);
+        Joint_move(pEm, (ULONGPTR)pEm->pKan_t_ptr, (ULONGPTR)pEm->pSeq_t_ptr, 0x100);
 
         if ((pEm->Type & 0x80) || (FREE_US(2) & 0x8000))    // also on Free flag 0x8000
         {
@@ -1212,7 +1212,7 @@ static VOID Em10_mv01(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
             {
                 Em10_seq_sound(pEm);
                 Goto00(pEm, pEm->Dest_x, pEm->Dest_z, 8);
-                Joint_move_skip(pEm, (ULONG)pEm->pSeq_t_ptr);
+                Joint_move_skip(pEm, (ULONGPTR)pEm->pSeq_t_ptr);
             }
         }
 
@@ -1343,7 +1343,7 @@ static VOID Em10_mv02_br(ENEMY_WORK* pEm)
     }
 }
 
-static VOID Em10_mv02(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em10_mv02(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     switch (pEm->Routine_2)
     {
@@ -1366,9 +1366,9 @@ static VOID Em10_mv02(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
             FREE_UB(0x21) = 150;
         }
 
-        Spd_get(pEm, (ULONG)pEm->pKan_t_ptr, (ULONG)pEm->pSeq_t_ptr, 0);
+        Spd_get(pEm, (ULONGPTR)pEm->pKan_t_ptr, (ULONGPTR)pEm->pSeq_t_ptr, 0);
         pEm->Move_cnt = Rnd() & 0x1F;
-        Spd_get(pEm, (ULONG)pEm->pKan_t_ptr, (ULONG)pEm->pSeq_t_ptr, 0);
+        Spd_get(pEm, (ULONGPTR)pEm->pKan_t_ptr, (ULONGPTR)pEm->pSeq_t_ptr, 0);
         pEm->Timer1 = (Rnd() & 0x1F) + 45;    // sway timer/counter
         pEm->Timer2 = 0;
 
@@ -1392,15 +1392,15 @@ static VOID Em10_mv02(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
             }
         }
 
-        Spd_get(pEm, (ULONG)pEm->pKan_t_ptr, (ULONG)pEm->pSeq_t_ptr, 0);
-        Joint_move(pEm, (ULONG)pEm->pKan_t_ptr, (ULONG)pEm->pSeq_t_ptr, 0x100);
+        Spd_get(pEm, (ULONGPTR)pEm->pKan_t_ptr, (ULONGPTR)pEm->pSeq_t_ptr, 0);
+        Joint_move(pEm, (ULONGPTR)pEm->pKan_t_ptr, (ULONGPTR)pEm->pSeq_t_ptr, 0x100);
 
         if ((pEm->Type & 0x80) || (FREE_US(2) & 0x8000))    // also on Free flag 0x8000
         {
             if (pEm->Move_cnt % 3 == 2)
             {
                 Em10_seq_sound(pEm);
-                Joint_move_skip(pEm, (ULONG)pEm->pSeq_t_ptr);
+                Joint_move_skip(pEm, (ULONGPTR)pEm->pSeq_t_ptr);
             }
         }
 
@@ -1448,7 +1448,7 @@ static VOID Em10_mv03_br(ENEMY_WORK* pEm)
 {
 }
 
-static VOID Em10_mv03(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em10_mv03(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     // 4 rows (Id 0x11/0x17 use rows 2/3)
     UCHAR Em10_mv03_type[4][2] =
@@ -1790,7 +1790,7 @@ static VOID Em10_mv04_br(ENEMY_WORK* pEm)
     }
 }
 
-static VOID Em10_mv04(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em10_mv04(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     switch (pEm->Routine_2)
     {
@@ -1824,7 +1824,7 @@ static VOID Em10_mv05_br(ENEMY_WORK* pEm)
 {
 }
 
-static VOID Em10_mv05(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em10_mv05(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
 }
 
@@ -1832,7 +1832,7 @@ static VOID Em10_mv06_br(ENEMY_WORK* pEm)
 {
 }
 
-static VOID Em10_mv06(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em10_mv06(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     UCHAR Em10_mv06_mot[3][2] =
     {
@@ -2067,7 +2067,7 @@ static VOID Em10_mv07_br(ENEMY_WORK* pEm)
 {
 }
 
-static VOID Em10_mv07(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em10_mv07(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     switch (pEm->Routine_2)
     {
@@ -2138,7 +2138,7 @@ static VOID Em10_mv08_br(ENEMY_WORK* pEm)
 {
 }
 
-static VOID Em10_mv08(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em10_mv08(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     switch (pEm->Routine_2)
     {
@@ -2188,7 +2188,7 @@ static VOID Em10_mv09_br(ENEMY_WORK* pEm)
     }
 }
 
-static VOID Em10_mv09(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em10_mv09(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register PARTS_W* pP_ptr;   // unused; reserves a register
 
@@ -2204,7 +2204,7 @@ static VOID Em10_mv0a_br(ENEMY_WORK* pEm)
 {
 }
 
-static VOID Em10_mv0a(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em10_mv0a(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     UCHAR Em10_mv0a_mot[8] =
     {
@@ -2316,7 +2316,7 @@ static VOID Em10_mv0b_br(ENEMY_WORK* pEm)
 {
 }
 
-static VOID Em10_mv0b(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em10_mv0b(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     UCHAR Em10_mv0b_mot[2][2] =
     {
@@ -2430,7 +2430,7 @@ static VOID Em10_mv0c_br(ENEMY_WORK* pEm)
 {
 }
 
-static VOID Em10_mv0c(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em10_mv0c(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     UCHAR Em10_mv0c_mot[3] = { 0, 2, 4 };    // motion id base, indexed by Timer2
     register SHORT Dir;     // this frame's turn step toward Sce_free0's direction, 0 once facing it
@@ -2450,7 +2450,7 @@ static VOID Em10_mv0c(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
         }
 
     case 1:
-        Joint_move(pEm, (ULONG)pEm->pKan_t_ptr, (ULONG)pEm->pSeq_t_ptr, 0x100);
+        Joint_move(pEm, (ULONGPTR)pEm->pKan_t_ptr, (ULONGPTR)pEm->pSeq_t_ptr, 0x100);
 
         Dir = Goto01_ck(pEm, pEm->Sce_free0 & 0xFFF, 0x20);
         pEm->Cdir_y += Dir;
@@ -2467,7 +2467,7 @@ static VOID Em10_mv0c(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
         pEm->Timer0 = (Rnd() & 0x7F) + 60;
 
     case 3:
-        if (Joint_move(pEm, (ULONG)pEm->pRoom_kan_t_ptr, (ULONG)pEm->pRoom_seq_t_ptr, 0x100))
+        if (Joint_move(pEm, (ULONGPTR)pEm->pRoom_kan_t_ptr, (ULONGPTR)pEm->pRoom_seq_t_ptr, 0x100))
         {
             *(LONG*)&pEm->Move_no = ((Rnd() & 7) << 8) + 0xF0000 + (Em10_mv0c_mot[(SCHAR)pEm->Timer2] + (Rnd() & 1));
         }
@@ -2494,7 +2494,7 @@ static VOID Em10_mv0d_br(ENEMY_WORK* pEm)
 {
 }
 
-static VOID Em10_mv0d(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em10_mv0d(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register SHORT Dir;     // true when pEm is still facing away from the player
 
@@ -2604,7 +2604,7 @@ static VOID Em10_mv0e_br(ENEMY_WORK* pEm)
     }
 }
 
-static VOID Em10_mv0e(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em10_mv0e(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     // cases 1 and 3 read the player through a pointer to G.Player
     register ENEMY_WORK* pPl;    // the player, viewed as an enemy
@@ -2668,7 +2668,7 @@ static VOID Em10_mv0f_br(ENEMY_WORK* pEm)
 {
 }
 
-static VOID Em10_mv0f(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em10_mv0f(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register PARTS_W* pP_ptr;   // walking enemy-part pointer, reused per part below
     SVECTOR Sv;                 // unused; reserves a stack slot
@@ -2832,7 +2832,7 @@ static VOID Em10_mv10_br(ENEMY_WORK* pEm)
 {
 }
 
-static VOID Em10_mv10(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em10_mv10(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register PARTS_W* pP_ptr;    // part whose world matrix anchors the effect
 
@@ -2864,13 +2864,13 @@ static VOID Em10_mv11_br(ENEMY_WORK* pEm)
 {
 }
 
-static VOID Em10_mv11(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em10_mv11(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     switch (pEm->Routine_2)
     {
     case 0:
         *(LONG*)&pEm->Move_no = 0;
-        Joint_move(pEm, (ULONG)pEm->pRoom_kan_t_ptr, (ULONG)pEm->pRoom_seq_t_ptr, 0x100);
+        Joint_move(pEm, (ULONGPTR)pEm->pRoom_kan_t_ptr, (ULONGPTR)pEm->pRoom_seq_t_ptr, 0x100);
 
         if (pEm->Sce_free0 & 1)
         {
@@ -2881,9 +2881,9 @@ static VOID Em10_mv11(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
         break;
 
     case 1:
-        Spd_get(pEm, (ULONG)pEm->pRoom_kan_t_ptr, (ULONG)pEm->pRoom_seq_t_ptr, 0);
+        Spd_get(pEm, (ULONGPTR)pEm->pRoom_kan_t_ptr, (ULONGPTR)pEm->pRoom_seq_t_ptr, 0);
 
-        if (Joint_move(pEm, (ULONG)pEm->pRoom_kan_t_ptr, (ULONG)pEm->pRoom_seq_t_ptr, 0x100))
+        if (Joint_move(pEm, (ULONGPTR)pEm->pRoom_kan_t_ptr, (ULONGPTR)pEm->pRoom_seq_t_ptr, 0x100))
         {
             pEm->Damage_cnt &= 0x7F;
 
@@ -2898,7 +2898,7 @@ static VOID Em10_mv11(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em10_Damage(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em10_Damage(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register PARTS_W* pP_ptr;      // damaged/flying arm part, reused per section below
     SVECTOR Sv;                     // Esp_call spawn offset
@@ -3044,7 +3044,7 @@ static VOID Em10_Damage(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     Em10_dm[pEm->Routine_1 - 1][pEm->Damage_no](pEm, Kan, Seq);
 }
 
-static VOID Em10_dm00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em10_dm00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register PARTS_W* pP_ptr;    // walking enemy-part pointer, reused per section below
     SVECTOR Sv;                   // Esp_call spawn offset / tilt rotation source
@@ -3155,7 +3155,7 @@ static VOID Em10_dm00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
         pEm->Spd_x >>= 1;
         pEm->Spd_z >>= 1;
 
-        Joint_move(pEm, (ULONG)pEm->pKan_t_ptr, (ULONG)pEm->pSeq_t_ptr, 0x100);
+        Joint_move(pEm, (ULONGPTR)pEm->pKan_t_ptr, (ULONGPTR)pEm->pSeq_t_ptr, 0x100);
 
         pP_ptr = pEm->pSin_parts_ptr;
         Sv.vx = 0;
@@ -3189,7 +3189,7 @@ static VOID Em10_dm00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
 
         Spd_get(pEm, pEm->pKan_t_ptr, pEm->pSeq_t_ptr, 0);
 
-        Joint_move(pEm, (ULONG)pEm->pKan_t_ptr, (ULONG)pEm->pSeq_t_ptr, 0x100);
+        Joint_move(pEm, (ULONGPTR)pEm->pKan_t_ptr, (ULONGPTR)pEm->pSeq_t_ptr, 0x100);
 
         pP_ptr = pEm->pSin_parts_ptr;
         Sv.vx = 0;
@@ -3275,7 +3275,7 @@ static VOID Em10_dm00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em10_dm01(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em10_dm01(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     SHORT Spd[2] = { -450, 0 };          // launch x-speed, indexed by DAMAGE_FLG_HIT_FRONT
     register PARTS_W* pP_ptr;            // walking enemy-part pointer, reused per section below
@@ -3606,7 +3606,7 @@ static VOID Em10_Spdm(ENEMY_WORK* pEm)
     Esp_call(((Rnd() << 3) + 0xC18) | 0x6000000, pEm->Cdir_y, &pP_ptr->Workm, &Sv);
 }
 
-static VOID Em10_dm02(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em10_dm02(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     SHORT Spd[2] = { -250, 100 };       // launch x-speed, indexed by DAMAGE_FLG_HIT_FRONT
     register PARTS_W* pP_ptr;           // walking enemy-part pointer, reused per section below
@@ -3863,7 +3863,7 @@ static VOID Em10_dm02(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em10_dm03(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em10_dm03(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     SHORT Spd[2] = { -450, 250 };    // unused; reserves a stack slot
     SVECTOR Sv;                      // unused; reserves a stack slot
@@ -3888,7 +3888,7 @@ static VOID Em10_dm03(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em10_dm04(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em10_dm04(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register PARTS_W* pP_ptr;   // walking enemy-part pointer, reused per section below
     MATRIX M;                    // pitch-rotation matrix built from Rot/pEm->Timer0
@@ -3947,7 +3947,7 @@ static VOID Em10_dm04(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
 
         ApplyMatrixSV(&M, (SVECTOR*)&pEm->Spd_x, &Rot);
 
-        Joint_move(pEm, (ULONG)pEm->pKan_t_ptr, (ULONG)pEm->pSeq_t_ptr, 0x100);
+        Joint_move(pEm, (ULONGPTR)pEm->pKan_t_ptr, (ULONGPTR)pEm->pSeq_t_ptr, 0x100);
 
         pEm->Pos_x += Rot.vx;
         pEm->Pos_z += Rot.vz;
@@ -3975,7 +3975,7 @@ static VOID Em10_dm04(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
             pEm->Routine_2 = 4;
         }
 
-        Joint_move(pEm, (ULONG)pEm->pKan_t_ptr, (ULONG)pEm->pSeq_t_ptr, 0x100);
+        Joint_move(pEm, (ULONGPTR)pEm->pKan_t_ptr, (ULONGPTR)pEm->pSeq_t_ptr, 0x100);
 
         pP_ptr = pEm->pSin_parts_ptr;
         M = *(MATRIX*)pP_ptr->M;
@@ -3999,7 +3999,7 @@ static VOID Em10_dm04(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
             pEm->Routine_2 = 6;
         }
 
-        Joint_move(pEm, (ULONG)pEm->pKan_t_ptr, (ULONG)pEm->pSeq_t_ptr, 0x100);
+        Joint_move(pEm, (ULONGPTR)pEm->pKan_t_ptr, (ULONGPTR)pEm->pSeq_t_ptr, 0x100);
 
         pP_ptr = pEm->pSin_parts_ptr;
         M = *(MATRIX*)pP_ptr->M;
@@ -4023,7 +4023,7 @@ static VOID Em10_dm04(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em10_dm05(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em10_dm05(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     SHORT Spd[2] = { -450, 250 };    // unused; reserves a stack slot
     SVECTOR Sv;                      // Esp_call spawn offset
@@ -4169,7 +4169,7 @@ static VOID Em10_dm05(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em10_dm06(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em10_dm06(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     SHORT Spd[2] = { -450, 250 };    // unused; reserves a stack slot
     register PARTS_W* pP_ptr;        // walking enemy-part pointer, reused per section below
@@ -4231,7 +4231,7 @@ static VOID Em10_dm06(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em10_dm07(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em10_dm07(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register PARTS_W* pP_ptr;   // walking enemy-part pointer, reused per section below
     SVECTOR Sv;                  // Esp_call spawn offset / tilt rotation source
@@ -4416,7 +4416,7 @@ static VOID Em10_dm07(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em10_dm08(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em10_dm08(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register PARTS_W* pP_ptr;    // blood-effect part, reused per section below
     SVECTOR Sv;                   // Esp_call spawn offset, randomized per call

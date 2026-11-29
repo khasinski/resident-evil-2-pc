@@ -94,7 +94,7 @@ ULONG Mot_play(ENEMY_WORK* pEm, ULONG No, ULONG Hokan, ULONG Flg)
         pEm->Hokan_flg = (UCHAR)Hokan;
     }
     DIV_U(Div, 0x1000, Hokan + 1);  // unsigned divide with a zero check
-    return Joint_move(pEm, (ULONG)pEm->pKan_t_ptr, (ULONG)pEm->pSeq_t_ptr, (Div) | (Flg << 16)) != 0;
+    return Joint_move(pEm, (ULONGPTR)pEm->pKan_t_ptr, (ULONGPTR)pEm->pSeq_t_ptr, (Div) | (Flg << 16)) != 0;
 }
 
 ULONG Mot_play2(ENEMY_WORK* pEm, ULONG No, ULONG Hokan, ULONG Flg)
@@ -108,7 +108,7 @@ ULONG Mot_play2(ENEMY_WORK* pEm, ULONG No, ULONG Hokan, ULONG Flg)
         pEm->Hokan_flg = (UCHAR)Hokan;
     }
     DIV_U(Div, 0x1000, Hokan + 1);  // unsigned divide with a zero check
-    return Joint_move2(pEm, (ULONG)pEm->pKan_t_ptr, (ULONG)pEm->pSeq_t_ptr, (Div) | (Flg << 16)) != 0;
+    return Joint_move2(pEm, (ULONGPTR)pEm->pKan_t_ptr, (ULONGPTR)pEm->pSeq_t_ptr, (Div) | (Flg << 16)) != 0;
 }
 
 ULONG Mot_play_init(ENEMY_WORK* pEm, ULONG Routine_bak)
@@ -141,9 +141,9 @@ ULONG Mot_play_sp(ENEMY_WORK* pEm, ULONG No, ULONG Hokan, ULONG Flg)
         pEm->Move_cnt = 0;
         pEm->Hokan_flg = (UCHAR)Hokan;
     }
-    Spd_get(pEm, (ULONG)pEm->pKan_t_ptr, (ULONG)pEm->pSeq_t_ptr, 0);
+    Spd_get(pEm, (ULONGPTR)pEm->pKan_t_ptr, (ULONGPTR)pEm->pSeq_t_ptr, 0);
     DIV_U(Div, 0x1000, Hokan + 1);  // unsigned divide with a zero check
-    End = Joint_move(pEm, (ULONG)pEm->pKan_t_ptr, (ULONG)pEm->pSeq_t_ptr, (Div) | (Flg << 16));
+    End = Joint_move(pEm, (ULONGPTR)pEm->pKan_t_ptr, (ULONGPTR)pEm->pSeq_t_ptr, (Div) | (Flg << 16));
     if (End != 0)
     {
         return 1;
@@ -165,9 +165,9 @@ ULONG Mot_play2_sp(ENEMY_WORK* pEm, ULONG No, ULONG Hokan, ULONG Flg)
         pEm->Move_cnt = 0;
         pEm->Hokan_flg = (UCHAR)Hokan;
     }
-    Spd_get(pEm, (ULONG)pEm->pKan_t_ptr, (ULONG)pEm->pSeq_t_ptr, 0);
+    Spd_get(pEm, (ULONGPTR)pEm->pKan_t_ptr, (ULONGPTR)pEm->pSeq_t_ptr, 0);
     DIV_U(Div, 0x1000, Hokan + 1);  // unsigned divide with a zero check
-    End = Joint_move2(pEm, (ULONG)pEm->pKan_t_ptr, (ULONG)pEm->pSeq_t_ptr, (Div) | (Flg << 16));
+    End = Joint_move2(pEm, (ULONGPTR)pEm->pKan_t_ptr, (ULONGPTR)pEm->pSeq_t_ptr, (Div) | (Flg << 16));
     if (End != 0)
     {
         return 1;
@@ -187,9 +187,9 @@ ULONG Mot_play2_spxz(ENEMY_WORK* pEm, ULONG No, ULONG Hokan, ULONG Flg)
         pEm->Move_cnt = 0;
         pEm->Hokan_flg = (UCHAR)Hokan;
     }
-    Spd_get(pEm, (ULONG)pEm->pKan_t_ptr, (ULONG)pEm->pSeq_t_ptr, 0);
+    Spd_get(pEm, (ULONGPTR)pEm->pKan_t_ptr, (ULONGPTR)pEm->pSeq_t_ptr, 0);
     DIV_U(Div, 0x1000, Hokan + 1);  // unsigned divide with a zero check
-    End = Joint_move2(pEm, (ULONG)pEm->pKan_t_ptr, (ULONG)pEm->pSeq_t_ptr, (Div) | (Flg << 16));
+    End = Joint_move2(pEm, (ULONGPTR)pEm->pKan_t_ptr, (ULONGPTR)pEm->pSeq_t_ptr, (Div) | (Flg << 16));
     if (End != 0)
     {
         return 1;

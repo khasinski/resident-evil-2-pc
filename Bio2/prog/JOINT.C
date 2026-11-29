@@ -254,7 +254,12 @@ VOID ko_joint_trans2(ENEMY_WORK* pEm, PARTS_W* pP_ptr, ULONG be_flg, MATRIX* wm)
         ScaleMatrix(&lm, &sv);
         MulMatrix0(&lm, wm, &lm);
         // the translation is copied as a 16-byte VECTOR (the fourth word lands on the dead sv)
+#if defined(PLATFORM_PC)
+        // host ports: three words; the fourth would land past lm.t on a host stack frame
+        lm.t[0] = wm->t[0]; lm.t[1] = wm->t[1]; lm.t[2] = wm->t[2];
+#else
         *(VECTOR*)lm.t = *(VECTOR*)wm->t;
+#endif
         CompM(&GsWSMATRIX, &lm, &lm);
     }
 
@@ -310,14 +315,14 @@ VOID SortGT3_neo(TMD_MEM* pT_head, POLY_GT3* bp, ULONG Cv, ULONG D0)
     ULONG* nor_p; // normal table of the TMD
     ULONG n_poly; // polygons left to sort
     ULONG sp; // scratch: nclip result, then the average Z
-    ULONG* ot; // ordering table of the current draw buffer
+    OT_TYPE* ot; // ordering table of the current draw buffer
     SVECTOR* s0; // normal pointer staged for the lighting load
     SVECTOR* s1; // vertex pointer staged for the next transform
     SVECTOR* s2; // vertex pointer staged for the next transform
     SVECTOR* s3; // vertex pointer staged for the next transform
 
-    ver_p = (SVECTOR*)pT_head->ver_top;
-    prim_p = (SHORT*)pT_head->prim_top;
+    ver_p = (SVECTOR*)TMD_VER_TOP(pT_head);
+    prim_p = (SHORT*)TMD_PRIM_TOP(pT_head);
     ot = G.Ot1[G.Cbuf_id];
     // The top byte of the colour word is written into the stack slot of Cv; gte_ldrgb reads the word from there.
     ((UCHAR*)&Cv)[3] = 0x34 | (D0 << 1);
@@ -339,7 +344,7 @@ Loop1:
     prim_p += 6;
     n_poly--;
     gte_rtpt_b();
-    nor_p = pT_head->nor_top;
+    nor_p = TMD_NOR_TOP(pT_head);
     s0 = (SVECTOR*)nor_p + prim_p[-6];
     s1 = (SVECTOR*)nor_p + prim_p[-4];
     s2 = (SVECTOR*)nor_p + prim_p[-2];
@@ -370,10 +375,14 @@ Loop1:
         sp = 0x1FFF;
     }
     {
-        ULONG* pOT = ot + ((sp >> 3) & 0x3FF);
+        OT_TYPE* pOT = ot + ((sp >> 3) & 0x3FF);
+#if defined(PLATFORM_PC)
+        OT_LINK(pOT, bp, 9);
+#else
         sp = *pOT;
-        *pOT = (ULONG)bp & 0xFFFFFF;
+        *pOT = (ULONGPTR)bp & 0xFFFFFF;
         bp->tag = (sp & 0xFFFFFF) | 0x9000000;
+#endif
         bp += 2;
         gte_strgb3_gt3(bp - 2);
     }
@@ -388,16 +397,16 @@ VOID SortGT4_neo(TMD_MEM* pT_head, POLY_GT4* bp, ULONG Cv, ULONG D0)
     ULONG n_poly; // polygons left to sort
     SVECTOR* ver_p; // vertex table of the TMD
     SHORT* prim_p; // primitive index stream (8 shorts per polygon)
-    ULONG* ot; // ordering table of the current draw buffer
-    ULONG* pOT; // ordering table slot the polygon is linked into
+    OT_TYPE* ot; // ordering table of the current draw buffer
+    OT_TYPE* pOT; // ordering table slot the polygon is linked into
     LONG sp; // scratch: nclip result, then the average Z
     SVECTOR* s0; // vertex/normal pointer staged for the next GTE load
     SVECTOR* s1; // vertex/normal pointer staged for the next GTE load
     SVECTOR* s2; // vertex/normal pointer staged for the next GTE load
     SVECTOR* s3; // vertex pointer staged for the next transform
 
-    ver_p = (SVECTOR*)pT_head->ver_top;
-    prim_p = (SHORT*)pT_head->prim_top;
+    ver_p = (SVECTOR*)TMD_VER_TOP(pT_head);
+    prim_p = (SHORT*)TMD_PRIM_TOP(pT_head);
 
     ot = G.Ot1[G.Cbuf_id];
     // The top byte of the colour word is written into the stack slot of Cv; gte_ldrgb reads the word from there.
@@ -447,14 +456,14 @@ Loop1:
     gte_ldv0(s0);
     gte_rtps();
 
-    s0 = (SVECTOR*)pT_head->nor_top + prim_p[-2];
+    s0 = (SVECTOR*)TMD_NOR_TOP(pT_head) + prim_p[-2];
 
     gte_ldv0(s0);
     gte_nccs();
 
-    s0 = (SVECTOR*)pT_head->nor_top + prim_p[-8];
-    s1 = (SVECTOR*)pT_head->nor_top + prim_p[-6];
-    s2 = (SVECTOR*)pT_head->nor_top + prim_p[-4];
+    s0 = (SVECTOR*)TMD_NOR_TOP(pT_head) + prim_p[-8];
+    s1 = (SVECTOR*)TMD_NOR_TOP(pT_head) + prim_p[-6];
+    s2 = (SVECTOR*)TMD_NOR_TOP(pT_head) + prim_p[-4];
 
     gte_avsz4_b();
 
@@ -480,9 +489,13 @@ Loop1:
     }
 
     pOT = ot + (((ULONG)sp >> 3) & 0x3FF);
+#if defined(PLATFORM_PC)
+    OT_LINK(pOT, bp, 12);
+#else
     sp = *pOT;
-    *pOT = (ULONG)bp & 0xFFFFFF;
+    *pOT = (ULONGPTR)bp & 0xFFFFFF;
     bp->tag = (sp & 0xFFFFFF) | 0xC000000;
+#endif
     bp += 2;
 
     gte_strgb3_gt4(bp - 2);
@@ -575,14 +588,18 @@ VOID ko_joint_trans3(ENEMY_WORK* pEm, PARTS_W* pP_ptr, ULONG be_flg, MATRIX* wm)
     }
 }
 
-ULONG PartsWork_set(ENEMY_WORK* pEm, ULONG work_top)
+ULONGPTR PartsWork_set(ENEMY_WORK* pEm, ULONGPTR work_top)
 {
     pEm->Parts_num = (UCHAR)(pEm->pTmd[-1] >> 1);
     pEm->pSin_parts_ptr = (PARTS_W*)work_top;
+#if defined(PLATFORM_PC)
+    return work_top + (UINT)pEm->Parts_num * sizeof(PARTS_W); // 0xAC on the PS1
+#else
     return work_top + (UINT)pEm->Parts_num * 0xAC;
+#endif
 }
 
-ULONG PartsWork_link(ENEMY_WORK* pEm, ULONG Packet_top, ULONG* pKan_t_ptr, ULONG Flg)
+ULONGPTR PartsWork_link(ENEMY_WORK* pEm, ULONGPTR Packet_top, ULONG* pKan_t_ptr, ULONG Flg)
 {
     // the frame reserves 120 more bytes of locals here; never read
     volatile INT Rsv[30];
@@ -651,7 +668,7 @@ ULONG PartsWork_link(ENEMY_WORK* pEm, ULONG Packet_top, ULONG* pKan_t_ptr, ULONG
         pCur->pTmd2 = (ULONG*)((TMD_MEM*)pTmd_cur + 1);
 
         pG_packet = (ULONG*)PresetObjectGT3_neo((MODEL_WORK*)&pCur->Attribute, (ULONG*)Packet_top, Flg);
-        Packet_top = (ULONG)PresetObjectGT4_neo((MODEL_WORK*)&pCur->Attribute, pG_packet, Flg);
+        Packet_top = PresetObjectGT4_neo((MODEL_WORK*)&pCur->Attribute, pG_packet, Flg);
 
         // position triple (x,y,z) from kan data
         pCur->Pos_x = (LONG)pPos[0];
@@ -854,8 +871,14 @@ ULONG Mem_ck_Parts_work(ENEMY_WORK* pEm)
     while (n-- != 0)
     {
         sum += 0xC;
+#if defined(PLATFORM_PC)
+        // 0x14 / 0x1A are the PS1 packet words per polygon (2 * 0x28, 2 * 0x34 bytes)
+        sum += ((TMD_MEM*)pP->pTmd)->n_poly * (ULONG)(2 * sizeof(POLY_GT3) / 4);
+        sum += ((TMD_MEM*)pP->pTmd2)->n_poly * (ULONG)(2 * sizeof(POLY_GT4) / 4);
+#else
         sum += ((TMD_MEM*)pP->pTmd)->n_poly * 0x14;
         sum += ((TMD_MEM*)pP->pTmd2)->n_poly * 0x1A;
+#endif
         pP++;
     }
     return sum;
@@ -1011,8 +1034,8 @@ VOID Parts_ryu(PARTS_W* pP_ptr)
     if ((pP_ptr->Free[3] & 0x7FFF) != 0)
     {
         pP_ptr->Free[3]--;
-        dx = *(SCHAR*)((INT)pP_ptr->Free + 4);
-        dy = *(SCHAR*)((INT)pP_ptr->Free + 5);
+        dx = *(SCHAR*)((LONGPTR)pP_ptr->Free + 4);
+        dy = *(SCHAR*)((LONGPTR)pP_ptr->Free + 5);
         pP_ptr->Free[0] += dx;
         pP_ptr->Free[1] += dy;
         if ((USHORT)pP_ptr->Free[3] == 0x8000)
@@ -1187,7 +1210,7 @@ VOID Model_color_plus(MODEL_WORK* pMw, ULONG Pluscolor_1, ULONG Pluscolor_2)
                     do
                     {
                         __imag__ blue2 = (__real__ blue2 + ((Pluscolor_2 >> 16) & 0xFF)) >> 1;
-                        pMw = (MODEL_WORK*)(-(-((ULONG)pMw + sizeof(MODEL_WORK)) + sizeof(MODEL_WORK)));
+                        pMw = (MODEL_WORK*)(-(-((ULONGPTR)pMw + sizeof(MODEL_WORK)) + sizeof(MODEL_WORK)));
                     } while (0);
                 } while (0);
             } while (0);
@@ -1316,15 +1339,15 @@ VOID Model_color_plus(MODEL_WORK* pMw, ULONG Pluscolor_1, ULONG Pluscolor_2)
                     __imag__ gt4_blue = (ULONG)(-(-(__real__ gt4_blue + __real__ gt4_mask_blue) + 0x100UL) + 0x100UL) >> 1;
                 } while (0);
             } while (0);
-            __real__ gt4_destination = (ULONG)&pGt4->b3;
-            *(UCHAR*)(-(-(__real__ gt4_destination + i) + (i + (ULONG)&((POLY_GT4*)0)->b3 - (ULONG)&((POLY_GT4*)0)->b2))) = __imag__ gt4_blue;
+            __real__ gt4_destination = (ULONGPTR)&pGt4->b3;
+            *(UCHAR*)(-(-(__real__ gt4_destination + i) + (i + (ULONGPTR)&((POLY_GT4*)0)->b3 - (ULONGPTR)&((POLY_GT4*)0)->b2))) = __imag__ gt4_blue;
 
             pGt4 += 2;
         } while (__real__ count4 > 0);
     }
 }
 
-ULONG Joint_move(ENEMY_WORK* pEm, ULONG Kan_t_ptr, ULONG Seq_t_ptr, ULONG Late_flg)
+ULONG Joint_move(ENEMY_WORK* pEm, ULONGPTR Kan_t_ptr, ULONGPTR Seq_t_ptr, ULONG Late_flg)
 {
     ULONG* seq_ptr; // sequence entry of the current frame
     ULONG f_num; // frame count of the move
@@ -1346,7 +1369,7 @@ ULONG Joint_move(ENEMY_WORK* pEm, ULONG Kan_t_ptr, ULONG Seq_t_ptr, ULONG Late_f
 #define ROT_XY(p) (*(UINT*)&(p)->Rot_x)
 #define CDIR_XY(p) (*(UINT*)&(p)->Cdir_x)
 
-ULONG J_seq(ULONG Kan_t_ptr, ULONG Seq_t_ptr, ULONG* pSeq_ptr, ULONG Late_flg)
+ULONG J_seq(ULONGPTR Kan_t_ptr, ULONGPTR Seq_t_ptr, ULONG* pSeq_ptr, ULONG Late_flg)
 {
     ULONG* data_ptr; // cursor through the packed keyframe data
     PARTS_W* pP_ptr1; // part being filled
@@ -1380,7 +1403,7 @@ ULONG J_seq(ULONG Kan_t_ptr, ULONG Seq_t_ptr, ULONG* pSeq_ptr, ULONG Late_flg)
     j = ((USHORT*)Kan_t_ptr)[2];
 
     hokan = pEm->Hokan_flg;
-    Seq_t_ptr = (ULONG)pP_ptr1; // walk copies for the interpolation pass
+    Seq_t_ptr = (ULONGPTR)pP_ptr1; // walk copies for the interpolation pass
     i = j;
 
     if (hokan)
@@ -1525,11 +1548,19 @@ Rot_end:
 
             gte_lddp(0x1000 - Pos_y);
             gte_ldsv(&((PARTS_W*)Seq_t_ptr)->Rot_x);
-            ck = (ULONG)&((PARTS_W*)Seq_t_ptr)->Cdir_x; // the store address is taken before the step (ck is dead here)
+#if defined(PLATFORM_PC)
+            // PC port: ck (32-bit) cannot hold the store address; the software GTE is synchronous
+            i--;
+            gte_gpl12_b();
+            gte_stsv(&((PARTS_W*)Seq_t_ptr)->Cdir_x);
+            Seq_t_ptr += sizeof(PARTS_W);
+#else
+            ck = (ULONGPTR)&((PARTS_W*)Seq_t_ptr)->Cdir_x; // the store address is taken before the step (ck is dead here)
             i--;
             gte_gpl12_b();
             Seq_t_ptr += sizeof(PARTS_W);
             gte_stsv(ck);
+#endif
         if (i)
         {
             goto Hokan_loop;
@@ -1639,7 +1670,7 @@ VOID Pl_set_packet(VOID)
     }
 }
 
-ULONG Joint_move_p(JOINT_P* pJp, ULONG Kan_t_ptr, ULONG Seq_t_ptr, ULONG Late_flg)
+ULONG Joint_move_p(JOINT_P* pJp, ULONGPTR Kan_t_ptr, ULONGPTR Seq_t_ptr, ULONG Late_flg)
 {
     ULONG* data_ptr; // cursor through the packed keyframe data
     PARTS_W* pP_ptr1; // part being filled
@@ -1694,7 +1725,7 @@ ULONG Joint_move_p(JOINT_P* pJp, ULONG Kan_t_ptr, ULONG Seq_t_ptr, ULONG Late_fl
 
     Pos_y = Late_flg & 0xFFFF;
 
-    for (Seq_t_ptr = (ULONG)pP_ptr1; ;)
+    for (Seq_t_ptr = (ULONGPTR)pP_ptr1; ;)
     {
         if (Jp_flg & 1)
         {
@@ -1877,7 +1908,7 @@ ULONG Joint_move_p(JOINT_P* pJp, ULONG Kan_t_ptr, ULONG Seq_t_ptr, ULONG Late_fl
     return 0;
 }
 
-ULONG Joint_move2(ENEMY_WORK* pEm, ULONG Kan_t_ptr, ULONG Seq_t_ptr, ULONG Late_flg)
+ULONG Joint_move2(ENEMY_WORK* pEm, ULONGPTR Kan_t_ptr, ULONGPTR Seq_t_ptr, ULONG Late_flg)
 {
     ULONG* seq_ptr; // sequence entry of the current frame
     ULONG f_num; // frame count of the move
@@ -1895,8 +1926,15 @@ ULONG Joint_move2(ENEMY_WORK* pEm, ULONG Kan_t_ptr, ULONG Seq_t_ptr, ULONG Late_
     return J_seq2(Kan_t_ptr, Seq_t_ptr, seq_ptr, Late_flg);
 }
 
+// one PARTS_W in shorts (0x56 on the PS1; the PC's PARTS_W holds 64-bit pointers)
+#if defined(PLATFORM_PC)
+#define PARTS_W_SHORTS (sizeof(PARTS_W) / sizeof(SHORT))
+#else
+#define PARTS_W_SHORTS 0x56
+#endif
+
 // Parts are 0xAC bytes apart, so M advances with pP_ptr.
-ULONG J_seq2(ULONG Kan_t_ptr, ULONG Seq_t_ptr, ULONG* pSeq_ptr, ULONG Late_flg)
+ULONG J_seq2(ULONGPTR Kan_t_ptr, ULONGPTR Seq_t_ptr, ULONG* pSeq_ptr, ULONG Late_flg)
 {
     ULONG TV0_old[3];    // Old_x/y/z save
     ULONG Pk_w; // low rotation bits carried into the root Rot_z
@@ -1993,7 +2031,7 @@ ULONG J_seq2(ULONG Kan_t_ptr, ULONG Seq_t_ptr, ULONG* pSeq_ptr, ULONG Late_flg)
             *(UINT*)(pRot_s - 2) = (*pRot_w & 0xFFF0) >> 4 | (*pRot_w & Mask_fff0000);
             Wd1 = *pRot_w++;
             *pRot_s = (USHORT)(Wd1 >> 0x1C) | (USHORT)(UCHAR)*pRot_w << 4;
-            pRot_s += 0x56;
+            pRot_s += PARTS_W_SHORTS;
             if (--Parts_left == 0)
             {
                 break;
@@ -2001,7 +2039,7 @@ ULONG J_seq2(ULONG Kan_t_ptr, ULONG Seq_t_ptr, ULONG* pSeq_ptr, ULONG Late_flg)
             Wd2 = *pRot_w++;
             *(UINT*)(pRot_s - 2) = (Wd2 & Mask_fff00) >> 8 | (Wd2 & 0xFFF00000) >> 4;
             *pRot_s = (USHORT)*pRot_w & 0xFFF;
-            pRot_s += 0x56;
+            pRot_s += PARTS_W_SHORTS;
             if (--Parts_left == 0)
             {
                 break;
@@ -2010,7 +2048,7 @@ ULONG J_seq2(ULONG Kan_t_ptr, ULONG Seq_t_ptr, ULONG* pSeq_ptr, ULONG Late_flg)
             *(UINT*)(pRot_s - 2) = (Wd3 & Mask_fff000) >> 0xC | ((0xFF000000 & Wd3) >> 8 | (*pRot_w & 0xF) << 0x18);
             Rz_blk3 = (SHORT)((*pRot_w & 0xFFF0) >> 4);
             *pRot_s = Rz_blk3;
-            pRot_s += 0x56;
+            pRot_s += PARTS_W_SHORTS;
             if (--Parts_left == 0)
             {
                 break;
@@ -2020,7 +2058,7 @@ ULONG J_seq2(ULONG Kan_t_ptr, ULONG Seq_t_ptr, ULONG* pSeq_ptr, ULONG Late_flg)
             *(UINT*)(pRot_s - 2) = (INT)(Wd4 & Mask_fff0000) >> 0x10 | ((Wd4 & 0xF0000000) >> 0xC |
                                     (UINT)(UCHAR)Cur_w << 0x14);
             *pRot_s = (USHORT)((*pRot_w & Mask_fff00) >> 8);
-            pRot_s += 0x56;
+            pRot_s += PARTS_W_SHORTS;
             if (--Parts_left == 0)
             {
                 break;
@@ -2028,7 +2066,7 @@ ULONG J_seq2(ULONG Kan_t_ptr, ULONG Seq_t_ptr, ULONG* pSeq_ptr, ULONG Late_flg)
             Wd5 = *pRot_w++;
             *(UINT*)(pRot_s - 2) = Wd5 >> 0x14 | (0xFFF & *pRot_w) << 0x10;
             *pRot_s = (SHORT)((*pRot_w & Mask_fff000) >> 0xC);
-            pRot_s += 0x56;
+            pRot_s += PARTS_W_SHORTS;
             if (--Parts_left == 0)
             {
                 break;
@@ -2037,7 +2075,7 @@ ULONG J_seq2(ULONG Kan_t_ptr, ULONG Seq_t_ptr, ULONG* pSeq_ptr, ULONG Late_flg)
             ++pRot_w;
             *(UINT*)(pRot_s - 2) = Wd6 | (*pRot_w & 0xF) << 8 | (*pRot_w & 0xFFF0) << 0xC;
             *pRot_s = (USHORT)((*pRot_w & Mask_fff0000) >> 0x10);
-            pRot_s += 0x56;
+            pRot_s += PARTS_W_SHORTS;
             if (--Parts_left == 0)
             {
                 break;
@@ -2045,7 +2083,7 @@ ULONG J_seq2(ULONG Kan_t_ptr, ULONG Seq_t_ptr, ULONG* pSeq_ptr, ULONG Late_flg)
             Wd7 = *pRot_w++;
             *(UINT*)(pRot_s - 2) = Wd7 >> 0x1C | (*pRot_w & 0xFF) << 4 | (*pRot_w & Mask_fff00) << 8;
             *pRot_s = (USHORT)(*pRot_w++ >> 0x14);
-            pRot_s += 0x56;
+            pRot_s += PARTS_W_SHORTS;
             if (--Parts_left == 0)
             {
                 break;
@@ -2058,7 +2096,7 @@ ULONG J_seq2(ULONG Kan_t_ptr, ULONG Seq_t_ptr, ULONG* pSeq_ptr, ULONG Late_flg)
             Nxt_w = *pRot_w;
             *pRot_s = (USHORT)(Wd8 | (0xF & Nxt_w) << 8);
             Parts_left -= 1;
-            pRot_s = pRot_s + 0x56;
+            pRot_s = pRot_s + PARTS_W_SHORTS;
         } while (Parts_left != 0);
     }
 
@@ -2108,7 +2146,7 @@ ULONG J_seq2(ULONG Kan_t_ptr, ULONG Seq_t_ptr, ULONG* pSeq_ptr, ULONG Late_flg)
     }
 }
 
-ULONG Joint_move_skip(ENEMY_WORK* pEm, ULONG Seq_t_ptr)
+ULONG Joint_move_skip(ENEMY_WORK* pEm, ULONGPTR Seq_t_ptr)
 {
     ULONG* seq_ptr; // sequence entry of the current frame
     ULONG f_num; // frame count of the move

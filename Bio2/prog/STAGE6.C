@@ -1100,7 +1100,7 @@ static VOID Stage6_init(VOID)
     Stage6_unused_bcd8_end0 = 1;
     Main.Vloop = 0;
     Stage6_object_num = 20;
-    Stage6_light_bak_w = (G.pRoom)->pLight;
+    Stage6_light_bak_w = ROOM_PTR(G.pRoom, pLight);
     Stage6_unused_bce2 = 0;
     Stage6_rnd_clut_p = 0;
     Stage6_flash_ph_0 = 0;
@@ -1122,12 +1122,12 @@ static VOID Stage6_init(VOID)
     Stage6_cut_sel_0 = (UCHAR)G.SaveData.Cut_no;
     for (i = 0; i < 3; i++)
     {
-        while (Cd_read(Stage6_file_tbl[i], (ULONG*)0x80198000, 1, (UCHAR*)"OP_TIM_LD") == -1)
+        while (Cd_read(Stage6_file_tbl[i], (ULONG*)PSX_ADDR(0x80198000), 1, (UCHAR*)"OP_TIM_LD") == -1)
         {
             ;
         }
         G.Ctpage = i + 12;
-        Mapping_tim((ULONG*)0x80198000);
+        Mapping_tim((ULONG*)PSX_ADDR(0x80198000));
         Task_sleep(1);
     }
     // plays the stage 7 XA cutscene, then restores the stage number
@@ -1173,13 +1173,13 @@ static VOID Stage6_exit(VOID)
     {
         Xa_error();
     }
-    (G.pRoom)->pLight = Stage6_light_bak_w;
+    ROOM_SET(G.pRoom, pLight, Stage6_light_bak_w);
     G.Next_cut_no = G.SaveData.Cut_no = Stage6_cut_sel_0;
     G.Stop_flg = 0;
     Game.Doordemo_flg = DOORDEMO_IDLE;
     Main.Vloop = 2;
     SetGeomOffset(0xA0, 0x78);
-    SetGeomScreen((UINT)((G.pRoom)->pRcut[G.SaveData.Cut_no].ViewR >> 7));
+    SetGeomScreen((UINT)(ROOM_PTR(G.pRoom, pRcut)[G.SaveData.Cut_no].ViewR >> 7));
     Main.Bg_chg_flg = 2;
     Bg_set_mode(0, 0);
     Snd_bgm_ctr(0x1000000);

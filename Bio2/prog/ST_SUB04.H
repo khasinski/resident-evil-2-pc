@@ -44,7 +44,7 @@ VOID St_disp_num(VOID);
     leading zeros are blanked, mode 4 only skips the sprite slots, and an input of 0xFF draws
     blank characters instead of digits. returns the next free sprite
  */
-ULONG print_num(SPRT* sp, ULONG in, ULONG pos, ULONG mode);
+ULONGPTR print_num(SPRT* sp, ULONG in, ULONG pos, ULONG mode);
 
 /*
     set up the cursor 0 sprites and reset its blink and position state

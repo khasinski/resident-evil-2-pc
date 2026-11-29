@@ -363,7 +363,9 @@ ULONG Sce_Message(VOID* pAot)
 {
     // no prototype in scope for Mess_set here: pDat[1] + 0x300 is passed as a full word,
     // without the USHORT narrowing a real prototype would add.
+#if !defined(PLATFORM_PC) // PC port: GCC 15 rejects old-style redeclarations of prototyped functions
     LONG Mess_set();
+#endif
     USHORT* pDat;   // message AOT data passed to Mess_set (3 USHORT words)
 
     pDat = (USHORT*)pAot;
@@ -895,7 +897,7 @@ UCHAR Floor_check(LONG check_x, LONG check_z, ULONG nfloor)
     register ULONG D1;      // floor field of the current record
     VECTOR Vec;             // point being tested
 
-    A0 = G.pRoom->pFloor;
+    A0 = ROOM_PTR(G.pRoom, pFloor);
     D0 = *A0++;
     A0 += D0 * 6;          // end of the 12-byte record table
     Vec.vx = check_x;

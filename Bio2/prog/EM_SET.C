@@ -3035,17 +3035,21 @@ SET_EM_JMP* Room_Enemy_tbl[8] =
 };
 
 // Size of one ENEMY_WORK
+#if defined(PLATFORM_PC)
+#define EM_WORK_SIZE sizeof(ENEMY_WORK) // 0x248 on the PS1; pointer members are 64-bit on the PC
+#else
 #define EM_WORK_SIZE 0x248
+#endif
 
 // Enemy overlay load area: two 0xD000-byte banks at a fixed address.
-#define EM_OV_LOAD_BASE ((UCHAR (*)[0xD000])0x80100000)
+#define EM_OV_LOAD_BASE ((UCHAR (*)[0xD000])PSX_ADDR(0x80100000))
 
 // Enemy overlay bank size (two banks at Em_ov_bank)
 #define EM_OV_BANK_SIZE 0xD000
 
 VOID Enemy_work_set(VOID)
 {
-    ULONG Mem_top;          // bump pointer through the enemy-work region
+    ULONGPTR Mem_top;       // bump pointer through the enemy-work region
     ULONG Em_num;           // remaining enemy-work slots to assign
     tagGLOBAL* pG = &G;     // local alias for &G
     ULONG Em_size = EM_WORK_SIZE;    // size of one ENEMY_WORK slot
@@ -3053,7 +3057,7 @@ VOID Enemy_work_set(VOID)
 
     Em_num = pG->Enemy_num;
     i = -1;
-    Mem_top = (ULONG)pG->pFree_work;
+    Mem_top = (ULONGPTR)pG->pFree_work;
     pG->pFree_work = pG->pFree_work + Em_num * Em_size;
 
     do
@@ -3071,7 +3075,7 @@ VOID Em_set(VOID)
 {
 }
 
-ULONG Emd_load(ULONG Id, ENEMY_WORK* pEm, ULONG Mem_top)
+ULONGPTR Emd_load(ULONG Id, ENEMY_WORK* pEm, ULONGPTR Mem_top)
 {
     tagGLOBAL* pG = &G;     // local alias for &G
     ULONG nEm;              // enemy Id remapped for zapping-dependent alternate models
@@ -3162,7 +3166,7 @@ ULONG Emd_load(ULONG Id, ENEMY_WORK* pEm, ULONG Mem_top)
     pEm->pTmd2 = Head + 10;
 
     End = ((End >> 2) << 2) - 0xC;
-    return (ULONG)pEm->pTmd + End;
+    return (ULONGPTR)pEm->pTmd + End;
 }
 
 ENEMY_WORK* Set_enemy_work(UCHAR Id)
@@ -3173,7 +3177,7 @@ ENEMY_WORK* Set_enemy_work(UCHAR Id)
     ENEMY_WORK* pMoto;  // existing enemy of the same Id, source for the model/animation clone
     ENEMY_WORK** ppEm;  // walking cursor over G.pEnemy
     ENEMY_WORK** pTmp; // G.ppEnemy_end before a grow; only read when Flg is set
-    ULONG Mem_top;      // bump pointer through free work memory
+    ULONGPTR Mem_top;   // bump pointer through free work memory
     tagGLOBAL* pG = &G;    // local alias for &G
 
     Flg = 0;
@@ -3226,12 +3230,12 @@ ENEMY_WORK* Set_enemy_work(UCHAR Id)
         Flg = 1;
     }
 
-    Mem_top = (ULONG)pG->pFree_work;
+    Mem_top = (ULONGPTR)pG->pFree_work;
     *ppEm = (ENEMY_WORK*)Mem_top;
     pEm = (ENEMY_WORK*)Mem_top;
     Mem_top += EM_WORK_SIZE;
 
-    if (Mem_top > 0x8018FFFF)
+    if (Mem_top > (EM_WORK_LIMIT - 1))
     {
         pEm->Be_flg = 0;
         if (Flg)
@@ -3315,7 +3319,7 @@ ENEMY_WORK* Set_enemy_work(UCHAR Id)
 
     // Link the parts work behind the enemy work
     Mem_top = PartsWork_set(pEm, Mem_top);
-    if (Mem_top > 0x8018FFFF || Mem_top + Mem_ck_Parts_work(pMoto) > 0x8018FFFF)
+    if (Mem_top > (EM_WORK_LIMIT - 1) || Mem_top + Mem_ck_Parts_work(pMoto) > (EM_WORK_LIMIT - 1))
     {
         // Out of memory: roll back
         pEm->Be_flg = 0;

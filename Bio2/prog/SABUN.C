@@ -18,9 +18,23 @@
 #include "JOINT.H"
 #include "TITLE.H"
 
+// __complex__ integer pair that holds an address: unsigned long is 32-bit on the PS1 and on
+// 64-bit Windows, so the PC port names the pointer-sized type
+#if defined(PLATFORM_PC)
+#define CPLX_ULONGPTR __complex__ unsigned long long
+#else
+#define CPLX_ULONGPTR __complex__ unsigned long
+#endif
+
 // GTE commands issued as the real cop2 words with no nop padding (the INLINE_C.H _b macros leave a placeholder word)
+#if defined(PLATFORM_PC)
+// PC port: no cop2 instructions; the commands go to PsyZ's GTE (pc/src/gte_inline.c)
+#define Gte_gpf12_cop2() pc_gte_gpf12()
+#define Gte_gpl12_cop2() pc_gte_gpl12()
+#else
 #define Gte_gpf12_cop2() __asm__ volatile ("cop2 0x198003D")
 #define Gte_gpl12_cop2() __asm__ volatile ("cop2 0x1A8003E")
+#endif
 
 /*
     one 6-byte frame vector record (SHORT vx, vy, vz; SVECTOR field names)
@@ -81,8 +95,8 @@ VOID Sa_parts_mod(ENEMY_WORK* pEm, PARTS_W* pP_ptr)
     register ULONG* ko_link_ptr;    // KO link table of the KAN data
     register ULONG* link_ptr;       // KO link entry of this part
     register UCHAR* kodata;         // list of part indices to blend
-    __complex__ unsigned long part_header;    // SA header pointer of the part being blended
-    __complex__ unsigned long table_root;    // KAN table base, then the part's slot index
+    CPLX_ULONGPTR part_header;    // SA header pointer of the part being blended
+    CPLX_ULONGPTR table_root;    // KAN table base, then the part's slot index
     __complex__ unsigned long offset_word;    // byte offsets read from the SA data header
     __complex__ unsigned long count_guard;    // KO part count, routed through __real__
     __complex__ long first_stride;
@@ -91,13 +105,13 @@ VOID Sa_parts_mod(ENEMY_WORK* pEm, PARTS_W* pP_ptr)
     // __real__ holds pP_ptr->pSa_dat_head (read second, gives the KO link offset, the per-frame
     // weight at +0xC, and the frame stride below). Both halves are decoded from the same PARTS_W
     // entry and feed the one blend setup that follows, so they share a register pair.
-    __imag__ part_header = (ULONG)pP_ptr->pTmd;
+    __imag__ part_header = (ULONGPTR)pP_ptr->pTmd;
     i = ((ULONG*)__imag__ part_header)[1];
-    pOrg_sv = (SVECTOR*)((ULONG*)__imag__ part_header)[0];
+    pOrg_sv = (SVECTOR*)ADR32_PTR(((ULONG*)__imag__ part_header)[0]);
 
-    __real__ part_header = (ULONG)pP_ptr->pSa_dat_head;
-    ko_link_ptr = (ULONG*)((ULONG*)__real__ part_header)[0];
-    S_dat0 = (SHORT*)((ULONG)ko_link_ptr + (ULONG)pEm->pSa_dat);
+    __real__ part_header = (ULONGPTR)pP_ptr->pSa_dat_head;
+    ko_link_ptr = (ULONG*)(ULONGPTR)((ULONG*)__real__ part_header)[0];    // an offset from pSa_dat
+    S_dat0 = (SHORT*)((ULONGPTR)ko_link_ptr + (ULONGPTR)pEm->pSa_dat);
 
     P1 = *(USHORT*)((UCHAR*)__real__ part_header + 0xC);
     P0 = 0xFFF - P1;
@@ -142,14 +156,14 @@ VOID Sa_parts_mod(ENEMY_WORK* pEm, PARTS_W* pP_ptr)
         // __real__ table_root is the KAN table base (pEm->pKan_t_ptr), used immediately below to
         // get the part-entry table (ko_link_ptr); __imag__ is filled in afterward with Parts_no,
         // the index into that same table, so the pointer and its index stay in one register pair.
-        __real__ table_root = (ULONG)pEm->pKan_t_ptr;
+        __real__ table_root = (ULONGPTR)pEm->pKan_t_ptr;
 
         // __real__ offset_word is the first frame's SA data offset (pT_head[1]), used here to build
         // S_dat0; __imag__ is filled in afterward with the second frame's offset (pT_head[2]) for
         // S_dat1 below -- both are read from the same pT_head record for the two-frame GTE blend.
         __real__ offset_word = (ULONG)((LONG*)pT_head)[1];
-        S_dat0 = (SHORT*)(__real__ offset_word + (ULONG)pT_head);
-        S_dat0 = (SHORT*)-(-((ULONG)S_dat0 + __real__ offset_word) + __real__ offset_word);
+        S_dat0 = (SHORT*)(__real__ offset_word + (ULONGPTR)pT_head);
+        S_dat0 = (SHORT*)-(-((ULONGPTR)S_dat0 + __real__ offset_word) + __real__ offset_word);
 
         ko_link_ptr = (ULONG*)(__real__ table_root + (*(USHORT*)__real__ table_root & 0xFFFC));
     } while (0);
@@ -166,7 +180,7 @@ VOID Sa_parts_mod(ENEMY_WORK* pEm, PARTS_W* pP_ptr)
     // earlier __imag__/pTmd use above is already consumed by this point, freeing the half.
     __imag__ part_header = *link_ptr;
 
-    S_dat1 = (SHORT*)((ULONG)S_dat0 + __imag__ offset_word);
+    S_dat1 = (SHORT*)((ULONGPTR)S_dat0 + __imag__ offset_word);
     kodata = (UCHAR*)ko_link_ptr + (__imag__ part_header >> 16);
 
     i = __imag__ part_header & 0xFFFF;
@@ -236,9 +250,9 @@ VOID Sa_parts_allmv2(ENEMY_WORK* pEm, PARTS_W* pP_ptr)
     // frame A -> vertex array
     pT_head = pP_ptr->pTmd;
     Cnt = Vtx_cnt = pT_head[1];
-    pVtx_cur = pVtx = (SVECTOR*)pT_head[0];
+    pVtx_cur = pVtx = (SVECTOR*)ADR32_PTR(pT_head[0]);
 
-    pFrm_cur = pFrm = (SHORT*)(pP_ptr->pSa_dat_head[0] + (ULONG)pEm->pSa_dat);
+    pFrm_cur = pFrm = (SHORT*)(pP_ptr->pSa_dat_head[0] + (ULONGPTR)pEm->pSa_dat);
 
     do
     {
@@ -295,7 +309,7 @@ VOID Sa_parts_allmv2(ENEMY_WORK* pEm, PARTS_W* pP_ptr)
     pEnt_p = ko_link_ptr + pP_ptr->Parts_no;
     pIdx = (UCHAR*)ko_link_ptr + (*pEnt_p >> 16);
 
-    pFrm_cur = (SHORT*)(pEm->pSa_dat[1] + (ULONG)pEm->pSa_dat);
+    pFrm_cur = (SHORT*)(pEm->pSa_dat[1] + (ULONGPTR)pEm->pSa_dat);
 
     Cnt = *pEnt_p & 0xFFFF;
     while (Cnt-- > 0)
@@ -384,20 +398,20 @@ VOID Sa_parts_allmv(ENEMY_WORK* pEm, PARTS_W* pP_ptr)
     // first the block weight (used to build P1 via a cancel-and-recover idiom with __imag__
     // record_address), later in the same iteration the h_no block index (same idiom, shifted >>16).
     // __imag__ is never written; the complex type keeps it paired with record_address's register class.
-    __complex__ unsigned long record_address;    // block header pointer and frame offset of the current block
+    CPLX_ULONGPTR record_address;    // block header pointer and frame offset of the current block
     __complex__ unsigned long record_word;    // 16-bit header field just read (weight, then frame index)
 
     Sabun_no = 1;
 
     pT_head = pP_ptr->pTmd;
     i = Oi = pT_head[1];
-    pOrg_sv = pOrg = (SVECTOR*)pT_head[0];
+    pOrg_sv = pOrg = (SVECTOR*)ADR32_PTR(pT_head[0]);
 
     pSa_dat_head = pP_ptr->pSa_dat_head;
 
     pSa_dat = pEm->pSa_dat;
 
-    S_dat0 = S_dat_or = (SHORT*)(pSa_dat_head[0] + (ULONG)pSa_dat);
+    S_dat0 = S_dat_or = (SHORT*)(pSa_dat_head[0] + (ULONGPTR)pSa_dat);
 
     do
     {
@@ -412,9 +426,9 @@ VOID Sa_parts_allmv(ENEMY_WORK* pEm, PARTS_W* pP_ptr)
 
     Data_byte = pSa_dat_head[1] / 2;
 
-    pO = (PARTS_W*)-(-((ULONG)pEm->pSin_parts_ptr + (ULONG)Data_byte + (ULONG)Data_byte) + ((ULONG)Data_byte << 1));
+    pO = (PARTS_W*)-(-((ULONGPTR)pEm->pSin_parts_ptr + (ULONG)Data_byte + (ULONG)Data_byte) + ((ULONG)Data_byte << 1));
 
-    __real__ record_address = (ULONG)pEm->pKan_t_ptr;
+    __real__ record_address = (ULONGPTR)pEm->pKan_t_ptr;
     ko_link_ptr = (ULONG*)((UCHAR*)pEm->pKan_t_ptr + (*(USHORT*)pEm->pKan_t_ptr & 0xFFFC));
 
     P_no = pP_ptr->Parts_no;
@@ -422,7 +436,7 @@ VOID Sa_parts_allmv(ENEMY_WORK* pEm, PARTS_W* pP_ptr)
     link_ptr = ko_link_ptr + P_no;
     kodata = pKo = (UCHAR*)ko_link_ptr + (*link_ptr >> 16);
 
-    S_dat2 = (SHORT*)(pSa_dat[1] + (ULONG)pSa_dat);
+    S_dat2 = (SHORT*)(pSa_dat[1] + (ULONGPTR)pSa_dat);
 
     Max_parts = *(USHORT*)(__real__ record_address + sizeof(ULONG));
 
@@ -448,7 +462,7 @@ VOID Sa_parts_allmv(ENEMY_WORK* pEm, PARTS_W* pP_ptr)
         // per-block reuse: __imag__ record_address becomes the frame byte offset for this Sabun_no,
         // __real__ record_address becomes the pointer to this block's header word.
         __imag__ record_address = Data_byte * Sabun_no;
-        __real__ record_address = (ULONG)(pSa_dat_head + Sabun_no);
+        __real__ record_address = (ULONGPTR)(pSa_dat_head + Sabun_no);
 
         // __real__ record_word = the header word's weight (low 16 bits); the add/shift-then-cancel
         // below is a no-op arithmetically, it just routes the value through __real__ record_address
@@ -546,11 +560,11 @@ VOID Sa_parts_offset_allmv(ENEMY_WORK* pEm, PARTS_W* pP_ptr)
     // the Inv_w computation below (see the comment there); none of the three ever uses __imag__, so
     // these are single scalars pinned into __complex__ locals for codegen scheduling, not value pairs.
     __complex__ unsigned long header_index;    // constant word index (1) that skips the first header entry
-    __complex__ unsigned long next_data;    // scratch record pointer advanced across two loops
+    CPLX_ULONGPTR next_data;    // scratch record pointer advanced across two loops
     __complex__ unsigned long Inv_base;    // constant 0xFFF inverse-weight base
     register ULONG Kan_cnt;     // number of parts in the KAN data
     register ULONG Blk_cnt;     // blocks left to blend
-    register ULONG Hdr_addr;    // address of the current block's header word
+    register ULONGPTR Hdr_addr; // address of the current block's header word
     register ULONG h_no;        // frame index of the current block (high half of its header word)
     register ULONG* pHead;      // per-part SA header (frame length, block count, block weights)
     register ULONG* pSa_dat;    // the enemy's SA data
@@ -561,7 +575,7 @@ VOID Sa_parts_offset_allmv(ENEMY_WORK* pEm, PARTS_W* pP_ptr)
 
     pParts = pEm->pSin_parts_ptr;
 
-    pFrm = (SHORT*)(pSa_dat[1] + (ULONG)pSa_dat);
+    pFrm = (SHORT*)(pSa_dat[1] + (ULONGPTR)pSa_dat);
 
     Kan_cnt = *(USHORT*)&pEm->pKan_t_ptr[1];
 
@@ -572,18 +586,18 @@ VOID Sa_parts_offset_allmv(ENEMY_WORK* pEm, PARTS_W* pP_ptr)
 
         if ((ULONG)Cnt-- > 0)
         {
-            pP_ptr = (PARTS_W*)(ULONG)(pFrm + 3);
+            pP_ptr = (PARTS_W*)(ULONGPTR)(pFrm + 3);
             pEm = (ENEMY_WORK*)&pParts[1].Pos_z;
             do
             {
-                *(LONG*)((ULONG)pEm - 8) = ((SHORT*)pP_ptr)[0];
-                *(LONG*)((ULONG)pEm - 4) = ((SHORT*)pP_ptr)[1];
+                *(LONG*)((ULONGPTR)pEm - 8) = ((SHORT*)pP_ptr)[0];
+                *(LONG*)((ULONGPTR)pEm - 4) = ((SHORT*)pP_ptr)[1];
                 *(LONG*)pEm = ((SHORT*)pP_ptr)[2];
 
-                __real__ next_data = (ULONG)pP_ptr;
+                __real__ next_data = (ULONGPTR)pP_ptr;
                 __real__ next_data += 6;
                 pP_ptr = (PARTS_W*)__real__ next_data;
-                __real__ next_data = (ULONG)pEm;
+                __real__ next_data = (ULONGPTR)pEm;
                 __real__ next_data += sizeof(PARTS_W);
                 pEm = (ENEMY_WORK*)__real__ next_data; // one PARTS_W
             } while ((ULONG)Cnt-- > 0);
@@ -595,7 +609,7 @@ VOID Sa_parts_offset_allmv(ENEMY_WORK* pEm, PARTS_W* pP_ptr)
     Stride = pSa_dat[2];
 
     __real__ Inv_base = 0xFFF;
-    Hdr_addr = __real__ header_index * sizeof(ULONG) + (ULONG)pHead;
+    Hdr_addr = __real__ header_index * sizeof(ULONG) + (ULONGPTR)pHead;
     do
     {
         W = ((ULONG*)Hdr_addr)[2] & 0xFFFF;
@@ -623,8 +637,8 @@ VOID Sa_parts_offset_allmv(ENEMY_WORK* pEm, PARTS_W* pP_ptr)
                 gte_gpl12();
                 gte_stlvl((LONG*)pP_ptr);
 
-                pP_ptr = (PARTS_W*)((ULONG)pP_ptr + sizeof(PARTS_W)); // one PARTS_W
-                __real__ next_data = (ULONG)pSrc;
+                pP_ptr = (PARTS_W*)((ULONGPTR)pP_ptr + sizeof(PARTS_W)); // one PARTS_W
+                __real__ next_data = (ULONGPTR)pSrc;
                 __real__ next_data += 6;
                 pSrc = (SHORT*)__real__ next_data;
             } while ((ULONG)Cnt-- > 0);
@@ -653,9 +667,9 @@ VOID Sa_morph_trans(ENEMY_WORK* pEm, PARTS_W* pP_ptr, ULONG* pTmd, ULONG* pSa_he
 
     k = 1;
     Vtx_left = Vtx_num = pTmd[1];
-    pVtx_w = pVtx = (SVECTOR*)pTmd[0];
+    pVtx_w = pVtx = (SVECTOR*)ADR32_PTR(pTmd[0]);
     pSrc = (SHORT*)pEm->pSa_dat;
-    pSrc = pFrm = (SHORT*)(pSa_head[0] + (ULONG)pSrc);
+    pSrc = pFrm = (SHORT*)(pSa_head[0] + (ULONGPTR)pSrc);
 
     // frame 1 -> vertex array, five vertices per pass
     do

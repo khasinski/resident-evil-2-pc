@@ -462,7 +462,11 @@ VOID Select_init(VOID)
     }
 
     // Message window work, 0x20C0 bytes, sits after the models
+#if defined(PLATFORM_PC)
+    Select_wk.pHeap = (UCHAR*)(Select_wk.pMoji = (SELECT_MOJI*)Select_wk.pHeap) + SELECT_MOJI_WORK_SIZE;
+#else
     Select_wk.pHeap = (UCHAR*)(Select_wk.pMoji = (SELECT_MOJI*)Select_wk.pHeap) + 0x20C0;
+#endif
 
     for (k = 0; k < 4; k++)
     {
@@ -611,7 +615,7 @@ VOID Select_pl_tim_load(ENEMY_WORK* pEm, ULONG* pWork)
 
     // pWork[0] is the offset of the header; header word 3 is the TIM offset
     piVar = (LONG*)((UCHAR*)pWork + pWork[0]);
-    OpenTIM((ULONG*)((UCHAR*)pWork + piVar[3]));
+    OpenTIM((u_long*)((UCHAR*)pWork + piVar[3]));
     pT = ReadTIM(&tim);
 
     pT->prect->x = (USHORT)pEm->Tpage * 0x40 - 0x39C;
@@ -632,7 +636,7 @@ ULONG* Select_pl_load(ENEMY_WORK* pEm, ULONG* pWork, UCHAR Tpage, UCHAR Clut)
 {
     LONG* pHdr;    // model file header: offsets of seq/kan/TMD/TIM
     ULONG* pTmd;   // start of the TMD block (pEm->pTmd before the +3 / +10 adjustment)
-    ULONG Tim_adr; // address of the Ada TIM area kept for Aida_Jh_init (Id 14 only)
+    ULONGPTR Tim_adr; // address of the Ada TIM area kept for Aida_Jh_init (Id 14 only)
 
     Cd_read(Select_pl_cd[Select_wk.Cursor_no], pWork, 0, (UCHAR*)"PLD");
 
@@ -658,13 +662,13 @@ ULONG* Select_pl_load(ENEMY_WORK* pEm, ULONG* pWork, UCHAR Tpage, UCHAR Clut)
     pWork = (ULONG*)((UCHAR*)pWork + pHdr[3]);
     if (pEm->Id == 14)
     {
-        Tim_adr = (ULONG)pWork;
+        Tim_adr = (ULONGPTR)pWork;
         pWork = (ULONG*)((UCHAR*)pWork + 0x2800);
     }
 
-    pWork = (ULONG*)PartsWork_set(pEm, (ULONG)pWork);
+    pWork = (ULONG*)PartsWork_set(pEm, (ULONGPTR)pWork);
     G.pPl_emd_top = pWork;
-    pWork = (ULONG*)PartsWork_link(pEm, (ULONG)pWork, pEm->pKan_t_ptr, 1);
+    pWork = (ULONG*)PartsWork_link(pEm, (ULONGPTR)pWork, pEm->pKan_t_ptr, 1);
 
     if (pEm->Id == 14)
     {
@@ -683,7 +687,7 @@ VOID Select_mapping_tim(ULONG* pTim)
     TIM_IMAGE* pT; // TIM image descriptor returned by ReadTIM (aliases tim)
     ULONG page_x;  // VRAM x of the texture page, 64 pixels per page
 
-    OpenTIM(pTim);
+    OpenTIM((u_long*)pTim);
     pT = ReadTIM(&tim);
 
     // texture pages 0..15 are on VRAM row 0, 16.. on row 256
@@ -702,14 +706,14 @@ VOID Select_mapping_tim(ULONG* pTim)
     }
 
     pT->crect->y++;
-    pT->caddr = pTim + 0x4088;
-    LoadImage(pT->crect, pTim + 0x4088);
+    pT->caddr = (u_long*)(pTim + 0x4088);
+    LoadImage(pT->crect, (u_long*)(pTim + 0x4088));
     DrawSync(0);
 }
 
 VOID Select_bg_load(VOID)
 {
-    Cd_read(SELECT_B_TIM, (ULONG*)0x80198000, 0, (UCHAR*)"Select BG");
+    Cd_read(SELECT_B_TIM, (ULONG*)PSX_ADDR(0x80198000), 0, (UCHAR*)"Select BG");
     Cd_read(SELECT_W_TIM, SELECT_HEAP_BASE, 0, (UCHAR*)"Select\0\0\0\0\0");
 
     *(USHORT*)&G.Ctpage = 0x0F1A; // Ctpage 0x1A and Cclut 0x0F packed into one halfword store
@@ -1098,10 +1102,18 @@ VOID Select_ada_disp(ENEMY_WORK* pEm)
     cb = G.Cbuf_id;
     pP = pEm->pSin_parts_ptr;
     pTmd = (TMD_MEM*)pP->pTmd;
+#if defined(PLATFORM_PC)
+    pPkt = (POLY_GT3*)pP->pPacket + cb;
+#else
     pPkt = (POLY_GT3*)(pP->pPacket + cb * 10);
+#endif
     Cv = pP->Poly_rgb;
     D0 = (pP->Attribute & 2) >> 1;
+#if defined(PLATFORM_PC)
+    pPkt2 = (POLY_GT4*)pP->pPacket2 + cb;
+#else
     pPkt2 = (POLY_GT4*)(pP->pPacket2 + cb * 13);
+#endif
     pTmd2 = (TMD_MEM*)pP->pTmd2;
     SortGT3_neo(pTmd, pPkt, Cv, D0);
     SortGT4_neo(pTmd2, pPkt2, Cv, D0);
@@ -1379,7 +1391,7 @@ VOID Select_pl_move(VOID)
                 pEm->Timer0 = 0;
                 *pRt = 1;
             case 1:
-                ret = Joint_move(pEm, (ULONG)pEm->pKan_t_ptr, (ULONG)pEm->pSeq_t_ptr, 0x200);
+                ret = Joint_move(pEm, (ULONGPTR)pEm->pKan_t_ptr, (ULONGPTR)pEm->pSeq_t_ptr, 0x200);
                 if (ret != 0)
                 {
                     // Move_no = 1, the other three bytes 0
@@ -1388,10 +1400,10 @@ VOID Select_pl_move(VOID)
                 }
                 break;
             case 2:
-                Joint_move(pEm, (ULONG)pEm->pKan_t_ptr, (ULONG)pEm->pSeq_t_ptr, 0x200);
+                Joint_move(pEm, (ULONGPTR)pEm->pKan_t_ptr, (ULONGPTR)pEm->pSeq_t_ptr, 0x200);
                 break;
             case 3:
-                ret = Joint_move(pEm, (ULONG)pEm->pKan_t_ptr, (ULONG)pEm->pSeq_t_ptr, 0x200);
+                ret = Joint_move(pEm, (ULONGPTR)pEm->pKan_t_ptr, (ULONGPTR)pEm->pSeq_t_ptr, 0x200);
                 if (ret != 0)
                 {
                     *pRt = 4;
@@ -1411,7 +1423,7 @@ VOID Select_pl_move(VOID)
                 pEm->Timer0 = 0;
                 *pRt = 1;
             case 1:
-                ret = Joint_move(pEm, (ULONG)pEm->pKan_t_ptr, (ULONG)pEm->pSeq_t_ptr, 0x200);
+                ret = Joint_move(pEm, (ULONGPTR)pEm->pKan_t_ptr, (ULONGPTR)pEm->pSeq_t_ptr, 0x200);
                 if (ret != 0)
                 {
                     // Move_no = 1, the other three bytes 0
@@ -1420,10 +1432,10 @@ VOID Select_pl_move(VOID)
                 }
                 break;
             case 2:
-                Joint_move(pEm, (ULONG)pEm->pKan_t_ptr, (ULONG)pEm->pSeq_t_ptr, 0x200);
+                Joint_move(pEm, (ULONGPTR)pEm->pKan_t_ptr, (ULONGPTR)pEm->pSeq_t_ptr, 0x200);
                 break;
             case 3:
-                ret = Joint_move(pEm, (ULONG)pEm->pKan_t_ptr, (ULONG)pEm->pSeq_t_ptr, 0x200);
+                ret = Joint_move(pEm, (ULONGPTR)pEm->pKan_t_ptr, (ULONGPTR)pEm->pSeq_t_ptr, 0x200);
                 if (ret != 0)
                 {
                     *pRt = 4;
@@ -1439,10 +1451,10 @@ VOID Select_pl_move(VOID)
             switch (*pRt)
             {
             case 0:
-                Joint_move(pEm, (ULONG)pEm->pKan_t_ptr, (ULONG)pEm->pSeq_t_ptr, 0x200);
+                Joint_move(pEm, (ULONGPTR)pEm->pKan_t_ptr, (ULONGPTR)pEm->pSeq_t_ptr, 0x200);
                 break;
             case 1:
-                ret = Joint_move(pEm, (ULONG)pEm->pKan_t_ptr, (ULONG)pEm->pSeq_t_ptr, 0x200);
+                ret = Joint_move(pEm, (ULONGPTR)pEm->pKan_t_ptr, (ULONGPTR)pEm->pSeq_t_ptr, 0x200);
                 if (ret != 0)
                 {
                     *pRt = 2;
@@ -1462,7 +1474,7 @@ VOID Select_pl_move(VOID)
                 pEm->Timer0 = 0;
                 *pRt = 1;
             case 1:
-                ret = Joint_move(pEm, (ULONG)pEm->pKan_t_ptr, (ULONG)pEm->pSeq_t_ptr, 0x200);
+                ret = Joint_move(pEm, (ULONGPTR)pEm->pKan_t_ptr, (ULONGPTR)pEm->pSeq_t_ptr, 0x200);
                 if (ret != 0)
                 {
                     // Move_no = 1, the other three bytes 0
@@ -1471,10 +1483,10 @@ VOID Select_pl_move(VOID)
                 }
                 break;
             case 2:
-                Joint_move(pEm, (ULONG)pEm->pKan_t_ptr, (ULONG)pEm->pSeq_t_ptr, 0x200);
+                Joint_move(pEm, (ULONGPTR)pEm->pKan_t_ptr, (ULONGPTR)pEm->pSeq_t_ptr, 0x200);
                 break;
             case 3:
-                ret = Joint_move(pEm, (ULONG)pEm->pKan_t_ptr, (ULONG)pEm->pSeq_t_ptr, 0x200);
+                ret = Joint_move(pEm, (ULONGPTR)pEm->pKan_t_ptr, (ULONGPTR)pEm->pSeq_t_ptr, 0x200);
                 if (ret != 0)
                 {
                     *pRt = 4;
@@ -1635,8 +1647,13 @@ VOID Select_moji_dm_set(VOID)
     do
     {
         i--;
+#if defined(PLATFORM_PC)
+        SetDrawMode((DR_MODE*)((UCHAR*)pM + SELECT_MOJI_DM_OFS(G.Cbuf_id, i)), 0, 0, 0x9A, NULL);
+        AddPrim(&G.Ot1[G.Cbuf_id][i], (UCHAR*)pM + SELECT_MOJI_DM_OFS(G.Cbuf_id, i));
+#else
         SetDrawMode((DR_MODE*)((UCHAR*)pM + sizeof(SELECT_MOJI) + G.Cbuf_id * 0x60 + i * 0xC), 0, 0, 0x9A, NULL);
         AddPrim(&G.Ot1[G.Cbuf_id][i], (UCHAR*)pM + sizeof(SELECT_MOJI) + G.Cbuf_id * 0x60 + i * 0xC);
+#endif
     } while (i != 0);
 }
 
@@ -1894,7 +1911,11 @@ VOID Select_moji_trans(LONG Num)
      * per draw buffer. Record bytes: R is added to the SPRT code byte 0x64, G is copied into
      * r0, g0 and b0. The buffer offset is computed before adding the work address. */
     pM = Select_wk.pMoji;
+#if defined(PLATFORM_PC)
+    ofs = SELECT_MOJI_SPRT_OFS(G.Cbuf_id);
+#else
     ofs = G.Cbuf_id * 0xB04 + 0xAB8;
+#endif
     pSp = (SPRT*)((UCHAR*)pM + ofs);
     pR = &pM->Rec[0];
     pW = &pM->Rec[0].Word0;
@@ -1904,7 +1925,11 @@ VOID Select_moji_trans(LONG Num)
     {
         if (pR->Vis != 0)
         {
+#if defined(PLATFORM_PC)
+            setlen(pSp, 4);
+#else
             *(ULONG*)pSp = 0x04000000;
+#endif
             *(ULONG*)&pSp->r0 = ((ULONG)pR->R << 24) + 0x64000000 + (ULONG)pR->G + ((ULONG)pR->G << 8) + ((ULONG)pR->G << 16);
             *(ULONG*)&pSp->x0 = *pW;
             *(ULONG*)&pSp->w = pR->Word1;

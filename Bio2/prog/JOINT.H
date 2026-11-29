@@ -50,6 +50,9 @@ typedef struct tagKAN_ROT_LANES
 struct tagPARTS_W
 {
     ULONG Be_flg;           // part flag bits, see PARTS_BE_* below; reused across ~25 overlay files with per-file meaning
+#if defined(PLATFORM_PC)
+    ULONG Attr_align;       // padding: (MODEL_WORK*)&Attribute needs Attribute 8-byte aligned on the PC
+#endif
     ULONG Attribute;        // model-work attribute bits, shared with Model_color_plus
     ULONG* pTmd;            // GT3 TMD_MEM header
     ULONG* pPacket;         // GT3 primitive packet buffer
@@ -123,7 +126,7 @@ struct tagJOINT_P
     records the part count and the parts-work pointer, and returns the end
     of the parts work area (one 0xAC-byte PARTS_W per part)
  */
-ULONG PartsWork_set(ENEMY_WORK* pEm, ULONG work_top);
+ULONGPTR PartsWork_set(ENEMY_WORK* pEm, ULONGPTR work_top);
 
 /*
     initialises every part of pEm from the kan data (position triples and
@@ -132,7 +135,7 @@ ULONG PartsWork_set(ENEMY_WORK* pEm, ULONG work_top);
     (& ~3), [1] low half = link entry count, position triples start at
     kan+8
  */
-ULONG PartsWork_link(ENEMY_WORK* pEm, ULONG Packet_top, ULONG* pKan_t_ptr, ULONG Flg);
+ULONGPTR PartsWork_link(ENEMY_WORK* pEm, ULONGPTR Packet_top, ULONG* pKan_t_ptr, ULONG Flg);
 
 /*
     same initialisation as PartsWork_link without the packet preset and link
@@ -224,14 +227,14 @@ VOID Model_color_plus(MODEL_WORK* pMw, ULONG Pluscolor_1, ULONG Pluscolor_2);
 /*
     advances the motion sequencer by one frame and dispatches to J_seq
  */
-ULONG Joint_move(ENEMY_WORK* pEm, ULONG Kan_t_ptr, ULONG Seq_t_ptr, ULONG Late_flg);
+ULONG Joint_move(ENEMY_WORK* pEm, ULONGPTR Kan_t_ptr, ULONGPTR Seq_t_ptr, ULONG Late_flg);
 
 /*
     core joint animation sequencer: unpacks 12-bit packed rotation data
     into PARTS_W rotation fields, optionally lerps with the previous frame
     (hokan interpolation), builds rotation matrices, advances Move_cnt
  */
-ULONG J_seq(ULONG Kan_t_ptr, ULONG Seq_t_ptr, ULONG* pSeq_ptr, ULONG Late_flg);
+ULONG J_seq(ULONGPTR Kan_t_ptr, ULONGPTR Seq_t_ptr, ULONG* pSeq_ptr, ULONG Late_flg);
 
 /*
     GTE-assisted short-vector interpolation: lerps sv0 toward sv1, writes
@@ -254,19 +257,19 @@ VOID Pl_set_packet(VOID);
     position into P0_m / P0_sv, interpolating against the previous frame
     when Hokan_flg is set
  */
-ULONG Joint_move_p(JOINT_P* pJp, ULONG Kan_t_ptr, ULONG Seq_t_ptr, ULONG Late_flg);
+ULONG Joint_move_p(JOINT_P* pJp, ULONGPTR Kan_t_ptr, ULONGPTR Seq_t_ptr, ULONG Late_flg);
 
 /*
     same as Joint_move but calls J_seq2 (uses the MatrixNormal_2 branch)
  */
-ULONG Joint_move2(ENEMY_WORK* pEm, ULONG Kan_t_ptr, ULONG Seq_t_ptr, ULONG Late_flg);
+ULONG Joint_move2(ENEMY_WORK* pEm, ULONGPTR Kan_t_ptr, ULONGPTR Seq_t_ptr, ULONG Late_flg);
 
 /*
     variant of J_seq for player-type models: unpacks 12-bit rotations
     directly into PARTS_W.Rot fields and calls MatrixNormal_2; when hokan
     is active, uses HMatrix for matrix-space interpolation
  */
-ULONG J_seq2(ULONG Kan_t_ptr, ULONG Seq_t_ptr, ULONG* pSeq_ptr, ULONG Late_flg);
+ULONG J_seq2(ULONGPTR Kan_t_ptr, ULONGPTR Seq_t_ptr, ULONG* pSeq_ptr, ULONG Late_flg);
 
 /*
     advances the motion by one frame without posing the parts: the same
@@ -274,6 +277,6 @@ ULONG J_seq2(ULONG Kan_t_ptr, ULONG Seq_t_ptr, ULONG* pSeq_ptr, ULONG Late_flg);
     ends J_seq and J_seq2; Em10_mv01 and Em10_mv02 call it on every third
     frame (Move_cnt % 3 == 2) to skip a frame
  */
-ULONG Joint_move_skip(ENEMY_WORK* pEm, ULONG Seq_t_ptr);
+ULONG Joint_move_skip(ENEMY_WORK* pEm, ULONGPTR Seq_t_ptr);
 
 #endif      // JOINT_H

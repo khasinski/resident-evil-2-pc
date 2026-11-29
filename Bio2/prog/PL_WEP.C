@@ -1293,13 +1293,13 @@ VOID Pl_weapon_ch(ENEMY_WORK* pEm)
 {
     register PARTS_W* pP_ptr;      // walking pointer over the weapon's new PARTS_W entries
     PARTS_W* pO_ptr;                // saved copy of pP_ptr before the init loop advances it
-    register ULONG Mem;             // Cd_read destination for the weapon model data (= Emd_top)
-    register ULONG Pac;             // current write position in the shared GT3/GT4 packet pool
+    register ULONGPTR Mem;          // Cd_read destination for the weapon model data (= Emd_top)
+    register ULONGPTR Pac;          // current write position in the shared GT3/GT4 packet pool
     register ULONG* Head;           // weapon model header: seq/kan/TMD/TIM offset table
     TIM_IMAGE Tim_image;    // storage for the weapon TIM image info
     register TIM_IMAGE* pTim;       // loaded weapon TIM's image info
     register ULONG* pT_head;        // pointer into the weapon's TMD polygon data, advanced per part
-    register ULONG Emd_top;         // base load address of the weapon model data
+    register ULONGPTR Emd_top;      // base load address of the weapon model data
     register ULONG Wparts_num;      // number of weapon parts to initialize, from the model header
     register ULONG Parts_no;        // running Parts_no assigned to each new weapon part
     register PARTS_W* pO;           // body part that the weapon's root-part links are copied onto
@@ -1308,7 +1308,7 @@ VOID Pl_weapon_ch(ENEMY_WORK* pEm)
     pP_ptr = (PARTS_W*)G.pPl_emd_top;
 
     pO_ptr = pP_ptr;
-    Emd_top = (ULONG)(pP_ptr + 20);
+    Emd_top = (ULONGPTR)(pP_ptr + 20);
 
     Mem = Emd_top;
     if (pEm->Id != 15)
@@ -1342,7 +1342,7 @@ VOID Pl_weapon_ch(ENEMY_WORK* pEm)
     pEm->pSub0_seq_t_ptr = (ULONG*)(Emd_top + Head[0]);
     pEm->pSub0_kan_t_ptr = (ULONG*)(Emd_top + Head[1]);
 
-    OpenTIM((ULONG*)(Emd_top + Head[3]));
+    OpenTIM((u_long*)(Emd_top + Head[3]));
     pTim = ReadTIM(&Tim_image);
 
     pTim->prect->x = (pEm->Tpage << 6) - 0x39C;
@@ -1363,7 +1363,7 @@ VOID Pl_weapon_ch(ENEMY_WORK* pEm)
     Mapping_tmd(2, (ULONG*)(Emd_top + Head[2]), pEm->Tpage, pEm->Clut);
 
     pT_head = (ULONG*)(Emd_top + Head[2]) + 3;
-    Pac = (ULONG)G.pPl_pac_top;
+    Pac = (ULONGPTR)G.pPl_pac_top;
 
     do
     {
@@ -1675,7 +1675,7 @@ VOID init_Weapon_at(ENEMY_WORK *pEm, ATTACK_WEAPON_TBL *At_tbl_top)
 // D_life_d/c/u are SCHAR fields in EM_SUB.H, so storing -1 already gives the correct encoding. The
 // subtraction-and-clamp below tests the sign through dl_tmp * 0x1000000 < 0, and the (UINT)(UCHAR) casts
 // widen the field to unsigned before each subtraction.
-ULONG Weapon_at_ck(ENEMY_WORK *pEm, ULONG W_no, ATTACK_WEAPON_TBL *At_tbl_top)
+ULONGPTR Weapon_at_ck(ENEMY_WORK *pEm, ULONG W_no, ATTACK_WEAPON_TBL *At_tbl_top)
 {
     register UINT Enemy_num;    // snapshot of G.Enemy_num; zero means skip the whole check
     register UINT seq_tbl;      // At_seq_top[].Tbl_no, then reused post-scan as a Damage_cnt temp
@@ -1951,7 +1951,7 @@ ULONG Weapon_at_ck(ENEMY_WORK *pEm, ULONG W_no, ATTACK_WEAPON_TBL *At_tbl_top)
     pEm->Attw_timer -= 1;
     if (W_no & 0x8000)
     {
-        return (ULONG)pBest_em;
+        return (ULONGPTR)pBest_em;
     }
     if (!pBest_em)
     {
@@ -2582,17 +2582,17 @@ VOID pl_mv05_pad(ENEMY_WORK *pEm, ULONG Key, ULONG Key_trg)
     return;
 }
 
-VOID pl_mv05_w0(ENEMY_WORK *pEm, ULONG Kan, ULONG Seq, ULONG Key)
+VOID pl_mv05_w0(ENEMY_WORK *pEm, ULONGPTR Kan, ULONGPTR Seq, ULONG Key)
 {
     pl_mv05_w0_tbl[pEm->Routine_2](pEm, Kan, Seq, Key);
 }
 
 // pl_mv05_w0_t2 uses the full-width Rnd() result (no byte mask after the call) in the Id 13 effect, so it calls Rnd through a LONG-returning type.
 
-VOID pl_mv05_w0_t2(ENEMY_WORK *pEm, ULONG Kan, ULONG Seq, ULONG Key)
+VOID pl_mv05_w0_t2(ENEMY_WORK *pEm, ULONGPTR Kan, ULONGPTR Seq, ULONG Key)
 {
     ULONG rnd_r;        // random value fed into the Esp_call splash-effect id
-    ULONG ck_ret;       // Joint_move / Pos_em_at_ck return code, reused across both calls
+    ULONGPTR ck_ret;    // Joint_move / Pos_em_at_ck return code, reused across both calls
     ULONG hit_no;       // Pos_em_at_ck hit-kind id (bayonet vs non-bayonet)
     LONG dir_off;       // random angle offset for the blood-splatter effect
     UINT be_masked;     // Be_flg with the upper status bits cleared, before OR-ing Status_flg back in
@@ -2682,7 +2682,7 @@ VOID pl_mv05_w0_t2(ENEMY_WORK *pEm, ULONG Kan, ULONG Seq, ULONG Key)
                 ck_ret = Pos_em_at_ck((VECTOR*)mtx_acc.t, pEm->Cdir_y, &atk_wk, hit_no);
                 if (ck_ret != 0)
                 {
-                    *(UINT*)&pEm->Sce_free2 = ck_ret;
+                    *(UINT*)&pEm->Sce_free2 = PTR_ADR32(ck_ret);    // 32-bit game address of the hit enemy
                 }
                 mtx_acc.t[1] = mtx_acc.t[1] + -200;
             }
@@ -2706,7 +2706,7 @@ VOID pl_mv05_w0_t2(ENEMY_WORK *pEm, ULONG Kan, ULONG Seq, ULONG Key)
                     pEm->Timer3 = 2;
                     Pad_vib_set1(8, 0xA0, 0);
                 }
-                if ((pEm->Timer3 != 0) && ((**(UINT**)&pP_ptr->Free[2] & 0x10000) == 0))
+                if ((pEm->Timer3 != 0) && ((*(UINT*)ADR32_PTR(*(UINT*)&pP_ptr->Free[2]) & 0x10000) == 0))
                 {
                     PARTS_W* pParts_b;    // this enemy's parts array
 
@@ -2714,7 +2714,7 @@ VOID pl_mv05_w0_t2(ENEMY_WORK *pEm, ULONG Kan, ULONG Seq, ULONG Key)
                     spd_vec.vx = 200;
                     spd_vec.vy = 200;
                     spd_vec.vz = 0;
-                    Esp_call((**(UINT**)&pEm->Sce_free2 >> 0x13 & 0x18) << 0x10 | 0xF38, pEm->Cdir_y, &pParts_b[0xB].Workm, (SVECTOR*)&spd_vec);
+                    Esp_call((*(UINT*)ADR32_PTR(*(UINT*)&pEm->Sce_free2) >> 0x13 & 0x18) << 0x10 | 0xF38, pEm->Cdir_y, &pParts_b[0xB].Workm, (SVECTOR*)&spd_vec);
                     pEm->Timer3 = pEm->Timer3 - 1;
                 }
                 if ((pEm->Id == 13) && ((pEm->Move_cnt & 7) == 0))
@@ -2732,7 +2732,7 @@ VOID pl_mv05_w0_t2(ENEMY_WORK *pEm, ULONG Kan, ULONG Seq, ULONG Key)
     }
 }
 
-VOID pl_mv05_w0_t6(ENEMY_WORK *pEm, ULONG Kan, ULONG Seq, ULONG Key)
+VOID pl_mv05_w0_t6(ENEMY_WORK *pEm, ULONGPTR Kan, ULONGPTR Seq, ULONG Key)
 {
     ULONG ck_ret;    // Joint_move return code
 
@@ -2743,14 +2743,14 @@ VOID pl_mv05_w0_t6(ENEMY_WORK *pEm, ULONG Kan, ULONG Seq, ULONG Key)
     }
 }
 
-VOID pl_mv05_w1(ENEMY_WORK *pEm, ULONG Kan, ULONG Seq, ULONG Key)
+VOID pl_mv05_w1(ENEMY_WORK *pEm, ULONGPTR Kan, ULONGPTR Seq, ULONG Key)
 {
     pl_mv05_w1_tbl[pEm->Routine_2](pEm, Kan, Seq, Key);
 }
 
 // pl_mv05_w1_t0 uses the full-width Rnd() result (no byte mask after the call), so it calls Rnd through a LONG-returning type.
 
-VOID pl_mv05_w1_t0(ENEMY_WORK *pEm, ULONG Kan, ULONG Seq, ULONG Key)
+VOID pl_mv05_w1_t0(ENEMY_WORK *pEm, ULONGPTR Kan, ULONGPTR Seq, ULONG Key)
 {
     ULONG rnd_r;        // random value fed into the Esp_call splash-effect id
     UINT wep_type;      // pEm->Type & 0xFFF, indexes Pl_weapon_kyan
@@ -2855,7 +2855,7 @@ VOID pl_mv05_w1_t0(ENEMY_WORK *pEm, ULONG Kan, ULONG Seq, ULONG Key)
     }
 }
 
-VOID pl_mv05_w1_t1(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq, ULONG Key)
+VOID pl_mv05_w1_t1(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq, ULONG Key)
 {
     register USHORT Jtg_no;     // aim-angle index from Status_flg bits 13-15 (up/level/down)
     register USHORT Keep_flg;   // Status_flg with the aim bits masked off, before OR-ing in the new aim state
@@ -2965,7 +2965,7 @@ VOID pl_mv05_w1_t1(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq, ULONG Key)
 
 // pl_mv05_w1_t2 uses the full-width Rnd() result (no byte mask after the call), so it calls Rnd through a LONG-returning type.
 
-VOID pl_mv05_w1_t2(ENEMY_WORK *pEm, ULONG Kan, ULONG Seq, ULONG Key)
+VOID pl_mv05_w1_t2(ENEMY_WORK *pEm, ULONGPTR Kan, ULONGPTR Seq, ULONG Key)
 {
     register PARTS_W* pP_ptr;    // unused; the compiler folds it away
     register USHORT Jtg_no;    // unused; the compiler folds it away

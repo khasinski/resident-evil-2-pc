@@ -12,7 +12,12 @@
 #define TYPES_H
 
 // place a large RAM buffer in its own section; the address is set in Makefile.link (group bss,org(...))
+#if defined(PLATFORM_PC)
+// host ports: no fixed-address link groups; buffers go in the normal data/bss sections
+#define RAM_SECTION(s)
+#else
 #define RAM_SECTION(s) __attribute__ ((section (s)))
+#endif
 
 #include "MEM_MAP.H"
 
@@ -290,8 +295,43 @@ typedef unsigned int UINT;
 typedef long long LONGLONG;
 typedef unsigned long long ULONGLONG;
 typedef void (*CODE_PTR)();
+#if defined(PLATFORM_PC)
+// PC port: the game's LONG/ULONG are the PS1's 32-bit words (struct layouts, disc data and
+// fixed-point maths depend on it); the host's long is 64 bits. Pointers go in pointer types.
+typedef int LONG;
+typedef unsigned int ULONG;
+#else
 typedef long int LONG;
 typedef unsigned long int ULONG;
+#endif
+// integers that hold an address (pointer arithmetic, address comparisons): a 32-bit word on the
+// PS1, pointer-sized on the 64-bit PC port
+#if defined(PLATFORM_PC)
+typedef long long LONGPTR;
+typedef unsigned long long ULONGPTR;
+#else
+typedef LONG LONGPTR;
+typedef ULONG ULONGPTR;
+#endif
+// 32-bit address words: fields, tables and disc data that hold an address in a 32-bit word keep
+// that layout on every platform. On the PC port a word is a 32-bit game address and these convert
+// (pc/src/adr32.c); on the PS1 the word is the address itself.
+#if defined(PLATFORM_PC)
+#define ADR32_PTR(w) psx_adr32_ptr((ULONG)(w))
+#define PTR_ADR32(p) ((ULONG)psx_ptr_adr32((const VOID*)(p)))
+#else
+#define ADR32_PTR(w) ((VOID*)(w))
+#define PTR_ADR32(p) ((ULONG)(p))
+#endif
+// ordering-table entry: PsyZ's OT_TYPE (16 bytes) on the PC port, a 32-bit word elsewhere
+#if !defined(PLATFORM_PC) && !defined(OT_TYPE)
+#define OT_TYPE ULONG
+#endif
+// PC port: the hand-written sorters link a primitive with 24-bit address words
+// (*ot = p & 0xFFFFFF, tag = old | len << 24); PsyZ tags hold full pointers and a separate len
+#if defined(PLATFORM_PC) && !defined(OT_LINK)
+#define OT_LINK(ot, p, len) (setlen(p, len), addPrim(ot, p))
+#endif
 
 typedef void VOID;
 

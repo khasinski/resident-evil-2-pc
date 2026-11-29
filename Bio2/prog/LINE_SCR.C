@@ -487,21 +487,26 @@ VOID line_trans(LONG Line_no, LONG Slide_ofs, LONG Copy_ofs, LONG Draw_ofs)
         }
         catPrim(pLine->pPrim_keep0, pMove);
 
-        pLine->pPrim_keep0 = (ULONG*)pMove;
+        pLine->pPrim_keep0 = (VOID*)pMove;
     }
 }
 
 VOID line_scr_end(VOID)
 {
+#if defined(PLATFORM_PC)
+    // the last move links on to what the null primitive linked to; its length stays
+    setaddr(Line.pPrim_keep0, getaddr(&Line.Keep_tag0));
+#else
     *Line.pPrim_keep0 = (*Line.pPrim_keep0 & 0xFF000000) | (Line.Keep_tag0 & 0xFFFFFF);
+#endif
 }
 
 VOID line_mode_set(ULONG Ot_no, ULONG Prio)
 {
     LINE_SCR* pLine; // local alias for global Line state
     tagGLOBAL* pG; // local alias for global G state
-    ULONG* pOt; // ordering-table slot the line primitives chain from
-    ULONG* pNull; // empty primitive that anchors the chain
+    OT_TYPE* pOt; // ordering-table slot the line primitives chain from
+    OT_TYPE* pNull; // empty primitive that anchors the chain
     ULONG Id; // current double-buffer index
 
     pG = &G;
@@ -529,6 +534,10 @@ VOID line_mode_set(ULONG Ot_no, ULONG Prio)
 
 VOID Line_work_init(VOID)
 {
+#if defined(PLATFORM_PC)
+    memset(Line.Null_prim, 0, sizeof Line.Null_prim);
+#else
     Line.Null_prim[0] = 0;
     Line.Null_prim[1] = 0;
+#endif
 }

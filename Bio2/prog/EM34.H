@@ -53,11 +53,13 @@
 */
 extern UCHAR Rnd(VOID);     // returns a pseudo-random byte
 extern ULONG Joint_move();  // old-style declaration, no parameter list
-extern ULONG Jh_set();      // old-style declaration, no parameter list
+extern ULONGPTR Jh_set();      // old-style declaration, no parameter list
 extern VOID Add_speedXZ();  // old-style declaration, no parameter list
+#if !defined(PLATFORM_PC) // PC port: GCC 15 rejects old-style redeclarations of prototyped functions
 extern VOID Goto01();       // old-style declaration, no parameter list
 extern VOID Goto00();       // old-style declaration, no parameter list
 extern LONG Goto00_ck();    // old-style declaration, no parameter list
+#endif
 
 // per-frame think entry point: runs the root/guide checks, decrements the
 // timers kept in the overlay Free[] area, dispatches to the current
@@ -72,22 +74,22 @@ static VOID Em34_after(ENEMY_WORK* pEm);
 /*
     resets this enemy's work block for a fresh spawn
 */
-static VOID Em34_Init(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em34_Init(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     top-level movement dispatcher: picks the active movement sub-type
 */
-static VOID Em34_Move(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em34_Move(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     movement sub-type 0: normal walking/attacking state machine
 */
-static VOID Em34_Move_type00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em34_Move_type00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     movement sub-type 1: alternate (scripted) state machine
 */
-static VOID Em34_Move_type01(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em34_Move_type01(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     branch/dispatch entry for movement pattern 00
@@ -97,7 +99,7 @@ static VOID Em34_mv00_br(ENEMY_WORK* pEm);
 /*
     movement pattern 00
 */
-static VOID Em34_mv00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em34_mv00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     branch/dispatch entry for movement pattern 01
@@ -107,7 +109,7 @@ static VOID Em34_mv01_br(ENEMY_WORK* pEm);
 /*
     movement pattern 01
 */
-static VOID Em34_mv01(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em34_mv01(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     branch/dispatch entry for movement pattern 02
@@ -117,7 +119,7 @@ static VOID Em34_mv02_br(ENEMY_WORK* pEm);
 /*
     movement pattern 02
 */
-static VOID Em34_mv02(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em34_mv02(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     branch/dispatch entry for movement pattern 03
@@ -127,7 +129,7 @@ static VOID Em34_mv03_br(ENEMY_WORK* pEm);
 /*
     movement pattern 03
 */
-static VOID Em34_mv03(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em34_mv03(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     branch/dispatch entry for movement pattern 04
@@ -137,7 +139,7 @@ static VOID Em34_mv04_br(ENEMY_WORK* pEm);
 /*
     movement pattern 04
 */
-static VOID Em34_mv04(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em34_mv04(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     branch/dispatch entry for movement pattern 05
@@ -147,7 +149,7 @@ static VOID Em34_mv05_br(ENEMY_WORK* pEm);
 /*
     movement pattern 05
 */
-static VOID Em34_mv05(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em34_mv05(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     branch/dispatch entry for movement pattern 06
@@ -157,7 +159,7 @@ static VOID Em34_mv06_br(ENEMY_WORK* pEm);
 /*
     movement pattern 06
 */
-static VOID Em34_mv06(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em34_mv06(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     branch/dispatch entry for movement pattern 07
@@ -167,7 +169,7 @@ static VOID Em34_mv07_br(ENEMY_WORK* pEm);
 /*
     movement pattern 07
 */
-static VOID Em34_mv07(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em34_mv07(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     branch/dispatch entry for movement pattern 08
@@ -177,7 +179,7 @@ static VOID Em34_mv08_br(ENEMY_WORK* pEm);
 /*
     movement pattern 08
 */
-static VOID Em34_mv08(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em34_mv08(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     branch/dispatch entry for movement pattern 09
@@ -187,7 +189,7 @@ static VOID Em34_mv09_br(ENEMY_WORK* pEm);
 /*
     movement pattern 09
 */
-static VOID Em34_mv09(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em34_mv09(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     branch/dispatch entry for movement pattern 0a
@@ -197,7 +199,7 @@ static VOID Em34_mv0a_br(ENEMY_WORK* pEm);
 /*
     movement pattern 0a
 */
-static VOID Em34_mv0a(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em34_mv0a(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     branch/dispatch entry for movement pattern 0b
@@ -207,7 +209,7 @@ static VOID Em34_mv0b_br(ENEMY_WORK* pEm);
 /*
     movement pattern 0b
 */
-static VOID Em34_mv0b(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em34_mv0b(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     branch/dispatch entry for movement pattern 0c
@@ -217,7 +219,7 @@ static VOID Em34_mv0c_br(ENEMY_WORK* pEm);
 /*
     movement pattern 0c
 */
-static VOID Em34_mv0c(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em34_mv0c(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     branch/dispatch entry for movement pattern 0d
@@ -227,7 +229,7 @@ static VOID Em34_mv0d_br(ENEMY_WORK* pEm);
 /*
     movement pattern 0d
 */
-static VOID Em34_mv0d(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em34_mv0d(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     branch/dispatch entry for movement pattern 0e
@@ -237,7 +239,7 @@ static VOID Em34_mv0e_br(ENEMY_WORK* pEm);
 /*
     movement pattern 0e
 */
-static VOID Em34_mv0e(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em34_mv0e(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     branch/dispatch entry for movement pattern 0f
@@ -247,7 +249,7 @@ static VOID Em34_mv0f_br(ENEMY_WORK* pEm);
 /*
     movement pattern 0f
 */
-static VOID Em34_mv0f(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em34_mv0f(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     branch/dispatch entry for movement pattern 10
@@ -257,7 +259,7 @@ static VOID Em34_mv10_br(ENEMY_WORK* pEm);
 /*
     movement pattern 10
 */
-static VOID Em34_mv10(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em34_mv10(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // arms the claw-hit particle flag on the claw part selected by Flg
 static INT Em34_Tume_color(ENEMY_WORK* pEm, ULONG Flg);
@@ -295,67 +297,67 @@ static VOID Em34_mgdm(ENEMY_WORK* pEm);
 /*
     top-level damage dispatcher
 */
-static VOID Em34_Damage(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em34_Damage(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     damage reaction, weapon class 33
 */
-static VOID Em34_Damage_33(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em34_Damage_33(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     damage sub-state 00 of weapon class 33
 */
-static VOID Em34_dm00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em34_dm00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     damage reaction, weapon class 34
 */
-static VOID Em34_Damage_34(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em34_Damage_34(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     damage sub-state 00 of weapon class 34
 */
-static VOID Em34_dm01(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em34_dm01(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     top-level death dispatcher
 */
-static VOID Em34_Die(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em34_Die(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     scripted scenario/cutscene handler
 */
-static VOID Em34_Scenario(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em34_Scenario(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     scenario sub-state 00
 */
-static VOID Em34_sce00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em34_sce00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     idle handler once this enemy is dead
 */
-static VOID Em34_Dead(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em34_Dead(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     player-damage reaction pose
 */
-static VOID Em34_pldm00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em34_pldm00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     player-damage reaction pose, variant 01
 */
-static VOID Em34_pldm01(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em34_pldm01(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     player-death reaction pose, variant 00
 */
-static VOID Em34_pldie00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em34_pldie00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     player-death reaction pose, variant 01
 */
-static VOID Em34_pldie01(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em34_pldie01(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     mouth-part movement dispatcher
@@ -400,17 +402,17 @@ static VOID Em34_kuchi_mv6(ENEMY_WORK* pEm, PARTS_W* pP_ptr);
 /*
     this overlay's exported player-damage entry point (EM_MAIN caller side)
 */
-VOID PLDAMEGE_EM(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+VOID PLDAMEGE_EM(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     this overlay's exported player-death entry point
 */
-VOID PLDIE_EM(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+VOID PLDIE_EM(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     jaw-hinge part init
 */
-static ULONG Em34_Jh_init(ENEMY_WORK* pEm, ULONG Mem_top);
+static ULONGPTR Em34_Jh_init(ENEMY_WORK* pEm, ULONGPTR Mem_top);
 
 /*
     jaw-hinge part movement
@@ -425,7 +427,7 @@ static VOID Em34_kubi(ENEMY_WORK* pEm);
 /*
     death-sequence sub-state 00
 */
-static VOID Em34_die00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em34_die00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     builds a movement speed vector from a facing direction

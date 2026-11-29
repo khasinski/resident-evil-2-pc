@@ -307,7 +307,7 @@ static DM_ESP2 Spark_tbl[24] =
     { 0, 0, 0, 0, 0, 2 }              // 23 //
 };
 
-static ULONG Ty_Jh_init(ENEMY_WORK* pEm, ULONG Mem_top)
+static ULONGPTR Ty_Jh_init(ENEMY_WORK* pEm, ULONGPTR Mem_top)
 {
     Mem_top = Jh_set(pEm, pEm->pSin_parts_ptr, Ty_jh0_head, Mem_top);
     Mem_top = Jh_set(pEm, pEm->pSin_parts_ptr, Ty_jh1_head, Mem_top);

@@ -39,10 +39,15 @@ VOID Prim_trans(VOID)
     (VOID)Svec; // unused; reserves the stack slot
 
     Eff_sprt_trans();
-    D0 = (ULONG)Trans.pPoly_ft4_keep;
-    D1 = (ULONG)Trans.Prim_poly_ft4[G.Cbuf_id];
+#if defined(PLATFORM_PC)
+    // PC port: 64-bit pointers, PsyZ POLY_FT4 (40 bytes on the PS1)
+    D0 = (ULONG)(Trans.pPoly_ft4_keep - Trans.Prim_poly_ft4[G.Cbuf_id]);
+#else
+    D0 = (ULONGPTR)Trans.pPoly_ft4_keep;
+    D1 = (ULONGPTR)Trans.Prim_poly_ft4[G.Cbuf_id];
     D2 = 40;
     D0 = (D0 - D1) / D2;
+#endif
     if (Poly_ft4_count < D0)
     {
         Poly_ft4_count = D0;
@@ -69,7 +74,7 @@ VOID Eff_sprt_trans(VOID)
     register SSEQUENCE* pAseq;   // current animation frame of the effect
     VCUT* pCcut;                 // current camera cut, used for the visibility test
     register ULONG nSpr;         // sprite count of the current animation frame
-    ULONG* pOt;                  // ordering table of the current draw buffer
+    OT_TYPE* pOt;                // ordering table of the current draw buffer
     LONG Proj;                   // projection distance derived from the cut's ViewR
     register ULONG D0;           // scratch: effect X position, then packet code (0x2E semi-transparent, 0x2C opaque)
     register ULONG D1;           // scratch: effect Y position, then default sprite size (Twh)
@@ -85,27 +90,32 @@ VOID Eff_sprt_trans(VOID)
 
     pP = Trans.pPoly_ft4_keep;
 
-    __real__ matrix_address = ((ULONG)&G.Cbuf_id + 0x20000UL) ^ (ULONG)&Esp[96];
-    D0 = *(UCHAR*)((__real__ matrix_address ^ (ULONG)&Esp[96]) - 0x20000UL);
+    __real__ matrix_address = ((ULONGPTR)&G.Cbuf_id + 0x20000UL) ^ (ULONGPTR)&Esp[96];
+    D0 = *(UCHAR*)((__real__ matrix_address ^ (ULONGPTR)&Esp[96]) - 0x20000UL);
+#if defined(PLATFORM_PC)
+    // PC port: D0 * 0x3C00 is one 384-entry row of PS1 POLY_FT4s
+    pP_limit = Trans.Prim_poly_ft4[D0] + 384;
+#else
     __imag__ matrix_address = D0 << 4;
     __imag__ matrix_address -= D0;
     __imag__ matrix_address <<= 10;
-    pP_limit = (POLY_FT4*)((ULONG)&Trans.Prim_poly_ft4[0][384] + __imag__ matrix_address);
+    pP_limit = (POLY_FT4*)((ULONGPTR)&Trans.Prim_poly_ft4[0][384] + __imag__ matrix_address);
+#endif
 
     __real__ matrix_address = (G.pRoom)->Cut[G.SaveData.Cut_no].ViewR;
     Proj = __real__ matrix_address >> 7;
 
     pCcut = G.Cccut;
     __real__ matrix_address = D0 * sizeof(G.Ot1[0]);
-    __real__ matrix_address += (ULONG)&((tagGLOBAL*)0)->Ot1;
-    __real__ global_address = (ULONG)&G;
-    pOt = (ULONG*)(__real__ global_address + __real__ matrix_address);
+    __real__ matrix_address += (ULONGPTR)&((tagGLOBAL*)0)->Ot1;
+    __real__ global_address = (ULONGPTR)&G;
+    pOt = (OT_TYPE*)(__real__ global_address + __real__ matrix_address);
 
     pEff = &Esp[96];
 
     SetRotMatrix(&GsWSMATRIX);
-    __real__ matrix_address = ((ULONG)&GsWSMATRIX + 0x10000UL) ^ (ULONG)pEff;
-    SetTransMatrix((MATRIX*)((__real__ matrix_address ^ (ULONG)pEff) - 0x10000UL));
+    __real__ matrix_address = ((ULONGPTR)&GsWSMATRIX + 0x10000UL) ^ (ULONGPTR)pEff;
+    SetTransMatrix((MATRIX*)((__real__ matrix_address ^ (ULONGPTR)pEff) - 0x10000UL));
 
 loop_start:
     pEff--;
@@ -118,12 +128,22 @@ loop_start:
     {
         workm.t[2] = D2;
         Be_flg = pEff->Be_flg;
+#if defined(PLATFORM_PC)
+        // host ports: a free slot has no animation (pAnmseq NULL); the PS1 read harmless low RAM
+        if ((Be_flg & 0xA000) != 0xA000)
+        {
+            goto loop_check;
+        }
+        pAseq = pEff->pAnmseq + pEff->Anm_cnt;
+        nSpr = (ULONG)pAseq->nSpr;
+#else
         pAseq = pEff->pAnmseq + pEff->Anm_cnt;
         nSpr = (ULONG)pAseq->nSpr;
         if ((Be_flg & 0xA000) != 0xA000)
         {
             goto loop_check;
         }
+#endif
     } while (0);
     if (Hit_ck_point4((VECTOR*)workm.t, pCcut) == 0 || nSpr == 0)
     {
@@ -163,7 +183,7 @@ loop_start:
                 Vec.vx = (LONG)pEff->Pos_x;
                 Vec.vy = (LONG)pEff->Pos_y;
                 Vec.vz = (LONG)pEff->Pos_z;
-                if (Mirror_in_view((G.pRoom)->pRcut + G.SaveData.Cut_no, G.Mirror_flg, (VECTOR*)&Vec) != 0)
+                if (Mirror_in_view(ROOM_PTR(G.pRoom, pRcut) + G.SaveData.Cut_no, G.Mirror_flg, (VECTOR*)&Vec) != 0)
                 {
                     CompM(&GsMWSMATRIX, &workm2, &m);
                     gte_SetRotMatrix(&m);
@@ -205,7 +225,7 @@ loop_start:
             Vec.vx = (LONG)pEff->Pos_x;
             Vec.vy = (LONG)pEff->Pos_y;
             Vec.vz = (LONG)pEff->Pos_z;
-            if (Mirror_in_view((G.pRoom)->pRcut + G.SaveData.Cut_no, G.Mirror_flg, (VECTOR*)&Vec) != 0)
+            if (Mirror_in_view(ROOM_PTR(G.pRoom, pRcut) + G.SaveData.Cut_no, G.Mirror_flg, (VECTOR*)&Vec) != 0)
             {
                 gte_SetRotMatrix((MATRIX*)&GsMWSMATRIX);
                 gte_SetTransMatrix((MATRIX*)&GsMWSMATRIX);
@@ -231,12 +251,12 @@ loop_check:
     {
         goto loop_start;
     }
-    pP_limit = (POLY_FT4*)((ULONG)pP + 0x100UL);
-    pP_limit = (POLY_FT4*)((ULONG)pP_limit ^ __real__ global_address);
-    Trans.pPoly_ft4_keep = (POLY_FT4*)(((ULONG)pP_limit ^ __real__ global_address) - 0x100UL);
+    pP_limit = (POLY_FT4*)((ULONGPTR)pP + 0x100UL);
+    pP_limit = (POLY_FT4*)((ULONGPTR)pP_limit ^ __real__ global_address);
+    Trans.pPoly_ft4_keep = (POLY_FT4*)(((ULONGPTR)pP_limit ^ __real__ global_address) - 0x100UL);
 }
 
-VOID Esp_trans_main(register POLY_FT4* pP, register ESP_WORK* pEff, register ULONG Def_size, register ULONG nSpr, LONG Projection, register ULONG* pOt, register ULONG H_clarity, register ULONG pG_offset)
+VOID Esp_trans_main(register POLY_FT4* pP, register ESP_WORK* pEff, register ULONG Def_size, register ULONG nSpr, LONG Projection, register OT_TYPE* pOt, register ULONG H_clarity, register ULONG pG_offset)
 {
     register SPRITEGp* pSpGp;  // current sprite geometry entry
     register LONG Xsize;       // sprite width in packed screen units
@@ -252,7 +272,7 @@ VOID Esp_trans_main(register POLY_FT4* pP, register ESP_WORK* pEff, register ULO
     register LONG Hot_y;       // effect origin screen Y, packed in the high halfword
     register ULONG Mag_x;      // horizontal magnification
     register ULONG Mag_y;      // vertical magnification
-    register ULONG* pOld_prim; // ordering table slot the packets are linked into
+    register OT_TYPE* pOld_prim; // ordering table slot the packets are linked into
 
     gte_ldv0((SVECTOR*)&pEff->Pos_x);
     Def_size_s = (LONG)Def_size << 8;
@@ -264,7 +284,9 @@ VOID Esp_trans_main(register POLY_FT4* pP, register ESP_WORK* pEff, register ULO
     Clut = (ULONG)pEff->Clut << 16;
     Tpage = (ULONG)pEff->Tpage << 16;
     gte_stsz((LONG*)&D1);
-    D3 = (LONG)pP;
+#if !defined(PLATFORM_PC)
+    D3 = (LONGPTR)pP;
+#endif
     if ((D1 >> 9) == 0)
     {
         return;
@@ -275,6 +297,18 @@ VOID Esp_trans_main(register POLY_FT4* pP, register ESP_WORK* pEff, register ULO
     }
     pOld_prim = pOt + (D1 >> 5);
 
+#if defined(PLATFORM_PC)
+    // PC port: D3 (32-bit) cannot hold the packet address; same links with POLY_FT4 pointers
+    {
+        POLY_FT4* pLink = pP; // packet being linked
+
+        do
+        {
+            OT_LINK(pOld_prim, pLink, 9);
+            pLink++;
+        } while (--D0);
+    }
+#else
 loop_addprim:
     *(ULONG*)D3 = (*pOld_prim & 0xFFFFFF) | 0x9000000;
     *pOld_prim = (ULONG)D3 & 0xFFFFFF;
@@ -283,6 +317,7 @@ loop_addprim:
     {
         goto loop_addprim;
     }
+#endif
 
     gte_stsxy((LONG*)&D0);
     Hot_x = D0 << 16;
@@ -333,7 +368,7 @@ loop_start:
     }
 }
 
-VOID Esp_trans_3d(register POLY_FT4* pP, register ESP_WORK* pEff, register ULONG Def_size, register ULONG nSpr, LONG Projection, ULONG* pOt, ULONG H_clarity, ULONG pG_offset)
+VOID Esp_trans_3d(register POLY_FT4* pP, register ESP_WORK* pEff, register ULONG Def_size, register ULONG nSpr, LONG Projection, OT_TYPE* pOt, ULONG H_clarity, ULONG pG_offset)
 {
     register SPRITEGp* pSpGp; // current sprite geometry entry
     register LONG D0;         // scratch: sprite offset X, then texture U
@@ -344,7 +379,7 @@ VOID Esp_trans_3d(register POLY_FT4* pP, register ESP_WORK* pEff, register ULONG
     register ULONG Tpage;     // texture page id in the high halfword
     ULONG Otz;                // average depth of the sprite, ordering table index
     SVECTOR Svec[4];          // sprite quad corners in effect space
-    register ULONG* A0;       // pOt entry of the polygon
+    register OT_TYPE* A0;     // pOt entry of the polygon
     register LONG Mag_x;      // horizontal magnification (12-bit fixed point)
     register LONG Mag_y;      // vertical magnification (12-bit fixed point)
     register LONG Size_x;     // on-screen sprite width
@@ -427,10 +462,14 @@ loop_start:
 
     // the ordering-table slot for this depth
     A0 = pOt + (Otz >> 3);
+#if defined(PLATFORM_PC)
+    OT_LINK(A0, pP, 9);
+#else
     // tag word: the slot's old link in the low 24 bits, and the POLY_FT4 length of 9 words in the high byte
     pP->tag = (*A0 & 0xFFFFFF) | 0x09000000;
     // the slot now links to this polygon
-    *A0 = (ULONG)pP & 0xFFFFFF;
+    *A0 = (ULONGPTR)pP & 0xFFFFFF;
+#endif
 
     pSpGp++;
 
@@ -451,7 +490,12 @@ VOID Trans_work_init(VOID)
     D2 = 0x300;
     do
     {
+#if defined(PLATFORM_PC)
+        pP2->tag = 0; // PsyZ: link and length are separate words
+        setlen(pP2, 9);
+#else
         pP2->tag = 0x9000000;
+#endif
         *(ULONG*)&pP2->r0 = 0x2C808080; // r0 = g0 = b0 = 0x80, code = 0x2C (',') packed as one word
         pP2++;
         D2--;

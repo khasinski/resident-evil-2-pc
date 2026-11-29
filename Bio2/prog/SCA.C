@@ -139,7 +139,7 @@ ULONG Sca_ck_hit(VECTOR* pPos, LONG R, ULONG Floor, ULONG Flg)
     }
     Id_mask = Flg & 0xFFFF;
     Flg >>= 16;
-    pT_xz = (SCA_DATA*)G.pRoom->pSca;
+    pT_xz = (SCA_DATA*)ROOM_PTR(G.pRoom, pSca);
     pEnd = pT_xz + ((SCA_HEAD*)pT_xz)->Num;
     Pos_x = pPos->vx;
     Pos_z = pPos->vz;
@@ -361,7 +361,7 @@ ULONG Sca_ck_hit_om(OBJ_MODEL_WORK* pOm, ULONG Att, ULONG Flg)
 
     Pos_x = pOm->Pos_x + pOm->Atd[0].Atw_x;
     Pos_z = pOm->Pos_z + pOm->Atd[0].Atw_z;
-    pT_xz = (SCA_DATA*)G.pRoom->pSca;
+    pT_xz = (SCA_DATA*)ROOM_PTR(G.pRoom, pSca);
     // end of the entry array: header entry count past the start, in a single expression
     pEnd = pT_xz + ((SCA_HEAD*)pT_xz)->Num;
     Area = Sca_get_area(Pos_x, Pos_z, ((SCA_HEAD*)pT_xz)->Cx, ((SCA_HEAD*)pT_xz)->Cz);
@@ -1544,9 +1544,9 @@ ULONG Sca_hit_curve(ENEMY_WORK* pEm, LONG R, SCA_DATA* pT_xz)
 
     // Lift the enemy toward the arc when it is far from the box centre line.
     Z = abs((pT_xz->Z + r) - pEm->Atd[0].Z);
-    if ((long)(r >> 1) < Z)
+    if ((LONG)(r >> 1) < Z)
     {
-        r2 = (long)((Z * 2 - r) * 0xA0) / (long)r;
+        r2 = (LONG)((Z * 2 - r) * 0xA0) / (LONG)r;
         pEm->Pos_y += r2;
     }
 
@@ -1556,11 +1556,11 @@ ULONG Sca_hit_curve(ENEMY_WORK* pEm, LONG R, SCA_DATA* pT_xz)
 
     // Pull the enemy onto the arc when it is more than 10 units off it.
     r -= Z;
-    if (abs((long)r) > 10)
+    if (abs((LONG)r) > 10)
     {
         Z++;
-        z = z * (long)r / Z;
-        y = y * (long)r / Z;
+        z = z * (LONG)r / Z;
+        y = y * (LONG)r / Z;
         pEm->Atd[0].Z += z;
         pEm->Pos_y += y;
     }
@@ -1666,7 +1666,7 @@ LONG Sca_get_ground(VECTOR* pPos, LONG R, ULONG Att, ULONG Flg)
     // the shape tests and Sca_get_slope_high read *pPos again.
     Pos_x = pPos->vx;
     Pos_z = pPos->vz;
-    pT_xz = (SCA_DATA*)G.pRoom->pSca;
+    pT_xz = (SCA_DATA*)ROOM_PTR(G.pRoom, pSca);
     pEnd = pT_xz + ((SCA_HEAD*)pT_xz)->Num;
     Area = Sca_get_area(Pos_x, Pos_z, ((SCA_HEAD*)pT_xz)->Cx, ((SCA_HEAD*)pT_xz)->Cz);
     Pos_x += R;
@@ -2132,7 +2132,7 @@ ULONG Sca_ck_line(VECTOR* pV1, VECTOR* pV2, ULONG Att, ULONG Flg)
     __complex__ long boundary; // consumed far-X/Z boundaries, kept live in one register pair across the
                                 // function's later reuses instead of reloading pSca_dat->X/Z each time
 
-    pSca_dat = (SCA_DATA*)G.pRoom->pSca;
+    pSca_dat = (SCA_DATA*)ROOM_PTR(G.pRoom, pSca);
     pSca_dat_end = pSca_dat + ((SCA_HEAD*)pSca_dat)->Num;
 
 loop:
@@ -2386,7 +2386,7 @@ VOID Sca_search(ULONG Area, LONG Att, ULONG Floor)
     pG = &G;
     pOut = pG->pSca_hit_data;
     *pOut = 0;
-    pHead = (SCA_HEAD*)pG->pRoom->pSca;
+    pHead = (SCA_HEAD*)ROOM_PTR(pG->pRoom, pSca);
     pT_xz = (SCA_DATA*)pHead;
     pEnd = pT_xz + pHead->Num;
 

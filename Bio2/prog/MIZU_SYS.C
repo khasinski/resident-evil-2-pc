@@ -272,11 +272,19 @@ VOID Mizu_trans(OBJ_MODEL_WORK* pOwork, ULONG toumei)
                 {
                     if (Hit_ck_point4(&Vec, G.Cccut))
                     {
+#if defined(PLATFORM_PC)
+                        setlen(pP, getlen(pP) | 0x0C);    // PsyZ tag: separate addr and len words
+#else
                         pP->tag |= 0x0C000000;
+#endif
                     }
                     else
                     {
+#if defined(PLATFORM_PC)
+                        setlen(pP, 0);
+#else
                         pP->tag &= 0x00FFFFFF;
+#endif
                     }
                     pP += 2;
                 }
@@ -298,11 +306,19 @@ VOID Mizu_trans(OBJ_MODEL_WORK* pOwork, ULONG toumei)
                 {
                     if (Hit_ck_point4(&Vec, G.Cccut))
                     {
+#if defined(PLATFORM_PC)
+                        setlen(pP, getlen(pP) | 0x0C);    // PsyZ tag: separate addr and len words
+#else
                         pP->tag |= 0x0C000000;
+#endif
                     }
                     else
                     {
+#if defined(PLATFORM_PC)
+                        setlen(pP, 0);
+#else
                         pP->tag &= 0x00FFFFFF;
+#endif
                     }
                     pP += 2;
                 }
@@ -371,8 +387,8 @@ VOID Mizu_div_main(OBJ_MODEL_WORK* pOwork, ULONG Size_x, ULONG Size_z, ENEMY_WOR
     POLY_GT4* pP0;         // original cell polygon, then the subdivision polygons
     USHORT* A0;            // cell-occupancy bitmask row (bit 15 = first cell)
     UCHAR* A1;             // current row of Div_prim_coord
-    ULONG* A2;             // ordering table base for the active buffer
-    ULONG* A3;             // ordering table slot receiving the polygon
+    OT_TYPE* A2;           // ordering table base for the active buffer
+    OT_TYPE* A3;           // ordering table slot receiving the polygon
     ULONG Mask;            // tag mask clearing the high byte (hides the cell)
 
     Box.W = (SHORT)(Size_x * 0x708 - 1);
@@ -424,7 +440,11 @@ loop_out:
     pP0 = (POLY_GT4*)pOwork->pPacket2;
     pP0 += G.Cbuf_id;
     pP0 += D2 * 2;
+#if defined(PLATFORM_PC)
+    if ((getlen(pP0) & 0x0C) == 0)
+#else
     if ((pP0->tag & 0x0C000000) == 0)
+#endif
     {
         return;
     }
@@ -438,7 +458,12 @@ loop_out:
     Dz *= 0x708;
     D0 = pP0->clut;
     D1 = pP0->tpage;
+#if defined(PLATFORM_PC)
+    (VOID)Mask;
+    setlen(pP0, 0); // hide the original cell
+#else
     pP0->tag &= Mask; // hide the original cell
+#endif
 
     m = GsIDMATRIX;
     pP0 = Sce.pMizu_div;
@@ -479,7 +504,11 @@ loop_out:
         i++;
         gte_stsxy3((LONG*)&pP0->x1, (LONG*)&pP0->x2, (LONG*)&pP0->x3);
         gte_stszotz(&otz[1]);
-        A3 = (ULONG*)(((otz[0] >> 3) << 2) + (LONG)A2); // byte offset (otz >> 3) * 4, added to the OT base A2
+#if defined(PLATFORM_PC)
+        A3 = A2 + (otz[0] >> 3); // OT_TYPE entries are 16 bytes on the PC
+#else
+        A3 = (ULONG*)(((otz[0] >> 3) << 2) + (LONGPTR)A2); // byte offset (otz >> 3) * 4, added to the OT base A2
+#endif
         addPrim(A3, pP0);
         pP0 += 2;
     }

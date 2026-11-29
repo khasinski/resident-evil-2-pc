@@ -50,14 +50,14 @@ typedef struct
 extern VOID Em_seq_sound(ENEMY_WORK* pEm); // plays this frame's attached sound effect
 extern VOID Em_dead_flg_on(ENEMY_WORK* pEm); // marks the enemy as dead
 extern ULONG Esp_call(); // queues a special-effect sprite
-extern ULONG Jh_set(); // registers a joint-chain head for MulJh
+extern ULONGPTR Jh_set(); // registers a joint-chain head for MulJh
 extern VOID MulJh(); // applies a registered joint chain
 extern VOID Aida_Jh_sort(); // sorts joint-chain draw order
 extern LONG Goto00_ck(ENEMY_WORK* pEm, LONG Vec_x, LONG Vec_z, SHORT Add_dir); // direction toward a target position
 extern UCHAR Rnd(VOID); // pseudo-random byte
-extern ULONG Joint_move(ENEMY_WORK* pEm, ULONG Kan_t_ptr, ULONG Seq_t_ptr, ULONG Late_flg); // advances the joint/sequence animation
+extern ULONG Joint_move(ENEMY_WORK* pEm, ULONGPTR Kan_t_ptr, ULONGPTR Seq_t_ptr, ULONG Late_flg); // advances the joint/sequence animation
 extern VOID Sca_ck_em(ENEMY_WORK* pEm, ULONG Sc_id); // enemy scenario-event check
-extern VOID Kage_work_set(ULONG* pK, ULONG Off, ULONG Half, ULONG Color, VECTOR* pPos); // sets up the shadow work area
+extern VOID Kage_work_set(ULONG** pK, ULONG Off, ULONG Half, ULONG Color, VECTOR* pPos); // sets up the shadow work area
 extern VOID Oba_ck_em(ENEMY_WORK* pEm); // obstacle/room collision check
 extern VOID Pad_vib_set0(); // Dual Shock vibration, pattern 0
 extern VOID Pad_vib_set1(); // Dual Shock vibration, pattern 1
@@ -76,47 +76,47 @@ static VOID Em2f_after(ENEMY_WORK* pEm);
 /*
     sets up a freshly spawned ivy part
 */
-static VOID Em2f_Init(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em2f_Init(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     dispatches to the dummy or the attached-part move handler
 */
-static VOID Em2f_Move(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em2f_Move(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     empty move handler for the unattached dummy part
 */
-static VOID Em2f_Mv_dummy(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em2f_Mv_dummy(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     runs the attached part's move-state table and hand-change requests
 */
-static VOID Em2f_Mv_move(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em2f_Mv_move(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     idle/waiting movement
 */
-static VOID Em2f_move_taiki(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em2f_move_taiki(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     runs the attack-state table and marks a successful hit
 */
-static VOID Em2f_move_atck(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em2f_move_atck(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     attack state 0: sets the wind-up timer
 */
-static VOID move_atck00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID move_atck00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     attack state 1: aims the strike at the current target
 */
-static VOID move_atck10(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID move_atck10(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     attack state 2: executes the strike and checks for a hit
 */
-static VOID move_atck20(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID move_atck20(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     resets the move/routine state once move_atck20's strike finishes
@@ -126,37 +126,37 @@ static VOID move_atck20_0(ENEMY_WORK* pEm);
 /*
     unused attack state (empty body)
 */
-static VOID move_atck30(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID move_atck30(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     neck-whip attack sequence
 */
-static VOID Em2f_move_neck(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em2f_move_neck(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     knockback movement after taking damage
 */
-static VOID Em2f_move_dmg(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em2f_move_dmg(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     colour-fade recovery movement
 */
-static VOID Em2f_move_color(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em2f_move_color(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     falling-ivy movement
 */
-static VOID Em2f_move_ivyfall(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em2f_move_ivyfall(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     poison-gas release movement
 */
-static VOID Em2f_move_gas(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em2f_move_gas(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     floor-hole ivy movement dispatch; forces death when the room clears it
 */
-static VOID Em2f_move_hole(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em2f_move_hole(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     floor-hole idle movement; called with no arguments, reads the
@@ -173,73 +173,73 @@ static VOID Em2f_move_hole10();
 /*
     runs the damage-reaction table
 */
-static VOID Em2f_Damage(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em2f_Damage(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     knockdown damage reaction
 */
-static VOID Em2f_dmg_down(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em2f_dmg_down(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     falling damage reaction
 */
-static VOID Em2f_dmg_fall(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em2f_dmg_fall(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     extra damage reaction dispatch (wait/attack sub-states)
 */
-static VOID Em2f_dmg_omake(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em2f_dmg_omake(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     extra damage reaction: idle wait sub-state
 */
-static VOID Em2f_dmg_omake00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em2f_dmg_omake00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     extra damage reaction: attack sub-state
 */
-static VOID Em2f_dmg_omake10(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em2f_dmg_omake10(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     getting-up damage reaction
 */
-static VOID Em2f_dmg_oki(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em2f_dmg_oki(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     acid damage reaction: shrinks and discolours the three parts
 */
-static VOID Em2f_dmg_H2SO4(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em2f_dmg_H2SO4(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     Em2f_dmg_tbl[5]; sets Cut_flg so Iv_Jh_move skips its joint work,
     and restyles the three ivy parts
 */
-static VOID Em2f_dmg_cut(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em2f_dmg_cut(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     runs the death-state table
 */
-static VOID Em2f_Die(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em2f_Die(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     normal death handling
 */
-static VOID Em2f_Die_nml(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em2f_Die_nml(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     fire death handling
 */
-static VOID Em2f_Die_fire(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em2f_Die_fire(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     scenario-event handler (empty body)
 */
-static VOID Em2f_Scenario(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em2f_Scenario(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     marks the part as fully dead
 */
-static VOID Em2f_Dead(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em2f_Dead(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     reads a sin-part's position into a vector and returns the part
@@ -289,7 +289,7 @@ static VOID Set_blood(ENEMY_WORK* pEm, UCHAR parts, UCHAR type);
 /*
     registers the ivy's joint chains with the free-work allocator
 */
-static ULONG Iv_Jh_init(ENEMY_WORK* pEm, ULONG Mem_top);
+static ULONGPTR Iv_Jh_init(ENEMY_WORK* pEm, ULONGPTR Mem_top);
 
 /*
     applies the ivy's joint chains for this frame

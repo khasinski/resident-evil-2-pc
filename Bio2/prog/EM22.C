@@ -264,7 +264,7 @@ static VOID Em22_no_br(ENEMY_WORK* pEm)
 {
 }
 
-static VOID Em22_mv00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em22_mv00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     EF->Gun_area = 4;
 
@@ -329,7 +329,7 @@ static VOID Em22_mv00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em22_mv02(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em22_mv02(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     switch (pEm->Routine_2)
     {
@@ -360,7 +360,7 @@ static VOID Em22_mv02(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em22_mv03(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em22_mv03(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     switch (pEm->Routine_2)
     {
@@ -383,7 +383,7 @@ static VOID Em22_mv03(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em22_mv04(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em22_mv04(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     switch (pEm->Routine_2)
     {
@@ -400,7 +400,7 @@ static VOID Em22_mv04(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em22_mv05(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em22_mv05(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register SHORT Add_dir_y;    // heading change toward the target applied this frame (0 once aligned)
 
@@ -482,7 +482,7 @@ static VOID Em22_mv05(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em22_mv06(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em22_mv06(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     switch (pEm->Routine_2)
     {
@@ -548,7 +548,7 @@ static VOID Em22_mv06(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em22_mv08(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em22_mv08(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     SHORT Hit;    // heading check result, then the Pl_life_down result for the tongue hit
 
@@ -635,7 +635,7 @@ static VOID Em22_mv08(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em22_mv09(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em22_mv09(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     SHORT Hit;    // heading check result, then the Pl_life_down result for the bite
 
@@ -708,7 +708,7 @@ static VOID Em22_mv09(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em22_mv0c(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em22_mv0c(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     switch (pEm->Routine_2)
     {
@@ -768,7 +768,7 @@ static VOID Em22_mv0c(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em22_mv0e(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em22_mv0e(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     switch (pEm->Routine_2)
     {
@@ -802,7 +802,7 @@ static VOID Em22_mv0e(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em22_mv13(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em22_mv13(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     switch (pEm->Routine_2)
     {
@@ -831,7 +831,7 @@ static VOID Em22_mv13(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em22_mv14(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em22_mv14(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     switch (pEm->Routine_2)
     {
@@ -899,7 +899,7 @@ static VOID Em22_mv14(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em22_mv17(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em22_mv17(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     switch (pEm->Routine_2)
     {
@@ -1068,7 +1068,7 @@ VOID EM_MAIN(ENEMY_WORK* pEm)
     Oba_set_ofs(pEm, &Vec);
 }
 
-static VOID Em22_Init(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em22_Init(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     PARTS_W* pP;    // part being initialised (neck, tongue, then the two seeded root parts)
 
@@ -1218,7 +1218,7 @@ static VOID Em22_Init(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     pEm->Be_flg &= 0xE3FFFFFF;
     pEm->Be_flg |= 0xC000000;
 
-    Kage_work_set((ULONG*)&pEm->pKage_work, 0, EF->Kage_x | (EF->Kage_z << 16), 0, (VECTOR*)pEm->pSin_parts_ptr[2].Workm.t);
+    Kage_work_set(&pEm->pKage_work, 0, EF->Kage_x | (EF->Kage_z << 16), 0, (VECTOR*)pEm->pSin_parts_ptr[2].Workm.t);
 
     ((KAGE_WORK*)pEm->pKage_work)->Off_x = 250;
 
@@ -1234,12 +1234,12 @@ static VOID Em22_Init(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     pEm->pTbefore_func = Shadow_move;
 }
 
-static VOID Em22_Move(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em22_Move(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     Em22_mv[pEm->Routine_1](pEm, Kan, Seq);
 }
 
-static VOID Em22_mv01(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em22_mv01(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     SVECTOR Ck_pos = { 2200, 0, 0, 0 };    // wall probe offset passed to Wall_turn_ck
     VECTOR Vec;    // wall-center destination handed to Goto00_super
@@ -1367,7 +1367,7 @@ static VOID Em22_mv01(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em22_mv07(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em22_mv07(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     static SVECTOR Ck_pos = { 2200, 0, 0, 0 };    // wall probe offset passed to Em22_wall_hosei
     register LONG Wall_dir;    // Em22_wall_hosei result: new wall direction, or 0x20000000/0x40000000/0x80000000 status bits
@@ -1485,7 +1485,7 @@ static VOID Em22_mv07(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em22_mv0a(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em22_mv0a(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register LONG Dir;    // player's angle relative to the enemy's heading, from Get_dir_pl
     SVECTOR Unused = { 0, 400, 0, 0 };    // copied to the frame but never read
@@ -1621,7 +1621,7 @@ static VOID func_80104204(ENEMY_WORK* pEm)
     }
 }
 
-static VOID Em22_mv0b(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em22_mv0b(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     switch (pEm->Routine_2)
     {
@@ -1686,7 +1686,7 @@ static VOID Em22_mv0b(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     pEm->Timer0++;
 }
 
-static VOID Em22_mv0d(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em22_mv0d(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register LONG Tmp;    // wall-direction difference (Timer3 - Timer2); its sign picks the turn variant, magnitude > 1 is folded by -1/3
 
@@ -1792,7 +1792,7 @@ static VOID Em22_mv0d(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em22_mv0f(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em22_mv0f(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register SHORT Dir;    // target's bearing relative to the enemy's heading, folded to 0..0x800, then bucketed by Branch (0 = ahead .. 3 = behind)
 
@@ -2028,7 +2028,7 @@ exit:
     EF->Attribute &= ~EM22_ATTR_DM_RECOVER;
 }
 
-static VOID Em22_mv10(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em22_mv10(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     switch (pEm->Routine_2)
     {
@@ -2093,7 +2093,7 @@ static VOID Em22_mv10(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em22_mv11(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em22_mv11(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     switch (pEm->Routine_2)
     {
@@ -2143,7 +2143,7 @@ static VOID Em22_mv11(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em22_mv12(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em22_mv12(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     switch (pEm->Routine_2)
     {
@@ -2171,7 +2171,7 @@ static VOID Em22_mv12(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em22_mv15(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em22_mv15(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     switch (pEm->Routine_2)
     {
@@ -2194,7 +2194,7 @@ static VOID Em22_mv15(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em22_mv16(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em22_mv16(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     switch (pEm->Routine_2)
     {
@@ -2228,7 +2228,7 @@ static VOID Em22_mv16(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em22_Damage(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em22_Damage(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     if (pEm->Routine_1 != 0xFF)
     {
@@ -2383,7 +2383,7 @@ static VOID Em22_damage_after_ck(ENEMY_WORK* pEm)
     }
 }
 
-static VOID Em22_dm_no(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em22_dm_no(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     if (pEm->Life >= 0)
     {
@@ -2403,7 +2403,7 @@ static VOID Em22_dm_no(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em22_dm_s(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em22_dm_s(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     SVECTOR L_spd;    // knockback speed rotated into the attacker's frame, added to Pos_x/Pos_z
 
@@ -2481,7 +2481,7 @@ static VOID Em22_dm_s(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em22_dm_fall(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em22_dm_fall(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     SVECTOR L_spd;    // unused: reserves a frame slot but is never read
     register LONG Up_dir;    // wall direction considered "up" (Timer2, default 4); its comparison with Timer3 picks the fall motion
@@ -2613,7 +2613,7 @@ static VOID Em22_dm_fall(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em22_dm_lf(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em22_dm_lf(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     VECTOR TmpV1;    // unused: reserves a frame slot but is never read
     VECTOR TmpV2;    // unused: reserves a frame slot but is never read
@@ -2684,7 +2684,7 @@ static VOID Em22_dm_lf(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em22_dm_lb(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em22_dm_lb(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     switch (pEm->Routine_3)
     {
@@ -2736,7 +2736,7 @@ static VOID Em22_dm_lb(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em22_dm_fall_v(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em22_dm_fall_v(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     SVECTOR L_spd;    // unused: reserves a frame slot but is never read
     UCHAR next_routine;    // holds the case-3 Routine_3 increment across the disjoint stores below
@@ -2861,7 +2861,7 @@ static VOID Em22_dm_fall_v(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em22_dm_flame(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em22_dm_flame(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     SVECTOR L_spd;    // knockback speed rotated into the attacker's frame, added to Pos_x/Pos_z
 
@@ -2939,7 +2939,7 @@ static VOID Em22_dm_flame(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em22_dm_leap(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em22_dm_leap(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     SVECTOR L_spd;    // unused: reserves a frame slot but is never read
 
@@ -3037,7 +3037,7 @@ static VOID Em22_die_ck(ENEMY_WORK* pEm)
     }
 }
 
-static VOID Em22_Die(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em22_Die(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     if (pEm->Routine_1 != 0xFF)
     {
@@ -3052,7 +3052,7 @@ static VOID Em22_Die(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     Em22_die[pEm->Damage_no](pEm, Kan, Seq);
 }
 
-static VOID Em22_die_f(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em22_die_f(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     switch (pEm->Routine_2)
     {
@@ -3083,7 +3083,7 @@ static VOID Em22_die_f(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em22_die_b(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em22_die_b(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     switch (pEm->Routine_2)
     {
@@ -3105,7 +3105,7 @@ static VOID Em22_die_b(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em22_die_wall(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em22_die_wall(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     switch (pEm->Routine_2)
     {
@@ -3125,7 +3125,7 @@ static VOID Em22_die_wall(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em22_die_climb(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em22_die_climb(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     switch (pEm->Routine_2)
     {
@@ -3151,7 +3151,7 @@ static VOID Em22_die_climb(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em22_die_wall_v(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em22_die_wall_v(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     switch (pEm->Routine_2)
     {
@@ -3171,21 +3171,21 @@ static VOID Em22_die_wall_v(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em22_Scenario(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em22_Scenario(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
 }
 
-static VOID Em22_Dead(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em22_Dead(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
 }
 
-VOID EM_PLDM(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+VOID EM_PLDM(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     Em22_pldm_tbl[pEm->Routine_1](pEm, Kan, Seq);
 }
 
 // Em22_Pl00 is gone; Em22_pldm_tbl is empty and Em22_die_leap below fills the equivalent die[5] slot
-static VOID Em22_die_leap(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em22_die_leap(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     switch (pEm->Routine_2)
     {

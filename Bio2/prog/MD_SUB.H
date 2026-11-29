@@ -16,19 +16,45 @@
 #include "def/TYPES.H"
 
 // GTE commands issued as the real cop2 words with no nop padding (INLINE_C.H gte_rtps/gte_rtpt add two nops)
+#if defined(PLATFORM_PC)
+// PC port: no cop2 instructions; the commands go to PsyZ's GTE (pc/src/gte_inline.c)
+#define Gte_rtps_cop2() pc_gte_rtps()
+#define Gte_rtpt_cop2() pc_gte_rtpt()
+#else
 #define Gte_rtps_cop2() __asm__ volatile ("cop2 0x0180001")
 #define Gte_rtpt_cop2() __asm__ volatile ("cop2 0x0280030")
+#endif
 
 struct tagTMD_MEM
 {
+#if defined(PLATFORM_PC)
+    // PC port: TMD headers are disc data; the relocated tables are 32-bit address words
+    ULONG ver_top;   // vertex table, 32-bit address word (relocated TMD data)
+    ULONG n_ver;     // vertex count (unused by any caller in this tree)
+    ULONG nor_top;   // normal table, 32-bit address word (relocated TMD data)
+    ULONG n_nor;     // normal count (unused by any caller in this tree)
+    ULONG prim_top;  // primitive/packet table, 32-bit address word (relocated TMD data)
+#else
     ULONG* ver_top;  // vertex table pointer (relocated TMD data)
     ULONG n_ver;     // vertex count (unused by any caller in this tree)
     ULONG* nor_top;  // normal table pointer (relocated TMD data)
     ULONG n_nor;     // normal count (unused by any caller in this tree)
     ULONG* prim_top; // primitive/packet table pointer (relocated TMD data)
+#endif
     ULONG n_poly;    // primitive count
     ULONG scale;     // TMD fixed-point scale (unused by any caller in this tree)
 };
+
+// TMD_MEM table pointers
+#if defined(PLATFORM_PC)
+#define TMD_VER_TOP(t)  ((ULONG*)ADR32_PTR((t)->ver_top))
+#define TMD_NOR_TOP(t)  ((ULONG*)ADR32_PTR((t)->nor_top))
+#define TMD_PRIM_TOP(t) ((ULONG*)ADR32_PTR((t)->prim_top))
+#else
+#define TMD_VER_TOP(t)  ((t)->ver_top)
+#define TMD_NOR_TOP(t)  ((t)->nor_top)
+#define TMD_PRIM_TOP(t) ((t)->prim_top)
+#endif
 
 struct tagMODEL_WORK
 {
@@ -63,7 +89,11 @@ struct tagRCUT
     USHORT ViewR;    // view distance, passed to SetGeomScreen as (ViewR >> 7)
     LONG View_p[3];  // camera position
     LONG View_r[3];  // camera look-at point
+#if defined(PLATFORM_PC)
+    ULONG pSp;       // room background sprite group, 32-bit address word (RDT layout)
+#else
     ULONG* pSp;      // room background sprite group pointer
+#endif
 };
 
 extern ULONG* m_pl_weapon_parts;   // mirrored player weapon PARTS_W block
@@ -84,12 +114,12 @@ extern MATRIX GsMWSMATRIX; // mirrored world/screen matrix, built by Mirror_matr
     for pMw->pTmd; Flg == 0 caches the first build (pTmd[6] is replaced by
     0xFF000000 | packet address so later calls only memcpy16 the image)
  */
-ULONG PresetObjectGT3_neo(MODEL_WORK* pMw, ULONG* G_packet, ULONG Flg);
+ULONGPTR PresetObjectGT3_neo(MODEL_WORK* pMw, ULONG* G_packet, ULONG Flg);
 
 /*
     same as PresetObjectGT3_neo for the POLY_GT4 list (pTmd2, 2 * 0x34 bytes)
  */
-ULONG PresetObjectGT4_neo(MODEL_WORK* pMw, ULONG* G_packet, ULONG Flg);
+ULONGPTR PresetObjectGT4_neo(MODEL_WORK* pMw, ULONG* G_packet, ULONG Flg);
 
 /*
     m2 = m0 * m1 (rotation and translation), done column by column on the GTE
@@ -170,13 +200,13 @@ VOID mirror_PACKET_GT4(ULONG* tmd_top, POLY_GT4* p_top);
     players (Id < 0x10), 0xD70 bytes are reserved for the weapon parts;
     returns the next free address (from PartsWork_link)
  */
-ULONG Mirror_model_cp(ENEMY_WORK* pEm, ULONG Mem);
+ULONGPTR Mirror_model_cp(ENEMY_WORK* pEm, ULONGPTR Mem);
 
 /*
     reserve the weapon mirror work areas at Mem and back up the player's
     parts[11] (weapon) pointers of the mirror model
  */
-ULONG Init_mirror_weapon(ENEMY_WORK* pEm, ULONG Mem);
+ULONGPTR Init_mirror_weapon(ENEMY_WORK* pEm, ULONGPTR Mem);
 
 /*
     rebuild the mirrored weapon parts (TMD + packets) after a weapon change

@@ -42,7 +42,7 @@ struct tagBOW_HIT_PARTS
     Pl_weapon_kyan[Type - 1][Id & 1]. The low 7 bits of the same bytes
     are the Move_cnt limits that the weapon handlers compare against.
  */
-VOID pl_mv05(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+VOID pl_mv05(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // t2 weapon init table
 
@@ -228,15 +228,15 @@ VOID pl_w12_t2_move(ENEMY_WORK* pEm);
 
 /* Weapon-mode-1 state 3 (crossbow/bow water wade): plays water ESP effects
    near the feet, then steers toward the target and runs Joint_move. */
-VOID pl_mv05_w1_t3(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq, ULONG Key);
+VOID pl_mv05_w1_t3(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq, ULONG Key);
 
 /* Weapon-mode-1 state 4 (reload): runs Joint_move, then on its finish frame
    either sets up the next magazine/ammo pickup or starts Tama_reload. */
-VOID pl_mv05_w1_t4(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq, ULONG Key);
+VOID pl_mv05_w1_t4(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq, ULONG Key);
 
 /* Weapon-mode-1 state 5 (homing follow): picks a target via pl_mv05_sub, goes
    toward it with Goto00 while a timer runs, then advances to the finish state. */
-VOID pl_mv05_w1_t5(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq, ULONG Key);
+VOID pl_mv05_w1_t5(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq, ULONG Key);
 
 /* Picks the next enemy target for pl_mv05_w1_t5 by scanning the enemy list
    for the closest valid, visible target not already engaged. */
@@ -279,11 +279,11 @@ SHORT Rot_3D(LONG Vx, LONG Vz);
 
 /* Scans the enemy list for an attack-box hit at pP/Cdir_y and applies W_no's
    damage to the first (or, with bit 0x10000 set, the matching) target. */
-ULONG Pos_em_at_ck(VECTOR* pP, SHORT Cdir_y, ATTACK_WORK* pAtw, ULONG W_no);
+ULONGPTR Pos_em_at_ck(VECTOR* pP, SHORT Cdir_y, ATTACK_WORK* pAtw, ULONG W_no);
 
 /* Scans the enemy list for a target within Len of pP and applies Down_life
    either to that enemy (co-op partner) or to the player's own life. */
-ULONG Pos_pl_at_ck(VECTOR* pP, ULONG Len, LONG Down_life);
+ULONGPTR Pos_pl_at_ck(VECTOR* pP, ULONG Len, LONG Down_life);
 
 /*
     Finds which of pTa's four bow-hit parts (from pBow_t) is closest to pM.
@@ -291,7 +291,7 @@ ULONG Pos_pl_at_ck(VECTOR* pP, ULONG Len, LONG Down_life);
 ULONG Bow_goto_parts_no(ENEMY_WORK* pTa, MATRIX* pM, BOW_HIT_PARTS* pBow_t);
 
 // Dispatch function type for the pl_mv05 tables (ENEMY_WORK from TYPES.H)
-typedef VOID (*PL_MV05_FN)(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq, ULONG Key);
+typedef VOID (*PL_MV05_FN)(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq, ULONG Key);
 
 // pl_mv05 dispatch tables
 extern PL_MV05_FN pl_mv05_w_tbl[20];   // index (Type & 0xFFF) - 1
@@ -307,57 +307,57 @@ extern PL_MV05_FN pl_mv05_w5_tbl[];    // index Routine_2
 /*
     Dispatches to pl_mv05_w2_tbl[Routine_2] for weapon-mode group 2.
 */
-VOID pl_mv05_w2(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq, ULONG Key);
+VOID pl_mv05_w2(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq, ULONG Key);
 
 /*
     Weapon-mode-2 aim/ready state: handles weapon-switch and reload keys,
     steers the player, and runs Joint_move.
 */
-VOID pl_mv05_w2_t1(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq, ULONG Key);
+VOID pl_mv05_w2_t1(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq, ULONG Key);
 
 /*
     Weapon-mode-2 firing state: inits the weapon on entry, fires its
     reach/at-check and per-frame routine, and handles the weapon-switch,
     reload and fire-release keys across its sub-states.
 */
-VOID pl_mv05_w2_t2(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq, ULONG Key);
+VOID pl_mv05_w2_t2(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq, ULONG Key);
 
 /*
     Weapon-mode-2 reload/recovery state: runs Joint_move and, on its finish
     frame, sets up the magazine swap.
 */
-VOID pl_mv05_w2_t4(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq, ULONG Key);
+VOID pl_mv05_w2_t4(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq, ULONG Key);
 
 /*
     Dispatches to pl_mv05_w3_tbl[Routine_2] for weapon-mode group 3.
 */
-VOID pl_mv05_w3(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq, ULONG Key);
+VOID pl_mv05_w3(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq, ULONG Key);
 
 /* Weapon-mode-3 (shotgun-style) firing state: inits and fires the weapon's
    at-check across two hit slots, plays its ESP effects, and steers the
    player while water-wading. */
-VOID pl_mv05_w3_t2(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq, ULONG Key);
+VOID pl_mv05_w3_t2(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq, ULONG Key);
 
 /*
     Dispatches to pl_mv05_w4_tbl[Routine_2] for weapon-mode group 4.
 */
-VOID pl_mv05_w4(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq, ULONG Key);
+VOID pl_mv05_w4(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq, ULONG Key);
 
 /*
     Weapon-mode-4 firing state: inits the weapon, fires its at-check and
     per-frame routine, and steers the player while water-wading.
 */
-VOID pl_mv05_w4_t2(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq, ULONG Key);
+VOID pl_mv05_w4_t2(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq, ULONG Key);
 
 /*
     Dispatches to pl_mv05_w5_tbl[Routine_2] for weapon-mode group 5.
 */
-VOID pl_mv05_w5(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq, ULONG Key);
+VOID pl_mv05_w5(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq, ULONG Key);
 
 /* Weapon-mode-5 (gatling) firing state: inits and spins up the gatling gun,
    fires its at-check and per-frame routine, and handles the reload and
    fire-release keys across its sub-states. */
-VOID pl_mv05_w5_t2(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq, ULONG Key);
+VOID pl_mv05_w5_t2(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq, ULONG Key);
 
 // Globals defined in PL_WEP2.C
 extern ATTACK_WORK3 Pl_w011[5];                // weapon 01 attack-work table, variant 1

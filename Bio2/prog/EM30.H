@@ -61,86 +61,86 @@ static VOID Em30_after(ENEMY_WORK* pEm);
 
 // sets up a freshly spawned enemy: clears its overlay work area, picks life by difficulty, sets its
 // attack hitbox and body/parts sizes, and registers the player-damage/die callbacks
-static VOID Em30_Init(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em30_Init(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // dispatches to the current movement group routine by a derived Move_type index
-static VOID Em30_Move(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em30_Move(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // common movement group: picks the next Routine_0 attack/approach state, then runs the current
 // Em30_mvXX move routine for this frame
-static VOID Em30_Move_type00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em30_Move_type00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // movement group variant of Em30_Move_type00
-static VOID Em30_Move_type01(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em30_Move_type01(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // movement group variant of Em30_Move_type00, used by the scripted Room_no 3 encounter
-static VOID Em30_Move_type05(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em30_Move_type05(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // idle/approach check for Em30_mv00: picks the next attack/approach state by distance to the target
 static VOID Em30_mv00_br(ENEMY_WORK* pEm);
 
 // idle patrol toward the current destination point
-static VOID Em30_mv00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em30_mv00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // approach check for Em30_mv01: picks the next attack/approach state by distance to the target
 static VOID Em30_mv01_br(ENEMY_WORK* pEm);
 
 // closes toward the destination point, playing a sound on footstep frames
-static VOID Em30_mv01(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em30_mv01(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // empty; no branch check for Em30_mv02
 static VOID Em30_mv02_br(ENEMY_WORK* pEm);
 
 // close-range attack approach, slowing and preparing an attack as the target comes into range
-static VOID Em30_mv02(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em30_mv02(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // empty; no branch check for Em30_mv03
 static VOID Em30_mv03_br(ENEMY_WORK* pEm);
 
 // close-range attack routine
-static VOID Em30_mv03(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em30_mv03(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // empty; no branch check for Em30_mv04
 static VOID Em30_mv04_br(ENEMY_WORK* pEm);
 
 // secondary attack routine
-static VOID Em30_mv04(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em30_mv04(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // branch check for Em30_mv05: picks the next attack/approach state by distance to the target
 static VOID Em30_mv05_br(ENEMY_WORK* pEm);
 
 // retreat/reposition routine
-static VOID Em30_mv05(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em30_mv05(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // empty; no branch check for Em30_mv06
 static VOID Em30_mv06_br(ENEMY_WORK* pEm);
 
 // alternate attack routine
-static VOID Em30_mv06(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em30_mv06(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // empty; no branch check for Em30_mv07
 static VOID Em30_mv07_br(ENEMY_WORK* pEm);
 
 // alternate attack routine
-static VOID Em30_mv07(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em30_mv07(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // empty; no branch check for Em30_mv08
 static VOID Em30_mv08_br(ENEMY_WORK* pEm);
 
 // attack routine using the mouth/tongue joint parts
-static VOID Em30_mv08(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em30_mv08(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // empty; no branch check for Em30_mv09
 static VOID Em30_mv09_br(ENEMY_WORK* pEm);
 
 // breathing/idle animation routine, driven by Em30_iki
-static VOID Em30_mv09(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em30_mv09(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // empty; no branch check for Em30_mv0a
 static VOID Em30_mv0a_br(ENEMY_WORK* pEm);
 
 // attack/lunge routine
-static VOID Em30_mv0a(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em30_mv0a(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // dispatches to the current San (tongue/mouth sub-part) movement routine
 static VOID Em30_san(ENEMY_WORK* pEm, PARTS_W* pP_ptr);
@@ -158,19 +158,19 @@ static VOID Em30_san_mv02(ENEMY_WORK* pEm, PARTS_W* pP_ptr);
 static VOID Em30_mv0b_br(ENEMY_WORK* pEm);
 
 // attack routine
-static VOID Em30_mv0b(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em30_mv0b(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // empty; no branch check for Em30_mv0c
 static VOID Em30_mv0c_br(ENEMY_WORK* pEm);
 
 // attack routine
-static VOID Em30_mv0c(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em30_mv0c(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // root check, then dispatches to the current damage sub-handler by Damage_no
-static VOID Em30_Damage(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em30_Damage(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // damage reaction: plays the hit effect/sound, counts down Dm_cnt, then returns to the saved routine
-static VOID Em30_dm00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em30_dm00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // spawns the fire-damage spray effects
 static VOID Em30_firedm(ENEMY_WORK* pEm);
@@ -191,37 +191,37 @@ static VOID Em30_spdm(ENEMY_WORK* pEm);
 static VOID Em30_mgdm(ENEMY_WORK* pEm);
 
 // root check, then dispatches to the current secondary damage sub-handler
-static VOID Em30_dm01(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em30_dm01(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // root check, then dispatches to the current death sub-handler by Damage_no
-static VOID Em30_Die(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em30_Die(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // death reaction: plays the death effect/sound, then settles
-static VOID Em30_die00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em30_die00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // root check, then dispatches to the current scripted sub-state by Routine_1
-static VOID Em30_Scenario(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em30_Scenario(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // scripted sub-state used by the Room_no 3 encounter
-static VOID Em30_sce00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em30_sce00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // empty; no post-death behavior
-static VOID Em30_Dead(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em30_Dead(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // dispatches to the current player-damage reaction by a derived index
-VOID PLDAMEGE_EM(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+VOID PLDAMEGE_EM(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // player-damage reaction variant
-static VOID Em30_pldm00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em30_pldm00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // player-damage reaction variant
-static VOID Em30_pldm01(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em30_pldm01(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // dispatches to the current player-death reaction
-VOID PLDIE_EM(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+VOID PLDIE_EM(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // player-death reaction: plays the kill sound/vibration script
-static VOID Em30_pldie00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em30_pldie00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // per-frame update of the core (torso) joint part's movement
 static VOID Em30_core_me_mv(ENEMY_WORK* pEm, PARTS_W* pP_ptr);

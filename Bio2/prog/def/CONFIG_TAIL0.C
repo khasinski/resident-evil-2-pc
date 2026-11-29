@@ -13,4 +13,8 @@
 // alignment padding inserted at the transition from the CONFIG BSS commons pool
 // into the custom sections that follow, so those sections land at their correct
 // offsets. Not decompiled game code.
+#if defined(PLATFORM_PC)
+unsigned char Cnf_tail_pad[4] = {0, 0, 0, 0};    // PC port: no PS1 link layout to pad
+#else
 unsigned char Cnf_tail_pad[4] __attribute__((section("CONFIG.tail0"))) = {0, 0, 0, 0};    // deliberately has no #include; UCHAR (TYPES.H) is unavailable here
+#endif

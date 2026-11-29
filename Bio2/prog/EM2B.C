@@ -130,7 +130,7 @@ static CODE_PTR Em2b_pldm_tbl[3] =
 };
 static VOID Em2b_fire_light_set(ENEMY_WORK* pEm)
 {
-    register LIGHT_CUT_DATA* pLc = &G.pRoom->pLight[G.SaveData.Cut_no];    // light data of the current camera cut; slot 2 is the fire light
+    register LIGHT_CUT_DATA* pLc = &ROOM_PTR(G.pRoom, pLight)[G.SaveData.Cut_no];    // light data of the current camera cut; slot 2 is the fire light
 
     if (G.Cbuf_id)
     {
@@ -244,7 +244,7 @@ VOID Em12b(ENEMY_WORK* pEm)
     }
 }
 
-static VOID Em2b_Init(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em2b_Init(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     G.pPldamage_Em[0x2B - 0x10] = Em12b_Pldm;
 
@@ -311,7 +311,7 @@ static VOID Em2b_Init(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     Kage_work_set(&pEm->pKage_work, 0, 0x2EE0226, 0, &pEm->Pos_x);
 }
 
-static VOID Em2b_Move(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em2b_Move(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     Em2b_mv_br[pEm->Routine_1](pEm);
     Em2b_mv[pEm->Routine_1](pEm, Kan, Seq);
@@ -324,7 +324,7 @@ static VOID Em2b_taiki_br(ENEMY_WORK* pEm)
 {
 }
 
-static VOID Em2b_taiki(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em2b_taiki(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     if (!pEm->Routine_2)
     {
@@ -338,7 +338,7 @@ static VOID Em2b_walk_br(ENEMY_WORK* pEm)
 {
 }
 
-static VOID Em2b_walk(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em2b_walk(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register SHORT Dir;         // bearing to the player relative to this enemy's facing
     register SHORT Check_dis;   // distance threshold for choosing between attack and dash
@@ -437,7 +437,7 @@ static VOID Em2a_att_t_br(ENEMY_WORK* pEm)
 {
 }
 
-static VOID Em2a_att_t(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em2a_att_t(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register SHORT Dir;                 // bearing to the player relative to this enemy's facing
     SVECTOR Svec = { 100, 0, 200, 0 };  // hold offset in front of the enemy, rotated by its facing
@@ -511,7 +511,7 @@ static VOID Em2a_att_w_br(ENEMY_WORK* pEm)
 {
 }
 
-static VOID Em2a_att_w(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em2a_att_w(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     static ULONG R_old_x;   // right hand's previous X position
     static ULONG R_old_z;   // right hand's previous Z position
@@ -603,7 +603,7 @@ static VOID Em2b_dash_br(ENEMY_WORK* pEm)
 {
 }
 
-static VOID Em2b_dash(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em2b_dash(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     SVECTOR Svec;   // zero effect offset for the dust puffs
 
@@ -668,7 +668,7 @@ static VOID Em2a_att_t2_br(ENEMY_WORK* pEm)
 {
 }
 
-static VOID Em2a_att_t2(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em2a_att_t2(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register PLAYER_WORK* pPl = &G.Player;  // local alias for the global player state
 
@@ -770,7 +770,7 @@ static VOID Em2a_where_br(ENEMY_WORK* pEm)
 {
 }
 
-static VOID Em2a_where(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em2a_where(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register SHORT Dir;     // bearing from the player to this enemy, used as the turn target
 
@@ -791,7 +791,7 @@ static VOID Em2a_critical_br(ENEMY_WORK* pEm)
 {
 }
 
-static VOID Em2a_critical(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em2a_critical(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     SVECTOR Svec = { 2000, 0, 0, 0 };   // offset 2000 units ahead of the enemy, rotated by its facing
     VECTOR Vec;                         // world position the player is pulled toward
@@ -840,7 +840,7 @@ static VOID Em2a_opening_br(ENEMY_WORK* pEm)
 {
 }
 
-static VOID Em2a_opening(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em2a_opening(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     switch (pEm->Routine_2)
     {
@@ -1015,7 +1015,7 @@ static VOID Em2b_damage_ck(ENEMY_WORK* pEm)
     pEm->Damage_no = 0;
 }
 
-static VOID Em2b_Damage(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em2b_Damage(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     if (pEm->Routine_1 != 0xFF)
     {
@@ -1027,7 +1027,7 @@ static VOID Em2b_Damage(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     Em2b_damage[pEm->Damage_no](pEm, Kan, Seq);
 }
 
-static VOID Em2b_dm_no(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em2b_dm_no(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     *(ULONG*)&pEm->Routine_0 = pEm->Tmp_routine;
 
@@ -1041,7 +1041,7 @@ static VOID Em2b_dm_no(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em2b_dm_f(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em2b_dm_f(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     switch (pEm->Routine_3)
     {
@@ -1058,7 +1058,7 @@ static VOID Em2b_dm_f(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em2b_dm_b(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em2b_dm_b(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     switch (pEm->Routine_3)
     {
@@ -1071,7 +1071,7 @@ static VOID Em2b_dm_b(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em2b_Die(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em2b_Die(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     Em2b_die[0](pEm, Kan, Seq);
 }
@@ -1082,7 +1082,7 @@ static SHORT Bak_dir_y; // player's facing, saved before the death cutscene and 
 static SHORT Bak_cut_no;    // the cut (camera) number active before the death cutscene, restored after
 static ULONG Rand;  // saves the random seed before the explosion sequence; never read back
 
-static VOID Em2b_dead(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em2b_dead(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     SVECTOR Rstart;     // effect start position / offset for the current cutscene shot
 
@@ -1344,12 +1344,12 @@ static VOID Em2b_dead(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-VOID Em12b_Pldm(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+VOID Em12b_Pldm(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     Em2b_pldm_tbl[pEm->Routine_1](pEm, Kan, Seq);
 }
 
-static VOID Em2b_pl_die(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em2b_pl_die(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     SVECTOR Svec;       // spark offset from the root part; vx alternates side to side
     register PARTS_W* pParts = pEm->pSin_parts_ptr;     // root part, effect attach point
@@ -1416,7 +1416,7 @@ static VOID Em2b_pl_die(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em2b_pl_dm_f(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em2b_pl_dm_f(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register ULONG Tmp;     // Joint_move completion result(s) for the current motion step
     register SHORT Dir;     // facing of the attacking enemy, the direction the player is knocked
@@ -1443,11 +1443,11 @@ static VOID Em2b_pl_dm_f(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
         Add_spdXZ(pEm, Dir);
         if (!pEm->Timer1)
         {
-            pEm->Timer1 = Joint_move(pEm, pEm->pSub1_kan_t_ptr, pEm->pSub1_seq_t_ptr, 0x400);
+            pEm->Timer1 = Joint_move(pEm, (ULONGPTR)pEm->pSub1_kan_t_ptr, (ULONGPTR)pEm->pSub1_seq_t_ptr, 0x400);
 
             if (!pEm->Timer1)
             {
-                pEm->Timer1 = Joint_move(pEm, pEm->pSub1_kan_t_ptr, pEm->pSub1_seq_t_ptr, 0x400);
+                pEm->Timer1 = Joint_move(pEm, (ULONGPTR)pEm->pSub1_kan_t_ptr, (ULONGPTR)pEm->pSub1_seq_t_ptr, 0x400);
             }
         }
         if (!--pEm->Timer0)
@@ -1471,9 +1471,9 @@ static VOID Em2b_pl_dm_f(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
         pEm->Routine_2 = 3;
     case 3:
         Add_spdXZ(pEm, Dir);
-        Tmp = Joint_move(pEm, pEm->pSub1_kan_t_ptr, pEm->pSub1_seq_t_ptr, 0x400);
+        Tmp = Joint_move(pEm, (ULONGPTR)pEm->pSub1_kan_t_ptr, (ULONGPTR)pEm->pSub1_seq_t_ptr, 0x400);
 
-        Tmp += Joint_move(pEm, pEm->pSub1_kan_t_ptr, pEm->pSub1_seq_t_ptr, 0x400);
+        Tmp += Joint_move(pEm, (ULONGPTR)pEm->pSub1_kan_t_ptr, (ULONGPTR)pEm->pSub1_seq_t_ptr, 0x400);
 
         pEm->Routine_2 += Tmp;
 
@@ -1506,9 +1506,9 @@ static VOID Em2b_pl_dm_f(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
         Snd_se_stad(0x2290001, &pEm->Pos_x);
 
     case 6:
-        Tmp = Joint_move(pEm, pEm->pSub1_kan_t_ptr, pEm->pSub1_seq_t_ptr, 0x400);
+        Tmp = Joint_move(pEm, (ULONGPTR)pEm->pSub1_kan_t_ptr, (ULONGPTR)pEm->pSub1_seq_t_ptr, 0x400);
 
-        Tmp += Joint_move(pEm, pEm->pSub1_kan_t_ptr, pEm->pSub1_seq_t_ptr, 0x400);
+        Tmp += Joint_move(pEm, (ULONGPTR)pEm->pSub1_kan_t_ptr, (ULONGPTR)pEm->pSub1_seq_t_ptr, 0x400);
 
         if (Tmp)
         {
@@ -1523,7 +1523,7 @@ static VOID Em2b_pl_dm_f(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
         pEm->Timer0 = 0;
 
     case 8:
-        Joint_move(pEm, pEm->pSub1_kan_t_ptr, pEm->pSub1_seq_t_ptr, 0x10400);
+        Joint_move(pEm, (ULONGPTR)pEm->pSub1_kan_t_ptr, (ULONGPTR)pEm->pSub1_seq_t_ptr, 0x10400);
 
         pEm->Timer0 -= 1 + Gacha_ch() * 5;
         if (pEm->Timer0 < 0)
@@ -1538,7 +1538,7 @@ static VOID Em2b_pl_dm_f(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
         pEm->Damage_cnt = 0;
 
     case 10:
-        Tmp = Joint_move(pEm, pEm->pSub1_kan_t_ptr, pEm->pSub1_seq_t_ptr, 0x400);
+        Tmp = Joint_move(pEm, (ULONGPTR)pEm->pSub1_kan_t_ptr, (ULONGPTR)pEm->pSub1_seq_t_ptr, 0x400);
 
         if (Tmp)
         {
@@ -1548,11 +1548,11 @@ static VOID Em2b_pl_dm_f(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
         break;
 
     case 11:
-        Tmp = Joint_move(pEm, pEm->pKan_t_ptr, pEm->pSeq_t_ptr, 0x10400);
+        Tmp = Joint_move(pEm, (ULONGPTR)pEm->pKan_t_ptr, (ULONGPTR)pEm->pSeq_t_ptr, 0x10400);
 
         if (!Tmp)
         {
-            Tmp = Joint_move(pEm, pEm->pKan_t_ptr, pEm->pSeq_t_ptr, 0x10400);
+            Tmp = Joint_move(pEm, (ULONGPTR)pEm->pKan_t_ptr, (ULONGPTR)pEm->pSeq_t_ptr, 0x10400);
         }
 
         if (Tmp)
@@ -1567,7 +1567,7 @@ static VOID Em2b_pl_dm_f(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em2b_pl_dm_b(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em2b_pl_dm_b(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register ULONG Tmp;     // Joint_move completion result(s) for the current motion step
     register SHORT Dir;     // facing of the attacking enemy, the direction the player is knocked
@@ -1592,7 +1592,7 @@ static VOID Em2b_pl_dm_b(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     case 1:
 
         Add_spdXZ(pEm, Dir);
-        pEm->Routine_2 += Joint_move(pEm, pEm->pSub1_kan_t_ptr, pEm->pSub1_seq_t_ptr, 0x400);
+        pEm->Routine_2 += Joint_move(pEm, (ULONGPTR)pEm->pSub1_kan_t_ptr, (ULONGPTR)pEm->pSub1_seq_t_ptr, 0x400);
 
         if (--pEm->Timer1 > 0)
         {
@@ -1615,9 +1615,9 @@ static VOID Em2b_pl_dm_b(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
         pEm->Damage_cnt = 0;
 
     case 3:
-        Tmp = Joint_move(pEm, pEm->pSub1_kan_t_ptr, pEm->pSub1_seq_t_ptr, 0x400);
+        Tmp = Joint_move(pEm, (ULONGPTR)pEm->pSub1_kan_t_ptr, (ULONGPTR)pEm->pSub1_seq_t_ptr, 0x400);
 
-        Tmp += Joint_move(pEm, pEm->pSub1_kan_t_ptr, pEm->pSub1_seq_t_ptr, 0x400);
+        Tmp += Joint_move(pEm, (ULONGPTR)pEm->pSub1_kan_t_ptr, (ULONGPTR)pEm->pSub1_seq_t_ptr, 0x400);
 
         if (Tmp)
         {
@@ -1627,11 +1627,11 @@ static VOID Em2b_pl_dm_b(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
         break;
 
     case 4:
-        Tmp = Joint_move(pEm, pEm->pKan_t_ptr, pEm->pSeq_t_ptr, 0x10400);
+        Tmp = Joint_move(pEm, (ULONGPTR)pEm->pKan_t_ptr, (ULONGPTR)pEm->pSeq_t_ptr, 0x10400);
 
         if (!Tmp)
         {
-            Tmp = Joint_move(pEm, pEm->pKan_t_ptr, pEm->pSeq_t_ptr, 0x10400);
+            Tmp = Joint_move(pEm, (ULONGPTR)pEm->pKan_t_ptr, (ULONGPTR)pEm->pSeq_t_ptr, 0x10400);
         }
 
         if (Tmp)
@@ -1648,6 +1648,6 @@ static VOID Em2b_pl_dm_b(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em2b_Scenario(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em2b_Scenario(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
 }

@@ -44,14 +44,14 @@ extern VOID Pad_vib_set0();            // starts a fixed vibration pattern
 extern VOID Pad_vib_set1();            // starts the alternate vibration pattern
 extern VOID Pad_vib_fade_set();        // starts a fading vibration pattern
 
-extern ULONG Joint_move(ENEMY_WORK* pEm, ULONG Kan_t_ptr, ULONG Seq_t_ptr, ULONG Late_flg);        // steps a jointed model's keyframe
+extern ULONG Joint_move(ENEMY_WORK* pEm, ULONGPTR Kan_t_ptr, ULONGPTR Seq_t_ptr, ULONG Late_flg);        // steps a jointed model's keyframe
 extern UCHAR Rnd(VOID);                                                                            // returns a random byte
 extern VOID Goto00(ENEMY_WORK* pEm, LONG Vec_x, LONG Vec_z, SHORT Add_dir);                         // turns the enemy toward a point
-extern ULONG Jh_set(ENEMY_WORK* pEm, PARTS_W* pH_parts, JH_HEAD* pJhh, ULONG Mem_top);              // builds a jointed-hierarchy model
+extern ULONGPTR Jh_set(ENEMY_WORK* pEm, PARTS_W* pH_parts, JH_HEAD* pJhh, ULONGPTR Mem_top);              // builds a jointed-hierarchy model
 extern VOID Jh_sort(ENEMY_WORK* pEm, PARTS_W* pP_ptr);                                              // sorts a jointed model's draw order
 extern VOID MulJh(ENEMY_WORK* pEm, PARTS_W* pH_parts, JH_HEAD* pJhh);                               // applies joint matrices to a model
 extern ULONG Oba_ck_hit(ENEMY_WORK* pEm1, ENEMY_WORK* pEm2);                                        // tests two enemies' hit boxes
-extern ULONG PartsWork_set(ENEMY_WORK* pEm, ULONG work_top);                                        // allocates a model's parts work area
+extern ULONGPTR PartsWork_set(ENEMY_WORK* pEm, ULONGPTR work_top);                                        // allocates a model's parts work area
 extern VOID Snd_se_enem(UCHAR SENo, ENEMY_WORK* pEm);                                                // plays an enemy sound effect
 extern ULONG Pl_life_down(LONG Down_life, ULONG Mode);                                               // subtracts from the player's life
 extern UCHAR Cdir_ck(ENEMY_WORK* pEm, ENEMY_WORK* pT);                                               // tests the enemy's facing toward a target
@@ -69,30 +69,30 @@ static VOID Em37_after(ENEMY_WORK* pEm);
 /*
     sets up a freshly spawned enemy
 */
-static VOID Em37_Init(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em37_Init(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     move-state dispatcher
 */
-static VOID Em37_Move(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em37_Move(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // dispatches on Routine_1 to the mv0x_br/mv0x table pair for move pattern group 00
-static VOID Em37_Move_type00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em37_Move_type00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // dispatches on Routine_1 to the mv0x_br/mv0x table pair for move pattern group 01
-static VOID Em37_Move_type01(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em37_Move_type01(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 static VOID Em37_mv00_br(ENEMY_WORK* pEm); // empty; no transition logic
 
 // idle pose: sets a wander timer and clears the neck-tracking flag
-static VOID Em37_mv00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em37_mv00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 static VOID Em37_mv01_br(ENEMY_WORK* pEm); // empty; no transition logic
 
 /*
     aims at the player, grows the tentacle out, holds briefly, then retracts
  */
-static VOID Em37_mv01(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em37_mv01(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 static VOID Em37_mv02_br(ENEMY_WORK* pEm); // empty; no transition logic
 
@@ -100,7 +100,7 @@ static VOID Em37_mv02_br(ENEMY_WORK* pEm); // empty; no transition logic
     grows toward the player, swings and applies a hit reaction while
     extended, then curls back and retracts
  */
-static VOID Em37_mv02(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em37_mv02(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 static VOID Em37_mv03_br(ENEMY_WORK* pEm); // empty; no transition logic
 
@@ -108,27 +108,27 @@ static VOID Em37_mv03_br(ENEMY_WORK* pEm); // empty; no transition logic
     scripted whip strike using a per-slot aim table; swings up and damages
     the player on the downswing, then retracts
  */
-static VOID Em37_mv03(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em37_mv03(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 static VOID Em37_mv04_br(ENEMY_WORK* pEm); // empty; no transition logic
 
 // idle loop: turns toward the player and occasionally repicks a random idle pose
-static VOID Em37_mv04(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em37_mv04(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 static VOID Em37_mv05_br(ENEMY_WORK* pEm); // empty; no transition logic
 
 // grows out toward the player and locks fully extended, ending the move routine
-static VOID Em37_mv05(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em37_mv05(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 static VOID Em37_mv06_br(ENEMY_WORK* pEm); // empty; no transition logic
 
 // retracts from the fully extended pose back to the base, then ends the move routine
-static VOID Em37_mv06(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em37_mv06(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 static VOID Em37_mv07_br(ENEMY_WORK* pEm); // empty; no transition logic
 
 // steers toward a point beside the player while extending, ending once fully extended
-static VOID Em37_mv07(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em37_mv07(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 static VOID Em37_mv08_br(ENEMY_WORK* pEm); // empty; no transition logic
 
@@ -136,7 +136,7 @@ static VOID Em37_mv08_br(ENEMY_WORK* pEm); // empty; no transition logic
     scripted emergence sequence: grows out at a per-slot pose, shakes in
     place, then retracts
  */
-static VOID Em37_mv08(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em37_mv08(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 static VOID Em37_mv09_br(ENEMY_WORK* pEm); // empty; no transition logic
 
@@ -144,7 +144,7 @@ static VOID Em37_mv09_br(ENEMY_WORK* pEm); // empty; no transition logic
     scripted strike using a per-slot aim table: grows toward the player,
     curls into a strike while extended, then retracts
  */
-static VOID Em37_mv09(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em37_mv09(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 static VOID Em37_mv0a_br(ENEMY_WORK* pEm); // empty; no transition logic
 
@@ -152,7 +152,7 @@ static VOID Em37_mv0a_br(ENEMY_WORK* pEm); // empty; no transition logic
     idle sway using a per-slot aim table; periodically lunges into a
     scripted strike move and back
  */
-static VOID Em37_mv0a(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em37_mv0a(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 static VOID Em37_mv0b_br(ENEMY_WORK* pEm); // empty; no transition logic
 
@@ -160,7 +160,7 @@ static VOID Em37_mv0b_br(ENEMY_WORK* pEm); // empty; no transition logic
     scripted strike: grows toward the player, applies a hit while extended,
     then curls and retracts, scaling back from the size held at the strike
  */
-static VOID Em37_mv0b(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em37_mv0b(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 static VOID Em37_mv0c_br(ENEMY_WORK* pEm); // empty; no transition logic
 
@@ -168,7 +168,7 @@ static VOID Em37_mv0c_br(ENEMY_WORK* pEm); // empty; no transition logic
     scripted strike using the whip aim table, offset for this move; grows,
     curls, then retracts
  */
-static VOID Em37_mv0c(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em37_mv0c(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 static VOID Em37_mv0d_br(ENEMY_WORK* pEm); // empty; no transition logic
 
@@ -176,7 +176,7 @@ static VOID Em37_mv0d_br(ENEMY_WORK* pEm); // empty; no transition logic
     rises toward the player, grabs and damages them on a scripted frame
     window, then retracts
  */
-static VOID Em37_mv0d(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em37_mv0d(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 static VOID Em37_mv0e_br(ENEMY_WORK* pEm); // empty; no transition logic
 
@@ -184,55 +184,55 @@ static VOID Em37_mv0e_br(ENEMY_WORK* pEm); // empty; no transition logic
     rises with spray effects, holds, drops and bounces on the floor, then
     darkens and shrinks away
  */
-static VOID Em37_mv0e(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em37_mv0e(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 static VOID Em37_mv0f_br(ENEMY_WORK* pEm);                        // empty branch check
-static VOID Em37_mv0f(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);  // hidden-wait move, shows the tentacle once Sce_free0 bit 0 is set
+static VOID Em37_mv0f(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);  // hidden-wait move, shows the tentacle once Sce_free0 bit 0 is set
 
 /*
     damage-state dispatcher
 */
-static VOID Em37_Damage(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em37_Damage(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
-static VOID Em37_dm00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq); // empty; no damage reaction for this routine
-static VOID Em37_dm01(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq); // empty; no damage reaction for this routine
+static VOID Em37_dm00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq); // empty; no damage reaction for this routine
+static VOID Em37_dm01(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq); // empty; no damage reaction for this routine
 
 /*
     death-state dispatcher
 */
-static VOID Em37_Die(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em37_Die(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
-static VOID Em37_die00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq); // empty; no death reaction for this routine
+static VOID Em37_die00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq); // empty; no death reaction for this routine
 
 /*
     scripted-scenario dispatcher
 */
-static VOID Em37_Scenario(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em37_Scenario(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
-static VOID Em37_sce00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq); // empty; no scripted reaction for this routine
+static VOID Em37_sce00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq); // empty; no scripted reaction for this routine
 
 /*
     idle handler once the enemy is dead
 */
-static VOID Em37_Dead(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em37_Dead(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     player-damage-from-this-enemy dispatcher
 */
-VOID PLDAMEGE_EM(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+VOID PLDAMEGE_EM(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // pushes the player away from the core along a computed direction, then ends
-static VOID Em37_pldm00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em37_pldm00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // knocks the player back along the floor until they hit a wall, then runs a stand-up sequence
-static VOID Em37_pldm01(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
-static VOID func_801046AC(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);  // knocks the player away from the core with a push, then a stand-up sequence
-static VOID Em37_pldm03(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);  // knocks the player away from the core with a push, then a stand-up sequence
+static VOID Em37_pldm01(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
+static VOID func_801046AC(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);  // knocks the player away from the core with a push, then a stand-up sequence
+static VOID Em37_pldm03(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);  // knocks the player away from the core with a push, then a stand-up sequence
 
 /*
     player-died-to-this-enemy handler
 */
-VOID PLDIE_EM(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+VOID PLDIE_EM(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     builds this enemy's jointed-hierarchy parts transform
@@ -245,7 +245,7 @@ static VOID Em37_trans(ENEMY_WORK* pEm, PARTS_W* pP_ptr);
 static VOID Em37_move(ENEMY_WORK* pEm, PARTS_W* pP_ptr);
 
 // builds this enemy's three jointed-hierarchy part groups
-static ULONG G5s_Jh_init(ENEMY_WORK* pEm, ULONG Mem_top);
+static ULONGPTR G5s_Jh_init(ENEMY_WORK* pEm, ULONGPTR Mem_top);
 
 // applies joint matrices to all three jointed-hierarchy part groups and sorts the draw order
 static VOID G5s_Jh_move(ENEMY_WORK* pEm);

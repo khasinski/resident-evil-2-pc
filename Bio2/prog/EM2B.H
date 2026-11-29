@@ -67,12 +67,12 @@ VOID Em12b(ENEMY_WORK* pEm);
     initialises enemy 2B: life by difficulty, attack box, flame particles,
     shadow
 */
-static VOID Em2b_Init(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em2b_Init(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     runs the current movement routine's break handler, then its move routine
 */
-static VOID Em2b_Move(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em2b_Move(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     no-op break handler for the idle routine
@@ -82,7 +82,7 @@ static VOID Em2b_taiki_br(ENEMY_WORK* pEm);
 /*
     idle routine: resumes the idle motion once Routine_2 clears
 */
-static VOID Em2b_taiki(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em2b_taiki(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     no-op break handler for the walk routine
@@ -93,7 +93,7 @@ static VOID Em2b_walk_br(ENEMY_WORK* pEm);
     walk routine: picks the next attack, retreats, or keeps approaching the
     player
 */
-static VOID Em2b_walk(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em2b_walk(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     no-op break handler for the tail-swing attack
@@ -103,7 +103,7 @@ static VOID Em2a_att_t_br(ENEMY_WORK* pEm);
 /*
     tail-swing attack routine
 */
-static VOID Em2a_att_t(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em2a_att_t(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     no-op break handler for the double-claw attack
@@ -113,7 +113,7 @@ static VOID Em2a_att_w_br(ENEMY_WORK* pEm);
 /*
     double-claw attack routine: left/right hit checks, push or launch on a kill
 */
-static VOID Em2a_att_w(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em2a_att_w(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     no-op break handler for the dash attack
@@ -123,7 +123,7 @@ static VOID Em2b_dash_br(ENEMY_WORK* pEm);
 /*
     charging dash attack routine
 */
-static VOID Em2b_dash(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em2b_dash(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     no-op break handler for the grab attack
@@ -134,7 +134,7 @@ static VOID Em2a_att_t2_br(ENEMY_WORK* pEm);
     grab attack routine: starts the player's grabbed animation and recolours the
     mouth
 */
-static VOID Em2a_att_t2(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em2a_att_t2(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     no-op break handler for the turn-to-face routine
@@ -144,7 +144,7 @@ static VOID Em2a_where_br(ENEMY_WORK* pEm);
 /*
     turns to face the player once
 */
-static VOID Em2a_where(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em2a_where(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     no-op break handler for the critical-hit cutscene
@@ -154,7 +154,7 @@ static VOID Em2a_critical_br(ENEMY_WORK* pEm);
 /*
     critical-hit cutscene: pulls the player to a point in front of the enemy
 */
-static VOID Em2a_critical(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em2a_critical(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     no-op break handler for the opening cutscene
@@ -164,7 +164,7 @@ static VOID Em2a_opening_br(ENEMY_WORK* pEm);
 /*
     opening cutscene routine for this enemy's first appearance
 */
-static VOID Em2a_opening(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em2a_opening(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     picks the damage effect and next damage routine for the pending weapon hit
@@ -175,58 +175,58 @@ static VOID Em2b_damage_ck(ENEMY_WORK* pEm);
     latches a pending hit, runs the damage check once, then dispatches the
     damage routine
 */
-static VOID Em2b_Damage(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em2b_Damage(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     no-damage routine: returns to the saved routine
 */
-static VOID Em2b_dm_no(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em2b_dm_no(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     front-hit flinch routine
 */
-static VOID Em2b_dm_f(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em2b_dm_f(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     back-hit flinch routine
 */
-static VOID Em2b_dm_b(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em2b_dm_b(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     dispatches to the death routine
 */
-static VOID Em2b_Die(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em2b_Die(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     death sequence: cutscene camera moves, explosions, flying parts, restores
     state
 */
-static VOID Em2b_dead(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em2b_dead(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     dispatches to the player-damage routine for the current pldm state
 */
-VOID Em12b_Pldm(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+VOID Em12b_Pldm(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     player-damage routine for a lethal hit taken during the grab
 */
-static VOID Em2b_pl_die(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em2b_pl_die(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     player-damage routine for a front grab
 */
-static VOID Em2b_pl_dm_f(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em2b_pl_dm_f(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     player-damage routine for a back grab
 */
-static VOID Em2b_pl_dm_b(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em2b_pl_dm_b(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     unused scenario hook
 */
-static VOID Em2b_Scenario(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em2b_Scenario(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // functions of EM2B_SUB.C
 

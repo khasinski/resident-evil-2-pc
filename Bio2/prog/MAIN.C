@@ -70,6 +70,20 @@ UCHAR Pad_act_align[6] =
     0xFF, // 5 //
 };
 
+#if defined(PLATFORM_PC)
+// PC port: PsyZ's O_TAG is two words (tag, len)
+TILE Curtain[2][2] =
+{
+    {
+        { 0x00000000, 0, 0x00, 0x00, 0x00, 0x00, 0x0000, 0x0000, 0x0140, 0x0018 },    // 0 //
+        { 0x00000000, 0, 0x00, 0x00, 0x00, 0x00, 0x0000, 0x0000, 0x0140, 0x0018 }     // 1 //
+    },    // row 0 //
+    {
+        { 0x00000000, 0, 0x00, 0x00, 0x00, 0x00, 0x0000, 0x00D8, 0x0140, 0x0018 },    // 0 //
+        { 0x00000000, 0, 0x00, 0x00, 0x00, 0x00, 0x0000, 0x00D8, 0x0140, 0x0018 }     // 1 //
+    }     // row 1 //
+};
+#else
 TILE Curtain[2][2] =
 {
     {
@@ -81,6 +95,7 @@ TILE Curtain[2][2] =
         { 0x00000000, 0x00, 0x00, 0x00, 0x00, 0x0000, 0x00D8, 0x0140, 0x0018 }     // 1 //
     }     // row 1 //
 };
+#endif
 
 // main work area (struct tagMAIN, MAIN.H); zero-initialised, allocated as a common symbol in .bss
 tagMAIN Main;
@@ -350,9 +365,9 @@ VOID Init_main(VOID)
         SetTile(&Pause[i]);
         SetSemiTrans(&Pause[i], 1);
     }
-    Cd_read(TEX_TIM, (ULONG*)0x8011A000, 1, (UCHAR*)"TEX TIM");
+    Cd_read(TEX_TIM, (ULONG*)PSX_ADDR(0x8011A000), 1, (UCHAR*)"TEX TIM");
     *(USHORT*)&G.Ctpage = 28;
-    Mapping_tim((ULONG*)0x8011A000);
+    Mapping_tim((ULONG*)PSX_ADDR(0x8011A000));
     G.Dummy8[0] = 0;
     G.Sound_mode = 0;
     Snd_sys_stereo(0);
@@ -417,15 +432,23 @@ VOID Swap_Cbuff(VOID)
             register ULONG* pAdr; // scroll buffer holding the current frame's rows
             register ULONG* pAdr2; // scroll buffer holding the other rows (swapped by Scrl_flg bit 0)
 
+#if defined(PLATFORM_PC)
+            // PC port: before the first room is loaded pRoom is NULL; the PS1 reads its pScrl
+            // field from low RAM (harmless garbage), the PC faults, so use the scroll buffer instead
+            ULONG* pScrl = pG->pRoom ? ROOM_PTR(pG->pRoom, pScrl) : (ULONG*)PSX_ADDR(0x80198000);
+#define pRoom_pScrl pScrl
+#else
+#define pRoom_pScrl ROOM_PTR(pG->pRoom, pScrl)
+#endif
             if (pG->Scrl_flg & 1)
             {
-                pAdr = pG->pRoom->pScrl;
-                pAdr2 = (ULONG*)0x80198000;
+                pAdr = pRoom_pScrl;
+                pAdr2 = (ULONG*)PSX_ADDR(0x80198000);
             }
             else
             {
-                pAdr = (ULONG*)0x80198000;
-                pAdr2 = pG->pRoom->pScrl;
+                pAdr = (ULONG*)PSX_ADDR(0x80198000);
+                pAdr2 = pRoom_pScrl;
             }
             if (pMain->Scrl_type)
             {
@@ -537,7 +560,7 @@ tim_desld:
     {
         Desld_init((ULONG*)BG_TIM_BUF);
         i = *(ULONG*)((UCHAR*)BG_BS_BUF + pBsize[pG->SaveData.Room_no][pG->SaveData.Cut_no] - 8);
-        pBuf = (UCHAR*)i;
+        pBuf = (UCHAR*)(ULONGPTR)i;
         do
         {
             memcpy16((ULONG*)ScratchPad, (ULONG*)(pBuf + BG_BS_BUF), 0x400);
@@ -569,8 +592,8 @@ redraw:
     }
 
     StoreImage((RECT*)&Main.Rect, (ULONG*)BG_IMG_BUF);
-    SetGeomScreen(pG->pRoom->pRcut[pG->SaveData.Cut_no].ViewR >> 7);
-    Set_view(pG->pRoom->pRcut[pG->SaveData.Cut_no].View_p, pG->pRoom->pRcut[pG->SaveData.Cut_no].View_r);
+    SetGeomScreen(ROOM_PTR(pG->pRoom, pRcut)[pG->SaveData.Cut_no].ViewR >> 7);
+    Set_view(ROOM_PTR(pG->pRoom, pRcut)[pG->SaveData.Cut_no].View_p, ROOM_PTR(pG->pRoom, pRcut)[pG->SaveData.Cut_no].View_r);
     Act_mtr_lv[0] = Act[0];
     Act_mtr_lv[1] = Act[1];
 }
@@ -713,7 +736,17 @@ VOID System_trans(VOID)
 
 VOID Init_global(VOID)
 {
+#if defined(PLATFORM_PC)
+    // PC port: 0x1419 words is Status_flg up to Pad on the PS1; G's PC layout is larger
+    // (pointers, PsyZ primitives and OT entries), so the length is taken from G itself
 #ifdef DISC2
+    register tagGLOBAL* pG = &G; // local alias for global G state
+
+    Memclr(&pG->Status_flg, (LONG)(((UCHAR*)pG->Pad - (UCHAR*)&pG->Status_flg) >> 2));
+#else
+    Memclr(&G.Status_flg, (LONG)(((UCHAR*)G.Pad - (UCHAR*)&G.Status_flg) >> 2));
+#endif
+#elif defined(DISC2)
     register tagGLOBAL* pG = &G; // local alias for global G state
 
     Memclr(&pG->Status_flg, 0x1419);
@@ -771,7 +804,7 @@ VCUT* Ccut_search(ULONG Fc)
 {
     VCUT* pCcut; // walks the room's VCUT table to the entry for Fc
 
-    pCcut = (G.pRoom)->pVcut;
+    pCcut = ROOM_PTR(G.pRoom, pVcut);
     while (pCcut->Fcut != Fc)
     {
         pCcut++;
@@ -849,7 +882,7 @@ VOID Logo(VOID)
 {
     Main.Scrl_type = 1;
     Bg_set_mode(0, 0);
-    Cd_read(GWARNING_TIM, (ULONG*)0x80198000, 0, (UCHAR*)"Warning");
+    Cd_read(GWARNING_TIM, (ULONG*)PSX_ADDR(0x80198000), 0, (UCHAR*)"Warning");
     Fade_set(0x200, -0x400, 7, 0);
     while (Fade_status(0) == 0)
     {
@@ -873,8 +906,14 @@ VOID Logo(VOID)
 
 TILE Pause[2] =
 {
+#if defined(PLATFORM_PC)
+    // PC port: PsyZ's O_TAG is two words (tag, len)
+    { 0x00000000, 0, 0x00, 0x00, 0x00, 0x00, 0x0000, 0x0000, 0x0140, 0x00F0 },   // 0 //
+    { 0x00000000, 0, 0x00, 0x00, 0x00, 0x00, 0x0000, 0x0000, 0x0140, 0x00F0 }    // 1 //
+#else
     { 0x00000000, 0x00, 0x00, 0x00, 0x00, 0x0000, 0x0000, 0x0140, 0x00F0 },   // 0 //
     { 0x00000000, 0x00, 0x00, 0x00, 0x00, 0x0000, 0x0000, 0x0140, 0x00F0 }    // 1 //
+#endif
 };
 
 // height of the visible scroll block

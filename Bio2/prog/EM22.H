@@ -41,90 +41,90 @@ VOID EM_MAIN(ENEMY_WORK* pEm);
 
 // sets up a freshly spawned licker: clears its overlay work area, picks life by difficulty, sets its
 // attack hitbox and initial posture/direction by Type, and registers the player-damage callback
-static VOID Em22_Init(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em22_Init(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // dispatches to the current movement routine by Routine_1
-static VOID Em22_Move(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em22_Move(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // idle patrol: walks a short distance, waits, then repeats; escapes an obstacle wall along the way
-static VOID Em22_mv00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em22_mv00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // wall/ceiling destination search: finds the nearest wall ahead, approaches it, then turns onto it
-static VOID Em22_mv01(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em22_mv01(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // closes to medium range of the target, slowing on approach
-static VOID Em22_mv02(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em22_mv02(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // closes to close range of the target for an attack
-static VOID Em22_mv03(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em22_mv03(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // closes in on the target until the joint move finishes, then returns to the root state
-static VOID Em22_mv04(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em22_mv04(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // re-acquires the target if lost, then turns to face and approach it, giving up after a timeout
-static VOID Em22_mv05(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em22_mv05(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // close-range attack decision: picks the next attack routine by facing angle and the target's life,
 // retreating if cornered too long
-static VOID Em22_mv06(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em22_mv06(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // wall/ceiling-climbing turn: corrects position against the surface ahead and pivots around a corner
 // or inside corner, dropping back to floor movement if no wall remains or the target is spotted
-static VOID Em22_mv07(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em22_mv07(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // tongue-lunge attack: extends the tongue toward the target and applies damage if it connects
-static VOID Em22_mv08(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em22_mv08(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // second tongue-lunge attack variant, closing to a shorter range before applying damage
-static VOID Em22_mv09(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em22_mv09(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // leap attack: jumps toward the target, applies damage near the peak of the jump, then lands
-static VOID Em22_mv0a(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em22_mv0a(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // ceiling hang and drop: climbs to the ceiling, waits for the target to come into range, then drops
-static VOID Em22_mv0b(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em22_mv0b(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // hold-and-release jump: alternates a fixed jump animation with a floating wait depending on life,
 // switching to a leap attack or retreat when conditions are met
-static VOID Em22_mv0c(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em22_mv0c(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // lands from a wall/ceiling hold: drops to the floor or steps sideways along the surface first
-static VOID Em22_mv0d(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em22_mv0d(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // retreats from the target for a while, then re-acquires a target at the longer search range
-static VOID Em22_mv0e(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em22_mv0e(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // attack-selection check: picks the next Routine_0 attack/approach state from the target's distance,
 // facing angle, and life, then still runs the current move routine for this frame
-static VOID Em22_mv0f(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em22_mv0f(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // scripted ceiling drop onto the scene (waits on Sce_free0), reorienting against the floor on landing
-static VOID Em22_mv10(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em22_mv10(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // scripted ceiling drop variant with its own landing sound, otherwise like Em22_mv10
-static VOID Em22_mv11(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em22_mv11(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // scripted wait, gated by Sce_free0, with no movement of its own
-static VOID Em22_mv12(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em22_mv12(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // closes to close range of the target, then switches to retreat or attack by the target's life
-static VOID Em22_mv13(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em22_mv13(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // wanders toward a destination point, escaping obstacle walls, until life or a timeout forces a switch
-static VOID Em22_mv14(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em22_mv14(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // approaches the target until close enough or a timeout, then switches to the close-range attack check
-static VOID Em22_mv15(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em22_mv15(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // crouch-and-stand recovery: settles to the floor, then stands before returning to normal movement
-static VOID Em22_mv16(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em22_mv16(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // Em22_mv[23]: a scenario drop like Em22_mv10, waits on Sce_free0, drops, re-orients against the
 // floor, and lands
-static VOID Em22_mv17(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em22_mv17(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // root check, then dispatches to the current damage sub-handler by Damage_no
-static VOID Em22_Damage(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em22_Damage(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // picks the damage reaction type (Damage_no) from the current attribute/wall state and weapon id
 static VOID Em22_damage_ck(ENEMY_WORK* pEm);
@@ -134,63 +134,63 @@ static VOID Em22_damage_ck(ENEMY_WORK* pEm);
 static VOID Em22_damage_after_ck(ENEMY_WORK* pEm);
 
 // no-reaction damage: plays the hit sound/blood, then falls through to the previous routine or death
-static VOID Em22_dm_no(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em22_dm_no(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // light knockback: plays the hit sound/blood, slides back, then runs the damage-after check or dies
-static VOID Em22_dm_s(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em22_dm_s(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // wall/ceiling fall damage reaction: knocks the licker off its hold and lands it on the floor
-static VOID Em22_dm_fall(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em22_dm_fall(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // knockback-and-fall damage reaction: slides back, holds briefly, then settles and lands
-static VOID Em22_dm_lf(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em22_dm_lf(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // knockback-slide damage reaction: slides back, decelerating, then settles
-static VOID Em22_dm_lb(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em22_dm_lb(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // vertical-wall counterpart of Em22_dm_fall
-static VOID Em22_dm_fall_v(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em22_dm_fall_v(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // fire damage reaction: plays the hit sound/blood from the front or back, slides back, then settles
-static VOID Em22_dm_flame(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em22_dm_flame(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // Em22_dm[7] (Attribute bit 0x200, set during Em22_mv0a's leap): drops the licker from leap height to
 // the saved ground height and gets it up, like Em22_dm_fall
-static VOID Em22_dm_leap(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em22_dm_leap(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // picks the death reaction type (Damage_no) from the current attribute/wall/ground state
 static VOID Em22_die_ck(ENEMY_WORK* pEm);
 
 // root check, then dispatches to the current death sub-handler by Damage_no
-static VOID Em22_Die(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em22_Die(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // front death: plays the death sound/blood, falls forward, then settles
-static VOID Em22_die_f(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em22_die_f(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // back death: plays the death sound/blood, falls backward, then settles
-static VOID Em22_die_b(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em22_die_b(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // death while on a wall/ceiling: falls off via Em22_dm_fall, then plays the death sound/pose
-static VOID Em22_die_wall(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em22_die_wall(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // death while climbing: settles from the climb pose, then plays the death sound/pose
-static VOID Em22_die_climb(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em22_die_climb(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // vertical-wall counterpart of Em22_die_wall
-static VOID Em22_die_wall_v(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em22_die_wall_v(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // Em22_die[5] (Attribute bit 0x200): Em22_die_wall with Em22_dm_leap's leap-fall damage in place of
 // Em22_dm_fall
-static VOID Em22_die_leap(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em22_die_leap(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // root check, then dispatches to the current scripted sub-state by Routine_1
-static VOID Em22_Scenario(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em22_Scenario(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // empty; no post-death behavior
-static VOID Em22_Dead(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em22_Dead(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // dispatches to the current player-damage reaction by Routine_1
-VOID EM_PLDM(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+VOID EM_PLDM(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // turns away from an approaching wall at the given turn speed/direction, returning whether one was found
 static ULONG Em22_Wall_escape(ENEMY_WORK* pEm, SHORT Spd, ULONG Flg);

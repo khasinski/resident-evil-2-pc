@@ -214,7 +214,7 @@ VOID EM_MAIN(ENEMY_WORK* pEm)
     }
 }
 
-static VOID Em2d_Init(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em2d_Init(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register PARTS_W* pP_ptr;   // hand part being initialised or hidden
     SVECTOR Sv;                 // unused; reserves a stack slot
@@ -314,19 +314,19 @@ static VOID Em2d_Init(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     Kage_work_set(&pEm->pKage_work, 0, 0x2BC0258, 0, &pEm->pSin_parts_ptr->Workm.t[0]);
 }
 
-static VOID Em2d_Move(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em2d_Move(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     Em2d_Move_type[pEm->Type & 1](pEm, Kan, Seq);
 }
 
-static VOID Em2d_Move_type00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em2d_Move_type00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     Em2d_mv_br_type00[pEm->Routine_1](pEm);
 
     Em2d_mv_type00[pEm->Routine_1](pEm, Kan, Seq);
 }
 
-static VOID Em2d_Move_type01(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em2d_Move_type01(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     Em2d_mv_br_type01[pEm->Routine_1](pEm);
 
@@ -387,7 +387,7 @@ static VOID Em2d_mv00_br(ENEMY_WORK* pEm)
     }
 }
 
-static VOID Em2d_mv00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em2d_mv00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     switch (pEm->Routine_2)
     {
@@ -449,7 +449,7 @@ static VOID Em2d_mv01_br(ENEMY_WORK* pEm)
     }
 }
 
-static VOID Em2d_mv01(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em2d_mv01(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     switch (pEm->Routine_2)
     {
@@ -496,7 +496,7 @@ static VOID Em2d_mv02_br(ENEMY_WORK* pEm)
 {
 }
 
-static VOID Em2d_mv02(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em2d_mv02(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
 }
 
@@ -524,7 +524,7 @@ static VOID Em2d_mv03_br(ENEMY_WORK* pEm)
     }
 }
 
-static VOID Em2d_mv03(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em2d_mv03(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     switch (pEm->Routine_2)
     {
@@ -548,7 +548,7 @@ static VOID Em2d_mv04_br(ENEMY_WORK* pEm)
 {
 }
 
-static VOID Em2d_mv04(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em2d_mv04(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register PARTS_W* pPt;  // hand part the player is pinned to
 
@@ -616,7 +616,7 @@ static VOID Em2d_mv05_br(ENEMY_WORK* pEm)
 {
 }
 
-static VOID Em2d_mv05(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em2d_mv05(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     switch (pEm->Routine_2)
     {
@@ -651,7 +651,7 @@ static VOID Em2d_mv06_br(ENEMY_WORK* pEm)
 {
 }
 
-static VOID Em2d_mv06(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em2d_mv06(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     extern ULONG Joint_move(); // repeats the file-scope Joint_move prototype at block scope
 
@@ -680,18 +680,18 @@ static VOID Em2d_mv07_br(ENEMY_WORK* pEm)
 {
 }
 
-static VOID Em2d_mv07(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em2d_mv07(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
 }
 
-static VOID Em2d_Damage(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em2d_Damage(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     SVECTOR Sv;     // unused; reserves a stack slot
 
     Em2d_dm[pEm->Damage_no](pEm, Kan, Seq);
 }
 
-static VOID Em2d_dm00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em2d_dm00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     SVECTOR Sv;     // unused; reserves a stack slot
     MATRIX M;       // unused; reserves a stack slot
@@ -711,14 +711,14 @@ static VOID Em2d_dm00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em2d_Die(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em2d_Die(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     extern CODE_PTR Em2d_die[]; // repeats the file-scope Em2d_die table declaration at block scope
 
     Em2d_die[pEm->Damage_no](pEm, Kan, Seq);
 }
 
-static VOID Em2d_die00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em2d_die00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register PARTS_W* pPt;  // hand part the death effect is attached to
     SVECTOR Sv;             // zero effect offset from the part
@@ -746,20 +746,20 @@ static VOID Em2d_die00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em2d_Scenario(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em2d_Scenario(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     Em2d_sce[pEm->Routine_1](pEm, Kan, Seq);
 }
 
-static VOID Em2d_sce00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em2d_sce00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
 }
 
-static VOID Em2d_Dead(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em2d_Dead(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
 }
 
-VOID PLDIE_EM(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+VOID PLDIE_EM(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     Pldie_Em2d_tbl[pEm->Routine_1](pEm, Kan, Seq);
 }
@@ -795,12 +795,12 @@ static VOID Hand_display(ENEMY_WORK* pEm, UCHAR L_r, UCHAR On_off)
     }
 }
 
-VOID PLDAMEGE_EM(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+VOID PLDAMEGE_EM(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     Pldamage_Em2d_tbl[pEm->Routine_1](pEm, Kan, Seq);
 }
 
-static VOID Em2d_pldm00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em2d_pldm00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register ENEMY_WORK* pAi;       // enemy that grabbed the player (the attacker)
     register UCHAR Cdir_ck_flg;     // Cdir_ck result: whether the two face each other and need a half turn

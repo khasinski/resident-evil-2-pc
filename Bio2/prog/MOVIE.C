@@ -116,11 +116,11 @@ VOID Init_movie_work(ULONG Id)
     switch (pMovie_tbl->Work_top)
     {
     case 0:
-        pBuff = (ULONG*)0x80198000;  // Bg_img_buf, addressed by constant
+        pBuff = (ULONG*)PSX_ADDR(0x80198000);  // Bg_img_buf, addressed by constant
         break;
 
     case 1:
-        pBuff = (ULONG*)0x8014FC20;
+        pBuff = (ULONG*)PSX_ADDR(0x8014FC20);
         break;
 
     case 2:
@@ -230,14 +230,14 @@ static VOID Movie_init(VOID)
             {
                 // w = 0xA0 and h = 0xF0 in one word store
                 *(ULONG*)&Rect.w = 0xF000A0;
-                StoreImage(&Rect, (ULONG*)(((ULONG)G.pFree_work + 15) & ~15));
+                StoreImage(&Rect, (ULONG*)(((ULONGPTR)G.pFree_work + 15) & ~15));
                 G.pFree_work += 0x12C10;
-                StoreImage(&Rect2, (ULONG*)(((ULONG)G.pFree_work + 15) & ~15));
+                StoreImage(&Rect2, (ULONG*)(((ULONGPTR)G.pFree_work + 15) & ~15));
                 G.pFree_work += 0x3C10;
             }
             else
             {
-                StoreImage(&Rect, (ULONG*)(((ULONG)G.pFree_work + 15) & ~15));
+                StoreImage(&Rect, (ULONG*)(((ULONGPTR)G.pFree_work + 15) & ~15));
                 G.pFree_work += 0x25810;
             }
             DrawSync(0);
@@ -425,11 +425,11 @@ static VOID Movie_exit(VOID)
                 if (pDisp->Attribute & 4)
                 {
                     G.pFree_work -= 0x3C10;
-                    LoadImage(&Rect2, (ULONG*)(((ULONG)G.pFree_work + 15) & ~15));
+                    LoadImage(&Rect2, (ULONG*)(((ULONGPTR)G.pFree_work + 15) & ~15));
                     G.pFree_work -= 0x12C10;
                     // w and h are one word store
                     *(ULONG*)&Rect.w = 0x00F000A0;
-                    LoadImage(&Rect, (ULONG*)(((ULONG)G.pFree_work + 15) & ~15));
+                    LoadImage(&Rect, (ULONG*)(((ULONGPTR)G.pFree_work + 15) & ~15));
                     DrawSync(0);
                     Bg_set_mode(0, 0);
                     Main.Bg_chg_flg = 1;
@@ -437,7 +437,7 @@ static VOID Movie_exit(VOID)
                 else
                 {
                     G.pFree_work -= 0x25810;
-                    LoadImage(&Rect, (ULONG*)(((ULONG)G.pFree_work + 15) & ~15));
+                    LoadImage(&Rect, (ULONG*)(((ULONGPTR)G.pFree_work + 15) & ~15));
                     DrawSync(0);
                     Bg_set_mode(0, 0);
                     Main.Bg_chg_flg = 2;
@@ -526,7 +526,7 @@ ULONG Open_movie(ULONG Movie_id)
     DsRead2(pLoc, 0x1C8);  // stream | speed | RT | SF
 
     // wait for the first frame of the stream
-    for (Time_out = 0; StGetNext((ULONG**)&pBs_buff, (ULONG**)&pRead_header) != 0;)
+    for (Time_out = 0; StGetNext((u_long**)&pBs_buff, (u_long**)&pRead_header) != 0;)
     {
         VSync(0);
         if (++Time_out >= 0xB5)
@@ -563,7 +563,7 @@ ULONG Play_movie(VOID)
     pVm_work = &Vm_work;
     pVm_disp = &Vm_disp;
 
-    while (StGetNext((ULONG**)&pBs_buff, (ULONG**)&pRead_header))
+    while (StGetNext((u_long**)&pBs_buff, (u_long**)&pRead_header))
     {
         VSync(0);
         Time_out++;

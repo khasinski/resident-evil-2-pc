@@ -81,7 +81,7 @@ VOID init_Weapon_at(ENEMY_WORK* pEm, ATTACK_WEAPON_TBL* At_tbl_top);
 
 /* Advances At_tbl_top's attack sequence and, on an active attack frame, scans
    the enemy list for a hit and applies its damage. */
-ULONG Weapon_at_ck(ENEMY_WORK* pEm, ULONG W_no, ATTACK_WEAPON_TBL* At_tbl_top);
+ULONGPTR Weapon_at_ck(ENEMY_WORK* pEm, ULONG W_no, ATTACK_WEAPON_TBL* At_tbl_top);
 
 /*
     Resolves an attack-box reach check's min/max Y band from Ck_flg's bit set.
@@ -147,34 +147,34 @@ VOID pl_mv05_pad(ENEMY_WORK* pEm, ULONG Key, ULONG Key_trg);
 /*
     Dispatches to pl_mv05_w0_tbl[Routine_2] for weapon-mode group 0.
 */
-VOID pl_mv05_w0(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq, ULONG Key);
+VOID pl_mv05_w0(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq, ULONG Key);
 
 /* Weapon-mode-0 firing state: inits the weapon, then advances its motion and
    fires its reach/at-check per frame, with an Id-13-specific ESP effect. */
-VOID pl_mv05_w0_t2(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq, ULONG Key);
+VOID pl_mv05_w0_t2(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq, ULONG Key);
 
 /*
     Weapon-mode-0 recovery/follow-up state after pl_mv05_w0_t2.
 */
-VOID pl_mv05_w0_t6(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq, ULONG Key);
+VOID pl_mv05_w0_t6(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq, ULONG Key);
 
 /*
     Dispatches to pl_mv05_w1_tbl[Routine_2] for weapon-mode group 1.
 */
-VOID pl_mv05_w1(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq, ULONG Key);
+VOID pl_mv05_w1(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq, ULONG Key);
 
 /* Weapon-mode-1 firing state: inits the weapon, then advances its motion and
    fires its reach/at-check per frame. */
-VOID pl_mv05_w1_t0(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq, ULONG Key);
+VOID pl_mv05_w1_t0(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq, ULONG Key);
 
 /*
     Weapon-mode-1 recovery/follow-up state after pl_mv05_w1_t0.
 */
-VOID pl_mv05_w1_t1(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq, ULONG Key);
+VOID pl_mv05_w1_t1(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq, ULONG Key);
 
 /* Weapon-mode-1 knife/melee swing state: advances the swing motion and runs
    the reach/at-check at the swing's active frames. */
-VOID pl_mv05_w1_t2(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq, ULONG Key);
+VOID pl_mv05_w1_t2(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq, ULONG Key);
 
 extern UCHAR Pl_vib_tbl[18][6];    // pad-vibration table, row (Type & 0xFFF) - 2
 

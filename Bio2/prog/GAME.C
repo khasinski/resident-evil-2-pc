@@ -371,7 +371,17 @@ VOID Game_loop(VOID)
                     x = pEm->Pos_x - pPl->Pos_x;
                     z = pEm->Pos_z - pPl->Pos_z;
                     pEm->L_pl = SquareRoot0(x * x + z * z);
+#if defined(PLATFORM_PC)
+                    // PC port: the table holds PS1 overlay-bank addresses; pc/src/em_ovl.c
+                    // turns them into the loaded overlay's function
+                    {
+                        CODE_PTR f = (CODE_PTR)psx_em_resolve(pG->Em_move_tbl[pEm->Id - 0x10]);
+                        psx_check_fn((VOID*)f, "enemy Id", pEm->Id);
+                        if (f) f(pEm);
+                    }
+#else
                     ((CODE_PTR)pG->Em_move_tbl[pEm->Id - 0x10])(pEm);
+#endif
                 }
             }
             pG->pEm = pEm = (ENEMY_WORK*)&pG->Player;
@@ -595,7 +605,7 @@ VOID Gun_light_set(VOID)
     LIGHT_CUT_DATA* pLight; // light cut data of the current camera cut
     SVECTOR* pV; // scratch vector holding the rotated gun-light offset
 
-    pLight = G.pRoom->pLight + G.SaveData.Cut_no;
+    pLight = ROOM_PTR(G.pRoom, pLight) + G.SaveData.Cut_no;
     Memcpy(Game.Plight_bak, pLight, 0x28);
     pLight->Mode[2] = 0;
     pLight->L[2] = 1;
@@ -655,7 +665,7 @@ VOID Gun_light_reset(VOID)
 {
     // restore the 0x28-byte light cut saved in Plight_bak into the current cut's slot; the
     // active-light counters are cleared only when more than one light was used
-    Memcpy(&G.pRoom->pLight[G.SaveData.Cut_no], Game.Plight_bak, 0x28);
+    Memcpy(&ROOM_PTR(G.pRoom, pLight)[G.SaveData.Cut_no], Game.Plight_bak, 0x28);
     if (Game.Plight_cnt >= 2)
     {
         Game.Plight_flg = 0;

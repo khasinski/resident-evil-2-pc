@@ -149,7 +149,7 @@ VOID ResetSpadStack2(VOID);
     allocates Size bytes from the free-work pool, recording the block in
     Mem_man so Free_work can find it again
  */
-ULONG Get_work(VOID** p, ULONG Size);
+ULONGPTR Get_work(VOID** p, ULONG Size);
 
 /*
     releases a block allocated by Get_work

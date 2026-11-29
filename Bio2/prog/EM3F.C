@@ -49,7 +49,7 @@ static VOID Em3f_init(ENEMY_WORK* pEm)
     *(LONG*)&pEm->Routine_0 = 2;
     *(LONG*)&pEm->Move_no = 0;
 
-    Joint_move(pEm, pEm->pKan_t_ptr, pEm->pSeq_t_ptr, 0);
+    Joint_move(pEm, (ULONGPTR)pEm->pKan_t_ptr, (ULONGPTR)pEm->pSeq_t_ptr, 0);
 
     pEm->Neck_no = 0;
 
@@ -117,7 +117,7 @@ static VOID Em3f_main(ENEMY_WORK* pEm)
             pP_ptr[10].Pos_y += 11;
         }
 
-        if (Joint_move(pEm, pEm->pKan_t_ptr, pEm->pSeq_t_ptr, 0))
+        if (Joint_move(pEm, (ULONGPTR)pEm->pKan_t_ptr, (ULONGPTR)pEm->pSeq_t_ptr, 0))
         {
             *(LONG*)&pEm->Routine_0 = 2;
         }
@@ -145,7 +145,7 @@ static VOID Em3f_pose_reset(ENEMY_WORK* pEm)
         pP_ptr[10].Pos_y = 0x70;
         pEm->Routine_1++;
     case 1:
-        if (Joint_move(pEm, pEm->pKan_t_ptr, pEm->pSeq_t_ptr, 0))
+        if (Joint_move(pEm, (ULONGPTR)pEm->pKan_t_ptr, (ULONGPTR)pEm->pSeq_t_ptr, 0))
         {
             *(LONG*)&pEm->Routine_0 = 2;
         }

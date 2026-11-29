@@ -60,12 +60,12 @@ VOID EM_MAIN(ENEMY_WORK* pEm);
 /*
     player-vs-core hit callback, dispatches on Routine_1
  */
-VOID EM_PLDAMEGE(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+VOID EM_PLDAMEGE(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     player death callback, dispatches on Routine_1
  */
-VOID EM_PLDIE(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+VOID EM_PLDIE(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     empty post-think hook
@@ -75,27 +75,27 @@ static VOID Em31_after(ENEMY_WORK* pEm);
 /*
     sets up life, parts flags and hit boxes for the boss's current subtype
  */
-static VOID Em31_Init(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em31_Init(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     dispatches to the move state machine for the current Type
  */
-static VOID Em31_Move(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em31_Move(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     move state machine for the plant-core subtype
  */
-static VOID Em31_Move_type00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em31_Move_type00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     move state machine for the secondary (tentacle) subtype
  */
-static VOID Em31_Move_type01(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em31_Move_type01(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     move state machine for the stationary pod subtype
  */
-static VOID Em31_Move_type02(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em31_Move_type02(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     idle AI: picks the next Routine_0 attack/approach based on player range
@@ -105,7 +105,7 @@ static VOID Em31_mv00_br(ENEMY_WORK* pEm);
 /*
     idle movement: tracks the player at a standoff distance
  */
-static VOID Em31_mv00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em31_mv00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     approach AI: picks the next Routine_0 based on player range and life
@@ -120,7 +120,7 @@ static VOID Em31_mv01_br1(ENEMY_WORK* pEm);
 /*
     approach movement toward the player
  */
-static VOID Em31_mv01(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em31_mv01(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     empty branch for the grab attack
@@ -130,7 +130,7 @@ static VOID Em31_mv02_br(ENEMY_WORK* pEm);
 /*
     grab attack: reaches for the player and applies damage on a successful hit
  */
-static VOID Em31_mv02(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em31_mv02(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     circling AI: picks a flanking or retreat routine based on player heading
@@ -140,7 +140,7 @@ static VOID Em31_mv03_br(ENEMY_WORK* pEm);
 /*
     circling movement around the player
  */
-static VOID Em31_mv03(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em31_mv03(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     empty branch for the left-hand grab attack
@@ -150,7 +150,7 @@ static VOID Em31_mv04_br(ENEMY_WORK* pEm);
 /*
     left-hand grab attack: reaches for the player and applies damage on a successful hit
  */
-static VOID Em31_mv04(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em31_mv04(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     retreat AI: picks the next Routine_0 based on player range and life
@@ -165,7 +165,7 @@ static VOID Em31_mv05_br1(ENEMY_WORK* pEm);
 /*
     retreat movement away from the player, then follow-up attack choice
  */
-static VOID Em31_mv05(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em31_mv05(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     empty branch for the slam attack
@@ -175,7 +175,7 @@ static VOID Em31_mv06_br(ENEMY_WORK* pEm);
 /*
     slam attack: hits the player at close range in front of the core
  */
-static VOID Em31_mv06(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em31_mv06(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     empty branch for the roar/enrage sequence
@@ -185,7 +185,7 @@ static VOID Em31_mv07_br(ENEMY_WORK* pEm);
 /*
     roar/enrage sequence: raises Life and clamps it after the animation
  */
-static VOID Em31_mv07(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em31_mv07(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     pod teleport AI: picks a new spawn point from Em31_mv08_pod
@@ -195,7 +195,7 @@ static VOID Em31_mv08_br(ENEMY_WORK* pEm);
 /*
     pod state machine: idle teleport cycling and the permanent-pod variant
  */
-static VOID Em31_mv08(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em31_mv08(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     empty branch for the pod emerge/retract sequence
@@ -205,7 +205,7 @@ static VOID Em31_mv09_br(ENEMY_WORK* pEm);
 /*
     pod emerge/retract sequence, including the hit-and-sink variant
  */
-static VOID Em31_mv09(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em31_mv09(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     empty branch for the core reveal sequence
@@ -215,7 +215,7 @@ static VOID Em31_mv0a_br(ENEMY_WORK* pEm);
 /*
     core reveal: opens the shell parts and raises the inner core
  */
-static VOID Em31_mv0a(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em31_mv0a(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     empty branch for the right-hand grab attack
@@ -225,7 +225,7 @@ static VOID Em31_mv0b_br(ENEMY_WORK* pEm);
 /*
     right-hand grab attack: reaches for the player and applies damage on a successful hit
  */
-static VOID Em31_mv0b(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em31_mv0b(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     empty branch for the room-entry sequence
@@ -235,7 +235,7 @@ static VOID Em31_mv0c_br(ENEMY_WORK* pEm);
 /*
     room-entry sequence: slides the boss into position and arms its shell parts
  */
-static VOID Em31_mv0c(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em31_mv0c(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     arms the claw-hit particle flag on the three claw parts
@@ -245,7 +245,7 @@ static INT Em31_Tume_color(ENEMY_WORK* pEm);
 /*
     damage reaction: hit sparks/sound plus the per-weapon effect dispatch
  */
-static VOID Em31_Damage(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em31_Damage(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     fire-weapon hit particle set
@@ -281,47 +281,47 @@ static VOID Em31_mgdm(ENEMY_WORK* pEm);
 /*
     damage-flinch animation, entered from Em31_Damage
  */
-static VOID Em31_dm00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em31_dm00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     empty secondary damage-flinch animation
  */
-static VOID Em31_dm01(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em31_dm01(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     dispatches to the death animation for the current Routine_1
  */
-static VOID Em31_Die(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em31_Die(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     empty death animation
  */
-static VOID Em31_die00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em31_die00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     dispatches to the scripted scenario for the current Routine_1
  */
-static VOID Em31_Scenario(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em31_Scenario(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     empty scripted scenario
  */
-static VOID Em31_sce00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em31_sce00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     empty dead-state routine
  */
-static VOID Em31_Dead(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em31_Dead(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     player-core collision callback: enters the stadium cutscene
  */
-static VOID Em31_pldm00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em31_pldm00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     player-death callback, forwards to Em31_pldie00
  */
-static VOID Em31_pldie00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em31_pldie00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     runs the core part's movement each frame

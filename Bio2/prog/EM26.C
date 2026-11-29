@@ -114,7 +114,7 @@ VOID EM_MAIN(ENEMY_WORK* pEm)
     }
 }
 
-static VOID Em26_Init(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em26_Init(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register ULONG i;    // loop index
 
@@ -191,17 +191,17 @@ static VOID Em26_Init(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em26_Move(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em26_Move(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     em26_move_tbl[pEm->Routine_1](pEm, Kan, Seq);
 }
 
-static VOID Em26_Mv_dummy(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em26_Mv_dummy(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     Joint_move(pEm, Kan, Seq, 0x400);
 }
 
-static VOID Em26_Mv_walk(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em26_Mv_walk(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register PLAYER_WORK* pTg; // player currently being chased
     register LONG Dir0; // Goto00_ck turn result; 0 once facing the target
@@ -258,7 +258,7 @@ static VOID Em26_Mv_walk(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     Joint_move(pEm, Kan, Seq, 0x400);
 }
 
-static VOID Em26_Mv_walk00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em26_Mv_walk00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     switch (pEm->Routine_3)
     {
@@ -295,7 +295,7 @@ static VOID Em26_Mv_walk00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em26_Mv_walk10(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em26_Mv_walk10(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register PLAYER_WORK* pTg; // player currently being chased
 
@@ -342,7 +342,7 @@ static VOID Em26_Mv_walk10(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em26_Mv_fall(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em26_Mv_fall(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register LONG hit; // Get_sc_hit result: 0 airborne, 1 landed on ground, negative water surface Y
 
@@ -393,7 +393,7 @@ static VOID Em26_Mv_fall(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     Joint_move(pEm, Kan, Seq, 0x400);
 }
 
-static VOID Em26_Mv_jump(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em26_Mv_jump(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register LONG hit; // Get_sc_hit result: 0 airborne, 1 landed on ground, negative water surface Y
     register EM26_FREE* pFp; // local alias for this enemy's EM26_FREE work area
@@ -447,7 +447,7 @@ static VOID Em26_Mv_jump(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em26_Mv_swim(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em26_Mv_swim(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register PLAYER_WORK* pTg; // player currently being chased
     register LONG Dir0; // Goto00_ck turn result; 0 once facing the target
@@ -504,11 +504,11 @@ static VOID Em26_Mv_swim(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em26_Damage(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em26_Damage(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
 }
 
-static VOID Em26_dm00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em26_dm00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     switch (pEm->Routine_2)
     {
@@ -523,15 +523,15 @@ static VOID Em26_dm00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     return;
 }
 
-static VOID Em26_dm01(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em26_dm01(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
 }
 
-static VOID Em26_dm02(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em26_dm02(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
 }
 
-static VOID Em26_Die(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em26_Die(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     if (Water_ck(pEm->Pos_x, pEm->Pos_z) >= pEm->Ground || EF->Jump_flg)
     {
@@ -543,7 +543,7 @@ static VOID Em26_Die(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em26_Die00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em26_Die00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register KAGE_WORK* pKage; // this enemy's shadow work, recoloured on death
 
@@ -573,7 +573,7 @@ static VOID Em26_Die00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em26_Die10(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em26_Die10(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     pEm->Be_flg |= 2;
 
@@ -588,15 +588,15 @@ static VOID Em26_Die10(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em26_Scenario(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em26_Scenario(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
 }
 
-static VOID Em26_Dead(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em26_Dead(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
 }
 
-VOID PLDAMAGE_EM(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+VOID PLDAMAGE_EM(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
 }
 

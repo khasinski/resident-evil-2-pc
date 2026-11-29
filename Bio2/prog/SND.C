@@ -679,7 +679,7 @@ VOID Snd_sys_init_sub(VOID)
         *(ULONG*)(sel_no + i * 0x20 + 24) = 0;
         *(ULONG*)(sel_no + i * 0x20 + 28) = 0;
     } while (i != 0);
-    pEdt_adr[0] = (EDT_TABLE_WORK*)0x801FB700;    // door sound bank buffer, addressed by a fixed-RAM constant
+    pEdt_adr[0] = (EDT_TABLE_WORK*)PSX_ADDR(0x801FB700);    // door sound bank buffer, addressed by a fixed-RAM constant
     pEdt_adr[1] = (EDT_TABLE_WORK*)Arms_edt_buf;
     pEdt_adr[5] = 0;
     pEdt_adr[3] = 0;
@@ -822,8 +822,8 @@ retry:
     Retry = 0;
     if (sw == 4)
     {
-        Cd_read(Core_vbd[core_type_no], (ULONG*)0x80198000, 0, (UCHAR*)"              CORE VBD");
-        if (SsVabTransBody((UCHAR*)0x80198000, ((SCHAR*)Vab_id)[4]) == -1)
+        Cd_read(Core_vbd[core_type_no], (ULONG*)PSX_ADDR(0x80198000), 0, (UCHAR*)"              CORE VBD");
+        if (SsVabTransBody((UCHAR*)PSX_ADDR(0x80198000), ((SCHAR*)Vab_id)[4]) == -1)
         {
             Retry2++;
             Snd_vab_close(((SCHAR*)Vab_id)[4], 0x1020);
@@ -841,7 +841,7 @@ give_up:
     }
     else
     {
-        if (Cd_read_s(Core_vbd[core_type_no], 0, (ULONG*)0x801BFA14, ((SCHAR*)Vab_id)[4], (UCHAR*)"              CORE VBD") == -1) goto retry;
+        if (Cd_read_s(Core_vbd[core_type_no], 0, (ULONG*)PSX_ADDR(0x801BFA14), ((SCHAR*)Vab_id)[4], (UCHAR*)"              CORE VBD") == -1) goto retry;
         Pl_set_packet();
     }
     Task_sleep(1);
@@ -905,7 +905,7 @@ retry:
         goto retry;
     }
     retry_cnt = 0;
-    cd_ret = Cd_read_s((UINT)((USHORT*)Arms_vbd)[arms_type_no], 0, (ULONG*)0x801BFA14, (INT)(SCHAR)Vab_id[1], (UCHAR*)"              ARMS VBD");    // 0x801BFA14 is the Font_tim_buf scratch buffer
+    cd_ret = Cd_read_s((UINT)((USHORT*)Arms_vbd)[arms_type_no], 0, (ULONG*)PSX_ADDR(0x801BFA14), (INT)(SCHAR)Vab_id[1], (UCHAR*)"              ARMS VBD");    // 0x801BFA14 is the Font_tim_buf scratch buffer
     if (cd_ret != 0xFFFFFFFF)
     {
         Pl_set_packet();
@@ -942,17 +942,17 @@ retry:
         SsVabClose((SHORT)(SCHAR)Vab_id[3]);
         *((SCHAR*)&Vab_id[3]) = -1;
     }
-    if ((G.pRoom)->pVh0 == (ULONG*)0x0)
+    if (ROOM_PTR(G.pRoom, pVh0) == (ULONG*)0x0)
     {
         RoomVbSize = 0;
         return;
     }
     Reverb_flg = (G.pRoom)->Reverb_lv << 2;
-    RoomVbSize = ((VabHdr*)(G.pRoom)->pVh0)->fsize;
-    RoomVbSize -= 0xA20 + (((VabHdr*)(G.pRoom)->pVh0)->ps << 9);
+    RoomVbSize = ((VabHdr*)ROOM_PTR(G.pRoom, pVh0))->fsize;
+    RoomVbSize -= 0xA20 + (((VabHdr*)ROOM_PTR(G.pRoom, pVh0))->ps << 9);
     RoomVbSize &= ~0xF;
-    pEdt_adr[2] = pEdt_adr[5] = (EDT_TABLE_WORK*)(G.pRoom)->pEdt0;
-    pVh_tbl[2] = (G.pRoom)->pVh0;
+    pEdt_adr[2] = pEdt_adr[5] = (EDT_TABLE_WORK*)ROOM_PTR(G.pRoom, pEdt0);
+    pVh_tbl[2] = ROOM_PTR(G.pRoom, pVh0);
     do
     {
         Task_sleep(1);
@@ -968,7 +968,7 @@ retry:
         goto retry;
     }
     retry_cnt = 0;
-    sts = SsVabTransBody((UCHAR*)(G.pRoom)->pVb0, (SHORT)(SCHAR)Vab_id[2]);
+    sts = SsVabTransBody((UCHAR*)ROOM_PTR(G.pRoom, pVb0), (SHORT)(SCHAR)Vab_id[2]);
     if (sts == -1)
     {
         trans_cnt++;
@@ -1011,14 +1011,14 @@ retry:
         *((SCHAR*)&Vab_id[3]) = -1;
     }
     if (enem_type_no == 0xFF) return;
-    pEdt_adr[3] = (EDT_TABLE_WORK*)0x801F8E10;    // Enemy_edt, fixed RAM
+    pEdt_adr[3] = (EDT_TABLE_WORK*)PSX_ADDR(0x801F8E10);    // Enemy_edt, fixed RAM
     Cd.Fsize = EnemSE_floc[enem_type_no * 2].size;
     Cd.Fno = ENEMSE_VBS;
     Cd.Fsector = ((UINT)floc[ENEMSE_VBS].sector + (UINT)floc[ENEMSE_VBS].sec_high * 0x10000) +
                  ((UINT)EnemSE_floc[enem_type_no * 2].sector + (UINT)EnemSE_floc[enem_type_no * 2].sec_high * 0x10000);
     Cd.Fsum = EnemSE_floc[enem_type_no * 2].sum;
-    cd_ret = Cd_read(ENEMSE_VBS, (ULONG*)0x801F8E10, 3, (UCHAR*)"              ENEM EDT");    // Enemy_edt, fixed RAM
-    pVh_tbl[3] = (ULONG*)((UCHAR*)0x801F8E10 + EDT_VAB_OFS((UCHAR*)0x801F8E10, cd_ret));    // Enemy_edt, fixed RAM
+    cd_ret = Cd_read(ENEMSE_VBS, (ULONG*)PSX_ADDR(0x801F8E10), 3, (UCHAR*)"              ENEM EDT");    // Enemy_edt, fixed RAM
+    pVh_tbl[3] = (ULONG*)((UCHAR*)PSX_ADDR(0x801F8E10) + EDT_VAB_OFS((UCHAR*)PSX_ADDR(0x801F8E10), cd_ret));    // Enemy_edt, fixed RAM
     do
     {
         Task_sleep(1);
@@ -1043,7 +1043,7 @@ retry:
     Cd.Fsector = ((UINT)floc[ENEMSE_VBS].sector + (UINT)floc[ENEMSE_VBS].sec_high * 0x10000) +
                  ((UINT)EnemSE_floc[enem_type_no * 2 | 1].sector + (UINT)EnemSE_floc[enem_type_no * 2 | 1].sec_high * 0x10000);
     Cd.Fsum = EnemSE_floc[enem_type_no * 2 | 1].sum;
-    snd_buf = Cd_read_s(ENEMSE_VBS, 1, (ULONG*)0x801BFA14, (INT)(SCHAR)Vab_id[3], (UCHAR*)"              ENEM VBD");    // 0x801BFA14 is the Font_tim_buf scratch buffer
+    snd_buf = Cd_read_s(ENEMSE_VBS, 1, (ULONG*)PSX_ADDR(0x801BFA14), (INT)(SCHAR)Vab_id[3], (UCHAR*)"              ENEM VBD");    // 0x801BFA14 is the Font_tim_buf scratch buffer
     if (snd_buf != 0xFFFFFFFF)
     {
         Pl_set_packet();
@@ -1063,8 +1063,8 @@ VOID Snd_sys_pset(VOID)
         SsVabClose((SHORT)(SCHAR)Vab_id[2]);
         *((SCHAR*)&Vab_id[2]) = -1;
     }
-    pEdt_adr[2] = pEdt_adr[5] = (EDT_TABLE_WORK*)(G.pRoom)->pEdt0;
-    pVh_tbl[2] = (G.pRoom)->pVh0;
+    pEdt_adr[2] = pEdt_adr[5] = (EDT_TABLE_WORK*)ROOM_PTR(G.pRoom, pEdt0);
+    pVh_tbl[2] = ROOM_PTR(G.pRoom, pVh0);
     do
     {
         sts = SsVabFakeHead((UCHAR*)pVh_tbl[2], 2, 0x14440);
@@ -1318,16 +1318,16 @@ main_bgm_retry:
         }
         pDatam = G.pFree_work;
         pDatam += 0x10;
-        pDatam2 = (UCHAR*)((UINT)pDatam & 0xFFFFFFF0);
+        pDatam2 = (UCHAR*)((ULONGPTR)pDatam & ~(ULONGPTR)0xF);
         Size = Cd_read((UINT)((USHORT*)Main_bgm)[pBgm->Main & 0x3F], (ULONG*)pDatam2, 1, (UCHAR*)"              MAIN BGM");
         if (Size == 0xFFFFFFFF) return -1;
         pDatam = pDatam2 + Size;
         pDatam -= 4;
         pSeqm = (ULONG*)Bgm_main_vh_buf;
-        pSeqm = (ULONG*)(*(ULONG*)pDatam + (ULONG)pSeqm);
+        pSeqm = (ULONG*)(*(ULONG*)pDatam + (ULONGPTR)pSeqm);
         pDatam -= 4;
         pVhm = Bgm_main_vh_buf;
-        pVhm = (UCHAR*)(*(ULONG*)pDatam + (ULONG)pVhm);
+        pVhm = (UCHAR*)(*(ULONG*)pDatam + (ULONGPTR)pVhm);
         pVh_tbl[5] = (ULONG*)pVhm;
         pDatam -= 4;
         pVbm = pDatam2;
@@ -1444,16 +1444,16 @@ sub_bgm_retry:
         if (pBgm->Sub == 0xFF) return -1;
         pData = G.pFree_work;
         pData += 0x10;
-        pData2 = (UCHAR*)((UINT)pData & 0xFFFFFFF0);
+        pData2 = (UCHAR*)((ULONGPTR)pData & ~(ULONGPTR)0xF);
         Size = Cd_read((UINT)((USHORT*)Sub_bgm)[pBgm->Sub & 0x3F], (ULONG*)pData2, 1, (UCHAR*)"              SUB BGM");
         if (Size == 0xFFFFFFFF) return -1;
         pData = pData2 + Size;
         pSeq0 = (ULONG*)Bgm_sub_vh_buf;
         pData -= 8;
         pSeq1 = (ULONG*)Bgm_sub_vh_buf;
-        pSeq1 = (ULONG*)(*(ULONG*)pData + (ULONG)pSeq1);
+        pSeq1 = (ULONG*)(*(ULONG*)pData + (ULONGPTR)pSeq1);
         pData -= 4;
-        pVh = (UCHAR*)(*(ULONG*)pData + (ULONG)pSeq0);
+        pVh = (UCHAR*)(*(ULONG*)pData + (ULONGPTR)pSeq0);
         pVh_tbl[6] = (ULONG*)pVh;
         pData -= 4;
         pVb = pData2;
@@ -1804,12 +1804,21 @@ VOID Snd_se_stad(ULONG bits, VECTOR* pVec)
     register ULONG ofs_a;    // scratch: the active flag, then the tone attribute offset
     register SND_SEL_REC* pRec;    // request record being filled
 
+#if defined(PLATFORM_PC)
+    // PC port: 2D sounds pass no position (NULL); the PS1 reads low RAM, the PC faults
+    static VECTOR Pc_no_pos;
+    if (pVec == NULL) pVec = &Pc_no_pos;
+#endif
     bank = bits >> 24;
     if (((SCHAR*)Vab_id)[bank] == -1) return;
     vab_type = ((SCHAR*)Vab_id)[bank];
     SENo_b = (bits >> 16) & 0xFF;
     flg3d = bits & 0xFF;
     pEdt_ent = pEdt_adr[bank];
+#if defined(PLATFORM_PC)
+    // PC port: a bank that is not loaded has no EDT; the PS1 reads harmless low RAM, the PC faults
+    if (pEdt_ent == NULL) return;
+#endif
     pEdt_ent += SENo_b;
     if (*(LONG*)pEdt_ent == -1) return;
     if (pEdt_ent->id_check & 0x80)
@@ -1817,6 +1826,9 @@ VOID Snd_se_stad(ULONG bits, VECTOR* pVec)
         vab_type = pEdt_ent->id_check & 0x7F;
     }
     pVh = (UCHAR*)pVh_tbl[bank];
+#if defined(PLATFORM_PC)
+    if (pVh == NULL) return;    // PC port: bank without a VAB header (see above)
+#endif
     vch = pEdt_ent->monopoly & 0x1F;
     Tno = pEdt_ent->tone_pri >> 4;
     extra_cnt = pEdt_ent->monopoly >> 5;
@@ -2069,7 +2081,7 @@ ENEMY_WORK* pEm;
                     Pad_vib_fade_set(1, 0x82, 0x64, 0);
                     Pad_vib_fade_set(9, 0x55, 0x0A, 1);
                 }
-                if (no == (ULONG)pVag)
+                if (no == (ULONGPTR)pVag)
                 {
                     Pad_vib_fade_set(3, 0x32, 0x64, 0);
                     Pad_vib_fade_set(5, 0x55, 0, 3);
@@ -2291,7 +2303,7 @@ VOID Snd_se_3D(VECTOR* pVec, INT flg_3D)
     register RCUT* pView;    // camera of the current cut
     VECTOR Pos;    // absolute camera-to-source distance, later the line-of-sight end point
 
-    pView = &(G.pRoom)->pRcut[G.SaveData.Cut_no];
+    pView = &ROOM_PTR(G.pRoom, pRcut)[G.SaveData.Cut_no];
     Pos.vx = abs(pView->View_p[0] - pVec->vx);
     Pos.vy = abs(pView->View_p[1] - pVec->vy);
     Pos.vz = abs(pView->View_p[2] - pVec->vz);

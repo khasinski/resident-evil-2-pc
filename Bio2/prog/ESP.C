@@ -173,7 +173,7 @@ UCHAR Esp_init_C(VOID)
         pCore_end++;
     }
 
-    Esp_data_set0(ESP_CORE_BUF, pCore_end - 1, (ULONG)ESP_CORE_BUF, 0);
+    Esp_data_set0(ESP_CORE_BUF, pCore_end - 1, (ULONGPTR)ESP_CORE_BUF, 0);
 }
 
 UCHAR Esp_init_R(VOID)
@@ -209,22 +209,22 @@ UCHAR Esp_init_R(VOID)
     } while ((BOOL)Ret);
 
     // load the room ESP tables only when the room has a head and its first word is not the end mark
-    ptr8 = (G.pRoom)->pEsp_hed;
+    ptr8 = ROOM_PTR(G.pRoom, pEsp_hed);
     if (ptr8 != (ULONG*)0x0 && *ptr8 != 0xFFFFFFFF)
     {
-        Esp_data_set0((UCHAR*)ptr8, (G.pRoom)->pEsp_end, (ULONG)ptr8, 8);
-        Esp_data_set1((G.pRoom)->pEsp_tim_end, (G.pRoom)->pEsp_tim);
+        Esp_data_set0((UCHAR*)ptr8, ROOM_PTR(G.pRoom, pEsp_end), (ULONGPTR)ptr8, 8);
+        Esp_data_set1(ROOM_PTR(G.pRoom, pEsp_tim_end), ROOM_PTR(G.pRoom, pEsp_tim));
     }
     // no return value; the only caller discards it
 }
 
-UCHAR Esp_data_set0(UCHAR* ptr8, ULONG* ptr32, ULONG addr, ULONG type)
+UCHAR Esp_data_set0(UCHAR* ptr8, ULONG* ptr32, ULONGPTR addr, ULONG type)
 {
     ULONG D0;       // first word of the data block, then its low half (group count)
     ULONG D1;       // high half of that word (move-table size term)
     ULONG id;       // effect id read from the table
     ULONG cnt0;     // table entry index
-    ULONG addres;   // absolute address of the entry's data block, then of its move table
+    ULONGPTR addres; // absolute address of the entry's data block, then of its move table
 
     cnt0 = 0;
     while (cnt0 < 8)
@@ -267,7 +267,7 @@ typedef struct
 static VOID Esp_data_set1(ULONG* plong, ULONG* ptr)
 {
     ULONG D0;               // TIM index
-    ULONG D1;               // first TIM offset term, then the sprite-group count of the entry
+    ULONGPTR D1;            // first TIM address, then the sprite-group count of the entry
     ULONG colSlot;          // VRAM column slot (64-pixel units) the current TIM is placed in
     ULONG vramy;            // next free y inside the current column
     ULONG cluty;            // CLUT row in VRAM for the current TIM
@@ -281,7 +281,7 @@ static VOID Esp_data_set1(ULONG* plong, ULONG* ptr)
     do
     {
         plong--;
-        D1 = (ULONG)ptr + *plong;
+        D1 = (ULONGPTR)ptr + *plong;
         pTimadr[D0] = (ULONG*)D1;
         D0++;
     } while (D0 < 8);
@@ -326,7 +326,7 @@ static VOID Esp_data_set1(ULONG* plong, ULONG* ptr)
 
         *(CHAR*)&((ESP_DATA_HDR*)pU32)->Tpage = (CHAR)GetTPage(0, 0, Tim.prect->x, Tim.prect->y);
 
-        pSpgp = (SPRITEGp*)((((ESP_DATA_HDR*)pU32)->Ndat << 3) + (ULONG)pU32);
+        pSpgp = (SPRITEGp*)((((ESP_DATA_HDR*)pU32)->Ndat << 3) + (ULONGPTR)pU32);
 
         D1 = ((ESP_DATA_HDR*)pU32)->Unk_02;
         pSpgp += 2;

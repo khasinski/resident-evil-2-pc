@@ -61,12 +61,12 @@ VOID Eff_sprt_trans(VOID);
 /*
     builds POLY_FT4 quads for a run of 2D effect sprites and links them into the ordering table
  */
-VOID Esp_trans_main(POLY_FT4* pP, ESP_WORK* pEff, ULONG Def_size, ULONG nSpr, LONG Projection, ULONG* pOt, ULONG H_clarity, ULONG pG_offset);
+VOID Esp_trans_main(POLY_FT4* pP, ESP_WORK* pEff, ULONG Def_size, ULONG nSpr, LONG Projection, OT_TYPE* pOt, ULONG H_clarity, ULONG pG_offset);
 
 /*
     builds POLY_FT4 quads for a run of GTE-projected effect sprites and links them into the ordering table
  */
-VOID Esp_trans_3d(POLY_FT4* pP, ESP_WORK* pEff, ULONG Def_size, ULONG nSpr, LONG Projection, ULONG* pOt, ULONG H_clarity, ULONG pG_offset);
+VOID Esp_trans_3d(POLY_FT4* pP, ESP_WORK* pEff, ULONG Def_size, ULONG nSpr, LONG Projection, OT_TYPE* pOt, ULONG H_clarity, ULONG pG_offset);
 
 /*
     clears both POLY_FT4 buffers to their default tag, colour and code, then resets the keep pointer

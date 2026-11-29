@@ -1980,7 +1980,7 @@ pad_done:
             G.SaveData.Save_cnt++;
             Save_push();
             Memcpy(&pMc->Save_info[cursor + pMc->Scrl_ofs], &G.SaveData.Game_play_time, 0x80);
-            Card_mess_make(Card_mess, (ULONG)&G.SaveData, cursor + pMc->Scrl_ofs);
+            Card_mess_make(Card_mess, (ULONGPTR)&G.SaveData, cursor + pMc->Scrl_ofs);
             err_code = Card_write(&G.SaveData, pMc->Port, ((CHAR*)File_info.title) + (cursor + pMc->Scrl_ofs) * 0x16, Card_mess, 0x800);
             if (err_code != 0)
             {
@@ -2325,7 +2325,7 @@ VOID Cardaccess_init(CHAR Mode)
     Fade_adjust(3, 0, 0, (RECT*)0);
     Memclr(pMw, 0x47B);
     Main.Vloop = 2;
-    Cd_read(TYPE00_PIX, (ULONG*)0x80198000, 0, (UCHAR*)"MEMORY CARD BG");
+    Cd_read(TYPE00_PIX, (ULONG*)PSX_ADDR(0x80198000), 0, (UCHAR*)"MEMORY CARD BG");
     Bg_set_mode(0, 0);
     Fade_set(0x200, -0x1800, 7, 1);
     while (Status = Fade_status(0), Status == 0)
@@ -2909,7 +2909,7 @@ UINT Wslot_check(VOID)
 // Memory card save header: 0x26 bytes of icon/status, then the 0x1B-byte save area name
 #define MC_HDR_NAME_OFS 0x26
 
-VOID Card_mess_make(VOID* Mess, ULONG Save_data, CHAR Cursor)
+VOID Card_mess_make(VOID* Mess, ULONGPTR Save_data, CHAR Cursor)
 {
     tagGLOBAL* pG;  // local alias for the global state G
 

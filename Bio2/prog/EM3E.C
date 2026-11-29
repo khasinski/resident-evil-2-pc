@@ -40,12 +40,12 @@ VOID EM_MAIN(ENEMY_WORK* pEm)
     Em3e_routine_0[pEm->Routine_0](pEm, pEm->pKan_t_ptr, pEm->pSeq_t_ptr);
 }
 
-static VOID Em3e_init(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em3e_init(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     *(ULONG*)&pEm->Routine_0 = 2;
     *(ULONG*)&pEm->Move_no = 0;
 
-    Joint_move(pEm, pEm->pKan_t_ptr, pEm->pSeq_t_ptr, 0);
+    Joint_move(pEm, (ULONGPTR)pEm->pKan_t_ptr, (ULONGPTR)pEm->pSeq_t_ptr, 0);
 
     pEm->Neck_no = 0;
     pEm->nOba = 0;
@@ -69,7 +69,7 @@ static VOID Em3e_init(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     ENEMY_FREE(pEm)[9] = 0;
 }
 
-static VOID Em3e_move(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em3e_move(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     switch (pEm->Routine_1)
     {
@@ -113,10 +113,10 @@ static VOID Em3e_move(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em3e_wait(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em3e_wait(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
 }
 
-static VOID Em3e_sce(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em3e_sce(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
 }

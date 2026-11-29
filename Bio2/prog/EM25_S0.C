@@ -178,7 +178,7 @@ static UCHAR biripos_tbl[8] =
     0x13    // 7 //
 };
 
-static VOID Em25_Damage(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em25_Damage(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     if (!pEm->Routine_2)
     {
@@ -193,12 +193,12 @@ static VOID Em25_Damage(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     Em25_dm[pEm->Routine_1 - 1](pEm, Kan, Seq);
 }
 
-static VOID Em25_dm_nml(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em25_dm_nml(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     dmg_nml_tbl[EF->Place](pEm, Kan, Seq);
 }
 
-static VOID Em25_dm_nml00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em25_dm_nml00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     ULONG next;    // next Routine_0..3 word
 
@@ -229,7 +229,7 @@ static VOID Em25_dm_nml00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em25_dm_nml10(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em25_dm_nml10(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register EM25_FREE* pFp;   // current overlay free block
 
@@ -250,7 +250,7 @@ static VOID Em25_dm_nml10(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em25_dm_nml20(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em25_dm_nml20(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register EM25_FREE* pFp;   // current overlay free block
 
@@ -272,12 +272,12 @@ static VOID Em25_dm_nml20(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em25_dm_ftl(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em25_dm_ftl(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     dmg_ftl_tbl[EF->Place](pEm, Kan, Seq);
 }
 
-static VOID Em25_dm_ftl00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em25_dm_ftl00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     switch (pEm->Routine_2)
     {
@@ -296,7 +296,7 @@ static VOID Em25_dm_ftl00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em25_dm_ftl10(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em25_dm_ftl10(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     if (EF->Cont_flg)
     {
@@ -314,7 +314,7 @@ static VOID Em25_dm_ftl10(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em25_dm_ftl110(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em25_dm_ftl110(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     pEm->Routine_2 = 1;
 
@@ -335,7 +335,7 @@ static VOID Em25_dm_ftl110(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     Em25_Set_child(pEm, 0x2004, (Rnd() & 1) + 1);
 }
 
-static VOID Em25_dm_ftl111(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em25_dm_ftl111(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     Add_speedXYZ(pEm, 0, pEm->Timer0);
     pEm->Spd_y += 40;
@@ -361,7 +361,7 @@ static VOID Em25_dm_ftl111(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     Joint_move(pEm, Kan, Seq, 0x400);
 }
 
-static VOID Em25_dm_ftl112(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em25_dm_ftl112(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     if (Joint_move(pEm, Kan, Seq, 0x400))
     {
@@ -373,7 +373,7 @@ static VOID Em25_dm_ftl112(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em25_dm_ftl12(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em25_dm_ftl12(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     if (!pEm->Routine_2)
     {
@@ -382,7 +382,7 @@ static VOID Em25_dm_ftl12(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     Em25_dm_ftl00(pEm, Kan, Seq);
 }
 
-static VOID Em25_dm_ftl20(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em25_dm_ftl20(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     if (EF->Cont_flg)
     {
@@ -405,7 +405,7 @@ static VOID Em25_dm_ftl20(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em25_dm_ftl210(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em25_dm_ftl210(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     Em25_dm_ftl110(pEm, Kan, Seq);
 
@@ -429,7 +429,7 @@ static VOID Em25_dm_ftl210(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     pEm->Be_flg &= 0xE3FFFFFF;
 }
 
-static VOID Em25_dm_ftl211(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em25_dm_ftl211(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     Em25_add_speed(pEm, pEm->Timer0, pEm->Timer1, 0);
     pEm->Spd_x += 40;
@@ -453,7 +453,7 @@ static VOID Em25_dm_ftl211(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em25_dm_combo(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em25_dm_combo(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register ULONG no;  // random leg number (0..7) for the extra blood spray
 
@@ -478,7 +478,7 @@ static VOID Em25_dm_combo(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     Em25_dm_nml(pEm, Kan, Seq);
 }
 
-static VOID Em25_dm_gnml(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em25_dm_gnml(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register PARTS_W* pP_ptr;   // body part picked for the blood spray
     register ULONG i;    // loop index
@@ -498,7 +498,7 @@ static VOID Em25_dm_gnml(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em25_dm_fire(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em25_dm_fire(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register PARTS_W* pP_ptr;   // body part picked for the blood spray
     register ULONG i;    // loop index
@@ -518,7 +518,7 @@ static VOID Em25_dm_fire(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     Em25_dm_nml(pEm, Kan, Seq);
 }
 
-static VOID Em25_dm_H2SO4(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em25_dm_H2SO4(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register PARTS_W* pP_ptr;   // leg part receiving the acid-burn effect
     register ULONG base;    // first part index of the chosen leg (no * 2 + 3)
@@ -551,7 +551,7 @@ static VOID Em25_dm_H2SO4(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     Em25_dm_nml(pEm, Kan, Seq);
 }
 
-static VOID Em25_dm_spark(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em25_dm_spark(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     EF->Spark_cnt = 20;
     Set_blood(pEm, 0, 10);
@@ -559,7 +559,7 @@ static VOID Em25_dm_spark(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     Em25_dm_ftl(pEm, Kan, Seq);
 }
 
-static VOID Em25_dm_fire2(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em25_dm_fire2(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register PARTS_W* pP_ptr;   // body part picked for the blood spray
     register EM25_FREE* pFp;    // local alias for this enemy's overlay free block (EF)
@@ -585,7 +585,7 @@ static VOID Em25_dm_fire2(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     Em25_Move(pEm, Kan, Seq);
 }
 
-static VOID Em25_Die(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em25_Die(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     if (!pEm->Routine_2)
     {
@@ -604,7 +604,7 @@ static VOID Em25_Die(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     Em_dead_flg_on(pEm);
 }
 
-static VOID Em25_Die_nml(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em25_Die_nml(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     if (!EF->Die_weak)
     {
@@ -616,7 +616,7 @@ static VOID Em25_Die_nml(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em25_Die_nml00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em25_Die_nml00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register EM25_FREE* pFp;    // local alias for this enemy's overlay free block (EF)
 
@@ -664,12 +664,12 @@ static VOID Em25_Die_nml00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em25_Die_nml10(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em25_Die_nml10(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     die_nml10_tbl[pEm->Routine_2](pEm, Kan, Seq);
 }
 
-static VOID Em25_Die_nml100(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em25_Die_nml100(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     pEm->Routine_2 = 1;
     pEm->Spd_x = 0;
@@ -686,7 +686,7 @@ static VOID Em25_Die_nml100(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em25_Die_nml101(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em25_Die_nml101(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     Joint_move(pEm, Kan, Seq, 0x200);
     Add_speedXYZ(pEm, 0, 0);
@@ -741,7 +741,7 @@ static VOID Em25_Die_nml1010(ENEMY_WORK* pEm)
     }
 }
 
-static VOID Em25_Die_nml102(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em25_Die_nml102(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     Joint_move(pEm, Kan, Seq, 0x400);
     if (*pEm->pNow_seq & 0x80000)
@@ -756,12 +756,12 @@ static VOID Em25_Die_nml102(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em25_Die_nml20(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em25_Die_nml20(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     die_nml20_tbl[pEm->Routine_2](pEm, Kan, Seq);
 }
 
-static VOID Em25_Die_nml200(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em25_Die_nml200(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     pEm->Routine_2 = 1;
 
@@ -793,7 +793,7 @@ static VOID Em25_Die_nml200(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em25_Die_nml201(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em25_Die_nml201(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     Em25_add_speed(pEm, pEm->Timer0, pEm->Timer1, 0);
     pEm->Spd_x += 40;
@@ -827,7 +827,7 @@ static VOID Em25_Die_nml201(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em25_Die_nml30(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em25_Die_nml30(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     *(ULONG*)&pEm->Move_no = 0x7000D;
     Joint_move(pEm, Kan, Seq, 0x200);
@@ -845,7 +845,7 @@ static VOID Em25_Die_nml30(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em25_Die_ftl(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em25_Die_ftl(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     if (!EF->Die_weak)
     {
@@ -857,7 +857,7 @@ static VOID Em25_Die_ftl(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em25_Die_ftl00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em25_Die_ftl00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     if (!pEm->Routine_2)
     {
@@ -894,7 +894,7 @@ static VOID Em25_Die_ftl00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em25_Die_ftl10(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em25_Die_ftl10(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     if (!pEm->Routine_2)
     {
@@ -907,12 +907,12 @@ static VOID Em25_Die_ftl10(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     Em25_Die_nml10(pEm, Kan, Seq);
 }
 
-static VOID Em25_Die_ftl20(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em25_Die_ftl20(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     die_ftl20_tbl[pEm->Routine_2](pEm, Kan, Seq);
 }
 
-static VOID Em25_Die_ftl200(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em25_Die_ftl200(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     pEm->Routine_2 = 1;
 
@@ -944,7 +944,7 @@ static VOID Em25_Die_ftl200(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     Em25_Set_child(pEm, 0x2004, (Rnd() & 3) + 6);
 }
 
-static VOID Em25_Die_ftl30(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em25_Die_ftl30(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     *(ULONG*)&pEm->Move_no = 0x7000D;
     Joint_move(pEm, Kan, Seq, 0x200);
@@ -987,7 +987,7 @@ static VOID Die_break_set(ENEMY_WORK* pEm)
     }
 }
 
-static VOID Em25_Die_gnml(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em25_Die_gnml(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register PARTS_W* pP_ptr;   // body part picked for the blood spray
     register ULONG i;    // loop index
@@ -1013,7 +1013,7 @@ static VOID Em25_Die_gnml(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     Em25_Die_ftl(pEm, Kan, Seq);
 }
 
-static VOID Em25_Die_fire(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em25_Die_fire(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register PARTS_W* pP_ptr;   // body part picked for the blood spray
     register ULONG i;    // loop index
@@ -1041,7 +1041,7 @@ static VOID Em25_Die_fire(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     Em25_Die_nml(pEm, Kan, Seq);
 }
 
-static VOID Em25_Die_H2SO4(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em25_Die_H2SO4(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register PARTS_W* pP_ptr;  // broken neck-part pointer
 
@@ -1067,7 +1067,7 @@ static VOID Em25_Die_H2SO4(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     Em25_Die_nml(pEm, Kan, Seq);
 }
 
-static VOID Em25_Die_spark(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em25_Die_spark(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     if (!EF->Die_weak)
     {
@@ -1081,11 +1081,11 @@ static VOID Em25_Die_spark(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     Em25_Die_nml(pEm, Kan, Seq);
 }
 
-static VOID Em25_Scenario(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em25_Scenario(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
 }
 
-static VOID Em25_Dead(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em25_Dead(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     if (!pEm->Routine_1)
     {
@@ -1703,7 +1703,11 @@ static VOID Em25_Set_child(ENEMY_WORK* pEm, USHORT type, UCHAR cnt)
         }
         pWk->nOba = 1;
         pWk->Atd[0] = Em25_hit_tbl[3];
+#if defined(PLATFORM_PC)
+        { CODE_PTR f = (CODE_PTR)psx_em_resolve(G.Em_move_tbl[pWk->Id - 0x10]); if (f) f(pWk); } // run the new child once, immediately
+#else
         ((CODE_PTR)G.Em_move_tbl[pWk->Id - 0x10])(pWk); // run the new child once, immediately
+#endif
     }
 }
 

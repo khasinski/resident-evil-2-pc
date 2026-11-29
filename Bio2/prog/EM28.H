@@ -42,7 +42,9 @@ extern ULONG Joint_move2();      // advances the enemy through its joint-motion 
 #define EM28_PARTS_BE_AXIS_SCALE   0x2000  // Jh_sort render: scale this part by its own Size_x/y/z without its rotation (axis-aligned); used for the arm-regrow burst and the death/explosion size reset
 #define EM28_PARTS_BE_SPIT_GROW    0x4000  // Em28_mv08/Em28_ude: part is inflating/regrowing from near-zero size; cleared once that part's growth timer passes its threshold (no generic engine reader of this bit was found in this file)
 
+#if !defined(PLATFORM_PC) // PC port: GCC 15 rejects old-style redeclarations of prototyped functions
 extern ENEMY_WORK* Set_enemy_work();
+#endif
 
 /*
     runs the overlay's per-frame enemy update: movement, attacks, neck
@@ -59,22 +61,22 @@ static VOID Em28_after(ENEMY_WORK* pEm);
     initialises enemy state, life, attack boxes and joint pose for a new
     instance
  */
-static VOID Em28_Init(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em28_Init(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     dispatches to the move handler for the enemy's current type
  */
-static VOID Em28_Move(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em28_Move(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     runs the breakout check then the move routine for Routine_1 under type 0
  */
-static VOID Em28_Move_type00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em28_Move_type00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     runs the breakout check then the move routine for Routine_1 under type 1
  */
-static VOID Em28_Move_type01(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em28_Move_type01(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     breakout check for move routine 0: checks distance to the player and
@@ -85,7 +87,7 @@ static VOID Em28_mv00_br(ENEMY_WORK* pEm);
 /*
     move routine 0: idle wander before engaging the player
  */
-static VOID Em28_mv00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em28_mv00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     breakout check for move routine 1: switches Routine_0 to flee, lunge or
@@ -96,7 +98,7 @@ static VOID Em28_mv01_br(ENEMY_WORK* pEm);
 /*
     move routine 1: approaches the player, clearing collision stalls
  */
-static VOID Em28_mv01(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em28_mv01(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     breakout check for move routine 2 (no state change)
@@ -106,7 +108,7 @@ static VOID Em28_mv02_br(ENEMY_WORK* pEm);
 /*
     move routine 2: lunge attack toward the player
  */
-static VOID Em28_mv02(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em28_mv02(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     breakout check for move routine 3 (no state change)
@@ -117,7 +119,7 @@ static VOID Em28_mv03_br(ENEMY_WORK* pEm);
     move routine 3: melee attack that grabs and drags the player when hit,
     with DualShock vibration
  */
-static VOID Em28_mv03(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em28_mv03(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     breakout check for move routine 4 (no state change)
@@ -128,7 +130,7 @@ static VOID Em28_mv04_br(ENEMY_WORK* pEm);
     move routine 4: returns to the base routine once its joint motion
     completes
  */
-static VOID Em28_mv04(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em28_mv04(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     breakout check for move routine 5 (no state change)
@@ -139,7 +141,7 @@ static VOID Em28_mv05_br(ENEMY_WORK* pEm);
     move routine 5: returns to the base routine once its joint motion
     completes
  */
-static VOID Em28_mv05(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em28_mv05(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     breakout check for move routine 6 (no state change)
@@ -150,7 +152,7 @@ static VOID Em28_mv06_br(ENEMY_WORK* pEm);
     move routine 6: spawns offspring enemies (type 0x27) over time while
     advancing the joint motion
  */
-static VOID Em28_mv06(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em28_mv06(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     breakout check for move routine 7 (no state change)
@@ -160,7 +162,7 @@ static VOID Em28_mv07_br(ENEMY_WORK* pEm);
 /*
     move routine 7: settles for a randomized duration before reverting
  */
-static VOID Em28_mv07(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em28_mv07(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     breakout check for move routine 8 (no state change)
@@ -171,7 +173,7 @@ static VOID Em28_mv08_br(ENEMY_WORK* pEm);
     move routine 8: spit/vomit attack sequence, growing and shrinking body
     parts over several timers
  */
-static VOID Em28_mv08(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em28_mv08(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     breakout check for move routine 9: switches Routine_0 by distance to
@@ -182,7 +184,7 @@ static VOID Em28_mv09_br(ENEMY_WORK* pEm);
 /*
     move routine 9: dash toward the player for a random duration
  */
-static VOID Em28_mv09(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em28_mv09(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     fire-type damage effect burst
@@ -218,12 +220,12 @@ static VOID Em28_mgdm(ENEMY_WORK* pEm);
     entry point for the damage reaction: plays the hit effect then
     dispatches to the per-type reaction routine
  */
-static VOID Em28_Damage(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em28_Damage(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     default damage reaction: staggers then resumes the saved routine
  */
-static VOID Em28_dm00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em28_dm00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     arm-part knockoff and regrowth effect state machine
@@ -233,56 +235,59 @@ static VOID Em28_ude(ENEMY_WORK* pEm, PARTS_W* pP_ptr);
 /*
     damage reaction 1: knockback
  */
-static VOID Em28_dm01(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em28_dm01(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     damage reaction 2: knockback that also spawns a damage-type effect for
     specific damage types
  */
-static VOID Em28_dm02(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em28_dm02(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     entry point for death: restores the saved routine instead of dying
     while flagged
  */
-static VOID Em28_Die(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em28_Die(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // Em28_die00 has no prototype: Em28_Die calls it through an implicit declaration
+#if defined(PLATFORM_PC) // PC port: GCC 15 rejects a static definition after an implicit declaration
+static VOID Em28_die00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
+#endif
 
 /*
     dispatches to the scenario handler for Routine_1
  */
-static VOID Em28_Scenario(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em28_Scenario(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     scenario handler 0 (no-op)
  */
-static VOID Em28_sce00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em28_sce00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     post-death idle handler (no-op)
  */
-static VOID Em28_Dead(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em28_Dead(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     dispatches the player-damage callback for Routine_1
  */
-VOID PLDAMEGE_EM(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+VOID PLDAMEGE_EM(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     player-damage reaction 0: knockback with a damage sound
  */
-static VOID Em28_pldm00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em28_pldm00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     player-damage reaction 1: a multi-stage knockback slide
  */
-static VOID Em28_pldm01(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em28_pldm01(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     dispatches the player-death callback for Routine_1
  */
-VOID PLDIE_EM(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+VOID PLDIE_EM(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     eases the head's vertical/horizontal sway toward its target and applies

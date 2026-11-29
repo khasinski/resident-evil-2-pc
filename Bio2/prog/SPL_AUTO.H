@@ -78,7 +78,7 @@ extern VOID Spl_Root_ck_sys(register ENEMY_WORK* pEm);
     bits and sets bit 0x80 above 0x3C; Cool counts down toward zero. Sherry (Ids 0x45, 0x4F) runs
     Sherry_move; everyone else runs Aida_move.
 */
-extern VOID Spl_Auto(register ENEMY_WORK* pEm, register ULONG Kan, register ULONG Seq);
+extern VOID Spl_Auto(register ENEMY_WORK* pEm, register ULONGPTR Kan, register ULONGPTR Seq);
 
 /*
     empty; kept as a placeholder entry point
@@ -116,13 +116,13 @@ extern ULONG Spl_em_pos_ck(register ENEMY_WORK* pEm, register ULONG Lim);
     among the near enemies, picks the one with the clearest line (Ok) or, failing that, a blocked one
     (Ng); returns whichever is found, or 0
 */
-extern ULONG Spl_em_cdir_ck(register ENEMY_WORK* pEm);
+extern ULONGPTR Spl_em_cdir_ck(register ENEMY_WORK* pEm);
 
 /*
     returns the near enemy to lock onto that is not pYo, falling back to the player if only the player
     is near
 */
-extern ULONG Spl_pllock_get(register ENEMY_WORK* pEm, register ENEMY_WORK* pYo);
+extern ULONGPTR Spl_pllock_get(register ENEMY_WORK* pEm, register ENEMY_WORK* pYo);
 
 /*
     applies Down_life to the player's damage count/life and sets routine 3 on death
@@ -156,62 +156,62 @@ extern VOID Aida_mv09(register ENEMY_WORK* pEm);
     is loaded from Aida_St_pos with the 0x8000 flag set. The move routine for the low type nibble runs
     every frame.
 */
-static VOID Aida_move(register ENEMY_WORK* pEm, register ULONG Kan, register ULONG Seq);
+static VOID Aida_move(register ENEMY_WORK* pEm, register ULONGPTR Kan, register ULONGPTR Seq);
 
 /*
     Aida move-type 00 step
 */
-static VOID Aida_Move_type00(register ENEMY_WORK* pEm, register ULONG Kan, register ULONG Seq);
+static VOID Aida_Move_type00(register ENEMY_WORK* pEm, register ULONGPTR Kan, register ULONGPTR Seq);
 
 /*
     Aida move-type 01 step
 */
-static VOID Aida_Move_type01(register ENEMY_WORK* pEm, register ULONG Kan, register ULONG Seq);
+static VOID Aida_Move_type01(register ENEMY_WORK* pEm, register ULONGPTR Kan, register ULONGPTR Seq);
 
 /*
     Aida move-type 02 step
 */
-static VOID Aida_Move_type02(register ENEMY_WORK* pEm, register ULONG Kan, register ULONG Seq);
+static VOID Aida_Move_type02(register ENEMY_WORK* pEm, register ULONGPTR Kan, register ULONGPTR Seq);
 
 /*
     Aida move-type 03 step
 */
-static VOID Aida_Move_type03(register ENEMY_WORK* pEm, register ULONG Kan, register ULONG Seq);
+static VOID Aida_Move_type03(register ENEMY_WORK* pEm, register ULONGPTR Kan, register ULONGPTR Seq);
 
 /*
     Aida move-type 04 step
 */
-static VOID Aida_Move_type04(register ENEMY_WORK* pEm, register ULONG Kan, register ULONG Seq);
+static VOID Aida_Move_type04(register ENEMY_WORK* pEm, register ULONGPTR Kan, register ULONGPTR Seq);
 
 /*
     Aida move-type 05 step
 */
-static VOID Aida_Move_type05(register ENEMY_WORK* pEm, register ULONG Kan, register ULONG Seq);
+static VOID Aida_Move_type05(register ENEMY_WORK* pEm, register ULONGPTR Kan, register ULONGPTR Seq);
 
 /*
     Aida move-type 06 step
 */
-static VOID Aida_Move_type06(register ENEMY_WORK* pEm, register ULONG Kan, register ULONG Seq);
+static VOID Aida_Move_type06(register ENEMY_WORK* pEm, register ULONGPTR Kan, register ULONGPTR Seq);
 
 /*
     Aida move-type 07 step
 */
-static VOID Aida_Move_type07(register ENEMY_WORK* pEm, register ULONG Kan, register ULONG Seq);
+static VOID Aida_Move_type07(register ENEMY_WORK* pEm, register ULONGPTR Kan, register ULONGPTR Seq);
 
 /*
     Aida move-type 08 step
 */
-static VOID Aida_Move_type08(register ENEMY_WORK* pEm, register ULONG Kan, register ULONG Seq);
+static VOID Aida_Move_type08(register ENEMY_WORK* pEm, register ULONGPTR Kan, register ULONGPTR Seq);
 
 /*
     Aida move-type 09 step
 */
-static VOID Aida_Move_type09(register ENEMY_WORK* pEm, register ULONG Kan, register ULONG Seq);
+static VOID Aida_Move_type09(register ENEMY_WORK* pEm, register ULONGPTR Kan, register ULONGPTR Seq);
 
 /*
     Aida move-type 0a step
 */
-static VOID Aida_Move_type0a(register ENEMY_WORK* pEm, register ULONG Kan, register ULONG Seq);
+static VOID Aida_Move_type0a(register ENEMY_WORK* pEm, register ULONGPTR Kan, register ULONGPTR Seq);
 
 /*
     em10's attack-00 handler for Aida_em_at00_pl (Type selects the branch)
@@ -256,7 +256,7 @@ static VOID Aida_mv00_br_1(register ENEMY_WORK* pEm);
 /*
     Aida move 00 step: dispatches through Aida_mv_br_type00/Aida_mv_type00 on Routine_1
 */
-static VOID Aida_mv00(register ENEMY_WORK* pEm, register ULONG Kan, register ULONG Seq);
+static VOID Aida_mv00(register ENEMY_WORK* pEm, register ULONGPTR Kan, register ULONGPTR Seq);
 
 /*
     em10's attack-01 handler
@@ -286,7 +286,7 @@ static VOID Aida_mv01_br_1(register ENEMY_WORK* pEm);
 /*
     Aida move 01 step: the "random turn" state machine shared with Aida_mv02
 */
-static VOID Aida_mv01(register ENEMY_WORK* pEm, register ULONG Kan, register ULONG Seq);
+static VOID Aida_mv01(register ENEMY_WORK* pEm, register ULONGPTR Kan, register ULONGPTR Seq);
 
 /*
     branch table target for Aida move 02's Routine_1 (Aida_mv_br_type02 entry 2)
@@ -301,7 +301,7 @@ static VOID Aida_mv02_br_1(register ENEMY_WORK* pEm);
 /*
     Aida move 02 step: the other half of the "random turn" state machine started in Aida_mv01
 */
-static VOID Aida_mv02(register ENEMY_WORK* pEm, register ULONG Kan, register ULONG Seq);
+static VOID Aida_mv02(register ENEMY_WORK* pEm, register ULONGPTR Kan, register ULONGPTR Seq);
 
 /*
     branch table target for Aida move 03's Routine_1
@@ -311,7 +311,7 @@ static VOID Aida_mv03_br(register ENEMY_WORK* pEm);
 /*
     Aida move 03 step
 */
-static VOID Aida_mv03(register ENEMY_WORK* pEm, register ULONG Kan, register ULONG Seq);
+static VOID Aida_mv03(register ENEMY_WORK* pEm, register ULONGPTR Kan, register ULONGPTR Seq);
 
 /*
     branch table target for Aida move 04's Routine_1; reads G.Player.Pos_x/Pos_z directly rather than
@@ -322,7 +322,7 @@ static VOID Aida_mv04_br(register ENEMY_WORK* pEm);
 /*
     Aida move 04 step
 */
-static VOID Aida_mv04(register ENEMY_WORK* pEm, register ULONG Kan, register ULONG Seq);
+static VOID Aida_mv04(register ENEMY_WORK* pEm, register ULONGPTR Kan, register ULONGPTR Seq);
 
 /*
     branch table target for Aida move 05's Routine_1
@@ -332,12 +332,12 @@ static VOID Aida_mv05_br(register ENEMY_WORK* pEm);
 /*
     Aida move 05 step
 */
-static VOID Aida_mv05(register ENEMY_WORK* pEm, register ULONG Kan, register ULONG Seq);
+static VOID Aida_mv05(register ENEMY_WORK* pEm, register ULONGPTR Kan, register ULONGPTR Seq);
 
 /*
     Aida move 05, weapon-1 branch: dispatches through Aida_mv05_w1_br_tbl/Aida_mv05_w1_tbl
 */
-static VOID Aida_mv05_w1(register ENEMY_WORK* pEm, register ULONG Kan, register ULONG Seq);
+static VOID Aida_mv05_w1(register ENEMY_WORK* pEm, register ULONGPTR Kan, register ULONGPTR Seq);
 
 /*
     Aida move 05/weapon-1 sub-state 0 branch target; empty
@@ -347,7 +347,7 @@ static VOID Aida_mv05_w1_t0_br(VOID);
 /*
     Aida move 05/weapon-1 sub-state 0: aims the gun motion from Gun_at_mot[Status_flg >> 13]
 */
-static VOID Aida_mv05_w1_t0(register ENEMY_WORK* pEm, register ULONG Kan, register ULONG Seq);
+static VOID Aida_mv05_w1_t0(register ENEMY_WORK* pEm, register ULONGPTR Kan, register ULONGPTR Seq);
 
 /*
     em10's attack-05 handler, shared by Aida_em_at05 entries 0 and 1
@@ -362,7 +362,7 @@ static VOID Aida_mv05_w1_t1_br(register ENEMY_WORK* pEm);
 /*
     Aida move 05/weapon-1 sub-state 1
 */
-static VOID Aida_mv05_w1_t1(register ENEMY_WORK* pEm, register ULONG Kan, register ULONG Seq);
+static VOID Aida_mv05_w1_t1(register ENEMY_WORK* pEm, register ULONGPTR Kan, register ULONGPTR Seq);
 
 /*
     Aida move 05/weapon-1 sub-state 2 branch target; empty
@@ -372,7 +372,7 @@ static VOID Aida_mv05_w1_t2_br(VOID);
 /*
     Aida move 05/weapon-1 sub-state 2
 */
-static VOID Aida_mv05_w1_t2(register ENEMY_WORK* pEm, register ULONG Kan, register ULONG Seq);
+static VOID Aida_mv05_w1_t2(register ENEMY_WORK* pEm, register ULONGPTR Kan, register ULONGPTR Seq);
 
 /*
     Aida move 05/weapon-1 sub-state 3 branch target; empty
@@ -382,7 +382,7 @@ static VOID Aida_mv05_w1_t3_br(VOID);
 /*
     Aida move 05/weapon-1 sub-state 3
 */
-static VOID Aida_mv05_w1_t3(register ENEMY_WORK* pEm, register ULONG Kan, register ULONG Seq);
+static VOID Aida_mv05_w1_t3(register ENEMY_WORK* pEm, register ULONGPTR Kan, register ULONGPTR Seq);
 
 /*
     Aida move 05/weapon-1 sub-state 4 branch target; empty
@@ -392,7 +392,7 @@ static VOID Aida_mv05_w1_t4_br(VOID);
 /*
     Aida move 05/weapon-1 sub-state 4
 */
-static VOID Aida_mv05_w1_t4(register ENEMY_WORK* pEm, register ULONG Kan, register ULONG Seq);
+static VOID Aida_mv05_w1_t4(register ENEMY_WORK* pEm, register ULONGPTR Kan, register ULONGPTR Seq);
 
 /*
     Aida move 05/weapon-1 sub-state 5 branch target; empty
@@ -412,7 +412,7 @@ static VOID Aida_mv06_br(VOID);
 /*
     Aida move 06 step
 */
-static VOID Aida_mv06(register ENEMY_WORK* pEm, register ULONG Kan, register ULONG Seq);
+static VOID Aida_mv06(register ENEMY_WORK* pEm, register ULONGPTR Kan, register ULONGPTR Seq);
 
 /*
     branch table target for Aida move 07's Routine_1; empty
@@ -474,62 +474,62 @@ static VOID Aida_mv0c_br(register ENEMY_WORK* pEm);
 /*
     per-frame Sherry AI: mirrors Aida_move's state-change/start-state logic using Sherry's own tables
 */
-static VOID Sherry_move(register ENEMY_WORK* pEm, register ULONG Kan, register ULONG Seq);
+static VOID Sherry_move(register ENEMY_WORK* pEm, register ULONGPTR Kan, register ULONGPTR Seq);
 
 /*
     Sherry move-type 00 step
 */
-static VOID Sherry_Move_type00(register ENEMY_WORK* pEm, register ULONG Kan, register ULONG Seq);
+static VOID Sherry_Move_type00(register ENEMY_WORK* pEm, register ULONGPTR Kan, register ULONGPTR Seq);
 
 /*
     Sherry move-type 01 step
 */
-static VOID Sherry_Move_type01(register ENEMY_WORK* pEm, register ULONG Kan, register ULONG Seq);
+static VOID Sherry_Move_type01(register ENEMY_WORK* pEm, register ULONGPTR Kan, register ULONGPTR Seq);
 
 /*
     Sherry move-type 02 step
 */
-static VOID Sherry_Move_type02(register ENEMY_WORK* pEm, register ULONG Kan, register ULONG Seq);
+static VOID Sherry_Move_type02(register ENEMY_WORK* pEm, register ULONGPTR Kan, register ULONGPTR Seq);
 
 /*
     Sherry move-type 03 step
 */
-static VOID Sherry_Move_type03(register ENEMY_WORK* pEm, register ULONG Kan, register ULONG Seq);
+static VOID Sherry_Move_type03(register ENEMY_WORK* pEm, register ULONGPTR Kan, register ULONGPTR Seq);
 
 /*
     Sherry move-type 04 step
 */
-static VOID Sherry_Move_type04(register ENEMY_WORK* pEm, register ULONG Kan, register ULONG Seq);
+static VOID Sherry_Move_type04(register ENEMY_WORK* pEm, register ULONGPTR Kan, register ULONGPTR Seq);
 
 /*
     Sherry move-type 05 step
 */
-static VOID Sherry_Move_type05(register ENEMY_WORK* pEm, register ULONG Kan, register ULONG Seq);
+static VOID Sherry_Move_type05(register ENEMY_WORK* pEm, register ULONGPTR Kan, register ULONGPTR Seq);
 
 /*
     Sherry move-type 06 step
 */
-static VOID Sherry_Move_type06(register ENEMY_WORK* pEm, register ULONG Kan, register ULONG Seq);
+static VOID Sherry_Move_type06(register ENEMY_WORK* pEm, register ULONGPTR Kan, register ULONGPTR Seq);
 
 /*
     Sherry move-type 07 step
 */
-static VOID Sherry_Move_type07(register ENEMY_WORK* pEm, register ULONG Kan, register ULONG Seq);
+static VOID Sherry_Move_type07(register ENEMY_WORK* pEm, register ULONGPTR Kan, register ULONGPTR Seq);
 
 /*
     Sherry move-type 08 step
 */
-static VOID Sherry_Move_type08(register ENEMY_WORK* pEm, register ULONG Kan, register ULONG Seq);
+static VOID Sherry_Move_type08(register ENEMY_WORK* pEm, register ULONGPTR Kan, register ULONGPTR Seq);
 
 /*
     Sherry move-type 09 step
 */
-static VOID Sherry_Move_type09(register ENEMY_WORK* pEm, register ULONG Kan, register ULONG Seq);
+static VOID Sherry_Move_type09(register ENEMY_WORK* pEm, register ULONGPTR Kan, register ULONGPTR Seq);
 
 /*
     Sherry move-type 0a step
 */
-static VOID Sherry_Move_type0a(register ENEMY_WORK* pEm, register ULONG Kan, register ULONG Seq);
+static VOID Sherry_Move_type0a(register ENEMY_WORK* pEm, register ULONGPTR Kan, register ULONGPTR Seq);
 
 /*
     branch table target for Sherry move 00's Routine_1
@@ -539,7 +539,7 @@ static VOID Sherry_mv00_br(register ENEMY_WORK* pEm);
 /*
     Sherry move 00 step
 */
-static VOID Sherry_mv00(register ENEMY_WORK* pEm, register ULONG Kan, register ULONG Seq);
+static VOID Sherry_mv00(register ENEMY_WORK* pEm, register ULONGPTR Kan, register ULONGPTR Seq);
 
 /*
     branch table target for Sherry move 01's Routine_1
@@ -559,7 +559,7 @@ static VOID Spl_nop_br(VOID);
 /*
     branch table target for Sherry move 06's Routine_1
 */
-static VOID Sherry_mv06_br(register ENEMY_WORK* pEm, register ULONG Kan, register ULONG Seq);
+static VOID Sherry_mv06_br(register ENEMY_WORK* pEm, register ULONGPTR Kan, register ULONGPTR Seq);
 
 /*
     Sherry move 06 step: direction-locked approach/attack toward the player using a cached Cdir_y pointer
@@ -575,16 +575,16 @@ static VOID Sherry_mv0b_br(register ENEMY_WORK* pEm);
 /*
     Spl death-motion step 0
 */
-extern VOID Spl_dm00(register ENEMY_WORK* pEm, register ULONG Kan, register ULONG Seq);
+extern VOID Spl_dm00(register ENEMY_WORK* pEm, register ULONGPTR Kan, register ULONGPTR Seq);
 
 /*
     Spl death-motion step 1
 */
-extern VOID Spl_dm01(register ENEMY_WORK* pEm, register ULONG Kan, register ULONG Seq);
+extern VOID Spl_dm01(register ENEMY_WORK* pEm, register ULONGPTR Kan, register ULONGPTR Seq);
 
 /*
     Spl death routine, state 0
 */
-extern VOID Spl_die00(register ENEMY_WORK* pEm, register ULONG Kan, register ULONG Seq);
+extern VOID Spl_die00(register ENEMY_WORK* pEm, register ULONGPTR Kan, register ULONGPTR Seq);
 
 #endif // SPL_AUTO_H

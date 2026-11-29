@@ -955,6 +955,20 @@ UCHAR Ex_battle_life[] =
 
 // the two moji background tiles, one pair per frame buffer; indexed as Moji_tile_tbl[i][j] in Title_init
 // and Moji_tile_tbl[0/1][Cbuf_id] in Title_moji_tile, with a row stride of 2 TILEs
+#if defined(PLATFORM_PC)
+// PC port: PsyZ's O_TAG is two words (tag, len)
+TILE Moji_tile_tbl[2][2] =
+{
+    {
+        { 0x00000000, 0, 0x00, 0x00, 0x00, 0x00, 0, 0, 320, 40 },    // 0 //
+        { 0x00000000, 0, 0x00, 0x00, 0x00, 0x00, 0, 0, 320, 40 }     // 1 //
+    },    // row 0 //
+    {
+        { 0x00000000, 0, 0x00, 0x00, 0x00, 0x00, 0, 200, 320, 40 },    // 0 //
+        { 0x00000000, 0, 0x00, 0x00, 0x00, 0x00, 0, 200, 320, 40 }     // 1 //
+    }     // row 1 //
+};
+#else
 TILE Moji_tile_tbl[2][2] =
 {
     {
@@ -966,6 +980,7 @@ TILE Moji_tile_tbl[2][2] =
         { 0x00000000, 0x00, 0x00, 0x00, 0x00, 0, 200, 320, 40 }     // 1 //
     }     // row 1 //
 };
+#endif
 
 // per-cell layout for every Title_prim sprite, read by Moji_set_work
 T_MOJI_TBL Moji_work_tbl[62] =
@@ -1058,13 +1073,13 @@ VOID Title_ex_init(VOID)
     Main.Vloop = 0;
     G.System_flg |= SYS_EX_BATTLE;
     Snd_sys_core_set(20, 0);
-    Cd_read(EXTITLE1_TIM, (ULONG*)0x8011A000 /* Tex_tim_buf */, 0, (UCHAR*)"Extitle1");
+    Cd_read(EXTITLE1_TIM, (ULONG*)PSX_ADDR(0x8011A000) /* Tex_tim_buf */, 0, (UCHAR*)"Extitle1");
     *(USHORT*)&G.Ctpage = 0x1C0B;  // sets Ctpage 11 and Cclut 28 in one halfword store
-    Mapping_tim((ULONG*)0x8011A000 /* Tex_tim_buf */);
+    Mapping_tim((ULONG*)PSX_ADDR(0x8011A000) /* Tex_tim_buf */);
     Main.Scrl_type = 1;
     Fade_set(0x203, 0, 7, 0);
     Fade_adjust(3, 0x7C00, 0, (RECT*)0x0);
-    Cd_read(EXTITLE_TIM, (ULONG*)0x80198000 /* Bg_img_buf */, 0, (UCHAR*)"Extitle");
+    Cd_read(EXTITLE_TIM, (ULONG*)PSX_ADDR(0x80198000) /* Bg_img_buf */, 0, (UCHAR*)"Extitle");
     Moji_set_work();
     Ti.Kido = 0xF8;
     Ti.Disp_add = 2;
@@ -1430,6 +1445,13 @@ static VOID Title_moji_disp(ULONG Cur, ULONG Pass_mask, LONG Disp_dist, LONG Dis
             Title_prim[51].Spr[G.Cbuf_id].x0 = 0xBC - (disp_fp / 0x400);
             Title_prim[52].Spr[G.Cbuf_id].x0 = coord;
             {
+#if defined(PLATFORM_PC)
+                // PC port: SPRT is not 20 bytes (Cbuf_id * 20 below), index the sprite instead
+                USHORT timer;  // copy of Ti.Timer tested after the sprite store
+
+                Title_prim[53].Spr[G.Cbuf_id].x0 = quotient + 0xBC;
+                timer = Ti.Timer;
+#else
                 ULONG address = G.Cbuf_id * 5UL;  // byte offset of the current frame buffer (Cbuf_id * 20), then the address of Title_prim[53].Spr[Cbuf_id]
                 ULONG base;  // address of Title_prim[53]
                 ULONG negative;  // negated byte offset; base - negative is base + offset
@@ -1444,6 +1466,7 @@ static VOID Title_moji_disp(ULONG Cur, ULONG Pass_mask, LONG Disp_dist, LONG Dis
                     ((SPRT*)address)->x0 = quotient + 0xBC;
                     timer = Ti.Timer;
                 } while (0);
+#endif
                 if (!timer)
                 {
                     for (i = 0; i < 4; i++)
@@ -1679,7 +1702,15 @@ VOID Title(VOID)
 
     Pad_rep_set(0xF000, 0x60A);
     Ti.Main_rtn = 0;
-    Title_prim = (TITLE_PRIM*)0x8018F040;  // Prim_work_buf, addressed by constant
+#if defined(PLATFORM_PC)
+    {
+        // PC port: PsyZ primitives are larger, the 0x3E cells would run past 0x80190000
+        static TITLE_PRIM Title_prim_pc[0x3E];
+        Title_prim = Title_prim_pc;
+    }
+#else
+    Title_prim = (TITLE_PRIM*)PSX_ADDR(0x8018F040);  // Prim_work_buf, addressed by constant
+#endif
     Moji_set_work();
     // ExData[0] set means the extra-mode data is present: start in the extra-mode result state and load
     // the ROOM800.SND sound block into the free work area before the title runs; the read is repeated
@@ -1688,15 +1719,15 @@ VOID Title(VOID)
     {
         Ti.Main_rtn = 7;
         Snd_sys_core_set(17, 0);
-        G.pFree_work = (UCHAR*)0x80168000;
+        G.pFree_work = (UCHAR*)PSX_ADDR(0x80168000);
         do
         {
             read_size = Cd_read(ROOM800_SND, (ULONG*)G.pFree_work, 1, (UCHAR*)"ROOM800_SND_LD");
         } while (read_size == 0xFFFFFFFF);
         Ex_room_work.Reverb_lv = 0;
-        Ex_room_work.pEdt0 = (ULONG*)0x80168000;
-        Ex_room_work.pVh0 = (ULONG*)0x801680C0;
-        Ex_room_work.pVb0 = (ULONG*)0x80168CE0;
+        ROOM_SET(&Ex_room_work, pEdt0, (ULONG*)PSX_ADDR(0x80168000));
+        ROOM_SET(&Ex_room_work, pVh0, (ULONG*)PSX_ADDR(0x801680C0));
+        ROOM_SET(&Ex_room_work, pVb0, (ULONG*)PSX_ADDR(0x80168CE0));
         G.pFree_work += read_size;
         G.pRoom = &Ex_room_work;
         Snd_sys_room_set();
@@ -1752,15 +1783,15 @@ VOID Capcom_logo(VOID)
 
 VOID Title_bg_load(VOID)
 {
-    Cd_read(TIT_BG_TIM, (ULONG*)0x80132420 /* Title_bg_work_buf */, 0, (UCHAR*)"Title BG");
-    Cd_read(TMOJI_TIM, (ULONG*)0x8011A000 /* Tex_tim_buf */, 0, (UCHAR*)"Tmoji BG");
+    Cd_read(TIT_BG_TIM, (ULONG*)PSX_ADDR(0x80132420) /* Title_bg_work_buf */, 0, (UCHAR*)"Title BG");
+    Cd_read(TMOJI_TIM, (ULONG*)PSX_ADDR(0x8011A000) /* Tex_tim_buf */, 0, (UCHAR*)"Tmoji BG");
     *(USHORT*)&G.Ctpage = 0x1E08;  // sets Ctpage 8 and Cclut 30 in one halfword store
-    Mapping_tim((ULONG*)0x8011A000 /* Tex_tim_buf */);
+    Mapping_tim((ULONG*)PSX_ADDR(0x8011A000) /* Tex_tim_buf */);
 }
 
 VOID Title_bg_reload(VOID)
 {
-    memcpy16((ULONG*)0x80198000 /* Bg_img_buf */, (ULONG*)0x80132420 /* Title_bg_work_buf */, 0x25814);
+    memcpy16((ULONG*)PSX_ADDR(0x80198000) /* Bg_img_buf */, (ULONG*)PSX_ADDR(0x80132420) /* Title_bg_work_buf */, 0x25814);
 }
 
 VOID Title_init(VOID)
@@ -1854,6 +1885,24 @@ VOID Title_main(VOID)
 // dispatch table of the spy-mode sub-routines, indexed by Ti.Sub_rtn0 in Title_spy_main
 static VOID* Title_spy_tbl[2] = { (VOID*)Spy_sub0, (VOID*)Spy_sel };
 
+#if defined(PLATFORM_PC)
+// PC port: PsyZ's O_TAG is two words (tag, len)
+TILE Info_tile[2][4] =
+{
+    {
+        { 0x00000000, 0, 0x64, 0x64, 0x64, 0x00, 0, 24, 20, 195 },      // 0 //
+        { 0x00000000, 0, 0x64, 0x64, 0x64, 0x00, 152, 24, 168, 195 },   // 1 //
+        { 0x00000000, 0, 0x00, 0x00, 0x00, 0x00, 0, 0, 0, 0 },          // 2 //
+        { 0x00000000, 0, 0x00, 0x00, 0x00, 0x00, 0, 0, 0, 0 }           // 3 //
+    },                                                               // 0 //
+    {
+        { 0x00000000, 0, 0x64, 0x64, 0x64, 0x00, 0, 24, 20, 195 },      // 0 //
+        { 0x00000000, 0, 0x64, 0x64, 0x64, 0x00, 152, 24, 168, 195 },   // 1 //
+        { 0x00000000, 0, 0x00, 0x00, 0x00, 0x00, 0, 0, 0, 0 },          // 2 //
+        { 0x00000000, 0, 0x00, 0x00, 0x00, 0x00, 0, 0, 0, 0 }           // 3 //
+    }                                                                // 1 //
+};
+#else
 TILE Info_tile[2][4] =
 {
     {
@@ -1869,6 +1918,7 @@ TILE Info_tile[2][4] =
         { 0x00000000, 0x00, 0x00, 0x00, 0x00, 0, 0, 0, 0 }           // 3 //
     }                                                                // 1 //
 };
+#endif
 
 VOID Title_main_game(VOID)
 {
@@ -2512,26 +2562,26 @@ VOID Title_spy_init(VOID)
     {
         Snd_sys_core_set(19, 0);
         // Tex_tim_buf, addressed by constant
-        Cd_read(TOFULOGO_TIM, (ULONG*)0x8011A000, 0, (UCHAR*)"Toufu logo");
+        Cd_read(TOFULOGO_TIM, (ULONG*)PSX_ADDR(0x8011A000), 0, (UCHAR*)"Toufu logo");
     }
     else
     {
         Snd_sys_core_set(18, 0);
-        Cd_read(SPY_LOGO_TIM, (ULONG*)0x8011A000, 0, (UCHAR*)"Spy logo");
+        Cd_read(SPY_LOGO_TIM, (ULONG*)PSX_ADDR(0x8011A000), 0, (UCHAR*)"Spy logo");
     }
     *(USHORT*)&G.Ctpage = 0x1C0B;  // sets Ctpage 11 and Cclut 28 in one halfword store
-    Mapping_tim((ULONG*)0x8011A000);
+    Mapping_tim((ULONG*)PSX_ADDR(0x8011A000));
     Main.Scrl_type = 1;
     Fade_set(0x203, 0, 7, 0);
     Fade_adjust(3, 0x7C00, 0, (RECT*)0x0);
     if ((G.System_flg & SYS_TOFU_SURVIVOR) != 0)
     {
         // Bg_img_buf, addressed by constant
-        Cd_read(TITLE_O2_TIM, (ULONG*)0x80198000, 0, (UCHAR*)"Title_o2");
+        Cd_read(TITLE_O2_TIM, (ULONG*)PSX_ADDR(0x80198000), 0, (UCHAR*)"Title_o2");
     }
     else
     {
-        Cd_read(TITLE_O_TIM, (ULONG*)0x80198000, 0, (UCHAR*)"Title_o");
+        Cd_read(TITLE_O_TIM, (ULONG*)PSX_ADDR(0x80198000), 0, (UCHAR*)"Title_o");
     }
     Moji_set_work();
     ti->Disp_add = 2;
@@ -2865,9 +2915,9 @@ Title_info_restart:
 VOID Init_tbl_load(VOID)
 {
     register GLOBAL* pG = &G;  // local alias for global G state
-    UCHAR (*Init_tbl)[0x798] = (UCHAR (*)[0x798])0x8018D270;  // save-data init table buffer
+    UCHAR (*Init_tbl)[0x798] = (UCHAR (*)[0x798])PSX_ADDR(0x8018D270);  // save-data init table buffer
 
-    G.pFree_work = (UCHAR*)0x8011A000;  // Tex_tim_buf
+    G.pFree_work = (UCHAR*)PSX_ADDR(0x8011A000);  // Tex_tim_buf
     Cd_read(INIT_TBL_DAT, (ULONG*)Init_tbl, 0, (UCHAR*)"Init tbl");
     memcpy16((ULONG*)&pG->SaveData, (ULONG*)Init_tbl[G.Dummy8[1]], 0x798);
 }
@@ -3322,7 +3372,7 @@ static VOID Title_logo_disp(ULONG Kido_a, ULONG Kido_b, LONG Semi_trans)
 VOID Moji_License(VOID)
 {
     // ppOt/ppPrim: reloaded once per AddPrim call below
-    ULONG** ppOt = &G.pOt1;
+    OT_TYPE** ppOt = &G.pOt1;
     TITLE_PRIM** ppPrim = &Ti.Prim;
 
     AddPrim(*ppOt + 1, (VOID*)&(*ppPrim)[29].Spr[G.Cbuf_id]);
@@ -3333,7 +3383,7 @@ VOID Moji_License(VOID)
 VOID Moji_Sample(VOID)
 {
     // ppOt/ppPrim: reloaded once per AddPrim call below
-    ULONG** ppOt = &G.pOt1;
+    OT_TYPE** ppOt = &G.pOt1;
     TITLE_PRIM** ppPrim = &Ti.Prim;
 
     AddPrim(*ppOt + 1, (VOID*)&(*ppPrim)[24].Spr[G.Cbuf_id]);
@@ -3487,37 +3537,37 @@ VOID Title_game_init(VOID)
     {
         if ((G.System_flg & SYS_TIMER) != 0)
         {
-            Mess_set(0xB40000, 0x4C02, (ULONG)&Open_msg_00[Open_msg_ptr[4]], 0);
+            Mess_set(0xB40000, 0x4C02, (ULONGPTR)&Open_msg_00[Open_msg_ptr[4]], 0);
         }
         else if ((G.System_flg & SYS_EX_BATTLE) == 0)
         {
-            Mess_set(0xB40000, 0x4C02, (ULONG)&Open_msg_00[Open_msg_ptr[0]], 0);
+            Mess_set(0xB40000, 0x4C02, (ULONGPTR)&Open_msg_00[Open_msg_ptr[0]], 0);
         }
     }
     else
     {
         if ((G.System_flg & SYS_EX_BATTLE) != 0)
         {
-            Mess_set(0xB40000, 0x4C02, (ULONG)&Open_msg_00[Open_msg_ptr[5]], 0);
+            Mess_set(0xB40000, 0x4C02, (ULONGPTR)&Open_msg_00[Open_msg_ptr[5]], 0);
         }
         else if ((G.System_flg & SYS_DEMO_MODE) != 0)
         {
-            Mess_set(0xB40000, 0x4C02, (ULONG)&Open_msg_00[Open_msg_ptr[3]], 0);
+            Mess_set(0xB40000, 0x4C02, (ULONGPTR)&Open_msg_00[Open_msg_ptr[3]], 0);
         }
         else if ((ULONG)(g->SaveData.Save_area - 0xF) < 2)
         {
             if ((G.Status_flg & STAT_SCENARIO_B) == 0)
             {
-                Mess_set(0xB40000, 0x4C02, (ULONG)&Open_msg_00[Open_msg_ptr[0]], 0);
+                Mess_set(0xB40000, 0x4C02, (ULONGPTR)&Open_msg_00[Open_msg_ptr[0]], 0);
             }
             else
             {
-                Mess_set(0xB40000, 0x4C02, (ULONG)&Open_msg_00[Open_msg_ptr[1]], 0);
+                Mess_set(0xB40000, 0x4C02, (ULONGPTR)&Open_msg_00[Open_msg_ptr[1]], 0);
             }
         }
         else
         {
-            Mess_set(0xB40000, 0x4C02, (ULONG)&Open_msg_00[Open_msg_ptr[2]], 0);
+            Mess_set(0xB40000, 0x4C02, (ULONGPTR)&Open_msg_00[Open_msg_ptr[2]], 0);
         }
     }
     if ((G.System_flg & SYS_NEW_GAME) != 0)

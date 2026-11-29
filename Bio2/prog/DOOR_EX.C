@@ -231,7 +231,7 @@ VOID Door_proc_ex_init(VOID)
         // zapping hand-over: no clear screen, just the exit motion
         pEx->flg |= 0x40;
         *(UINT*)&pEm->Move_no = 0x70001;     // Move_no 1, Move_cnt 0, Hokan_flg 7, Mplay_flg 0
-        Joint_move(pEm, (ULONG)pEm->pSub0_kan_t_ptr, (ULONG)pEm->pSub0_seq_t_ptr, 0x200);
+        Joint_move(pEm, (ULONGPTR)pEm->pSub0_kan_t_ptr, (ULONGPTR)pEm->pSub0_seq_t_ptr, 0x200);
         pEx->cnt = pEx->cnt_max = 0x78;
         *(ULONG*)&G.ExData[60] = G.SaveData.ExData3[0x16] = pEx->clear_time / 60 * 60;
     }
@@ -241,17 +241,17 @@ VOID Door_proc_ex_init(VOID)
         if ((pEx->flg = (G.SaveData.Stage_no != 5)))
         {
             *(ULONG*)&G.ExData[56] = G.SaveData.ExData3[0x15] = pEx->clear_time / 60 * 60;
-            Cd_read(CLEAR1_PIX, (ULONG*)0x80198000, 0, (UCHAR*)"clear1.tim");
+            Cd_read(CLEAR1_PIX, (ULONG*)PSX_ADDR(0x80198000), 0, (UCHAR*)"clear1.tim");
         }
         else
         {
             *(ULONG*)&G.ExData[52] = G.SaveData.ExData3[0x14] = pEx->clear_time / 60 * 60;
-            Cd_read(CLEAR2_PIX, (ULONG*)0x80198000, 0, (UCHAR*)"clear2.tim");
+            Cd_read(CLEAR2_PIX, (ULONG*)PSX_ADDR(0x80198000), 0, (UCHAR*)"clear2.tim");
         }
         *(UINT*)&pEm->Move_no = 0x2;     // Move_no 2, Move_cnt 0, Hokan_flg 0, Mplay_flg 0
-        Joint_move(pEm, (ULONG)pEm->pSub0_kan_t_ptr, (ULONG)pEm->pSub0_seq_t_ptr, 0x100);
+        Joint_move(pEm, (ULONGPTR)pEm->pSub0_kan_t_ptr, (ULONGPTR)pEm->pSub0_seq_t_ptr, 0x100);
 
-        Cd_read(STG_NXT, (ULONG*)0x80190000, 0, (UCHAR*)StgNxt);
+        Cd_read(STG_NXT, (ULONG*)PSX_ADDR(0x80190000), 0, (UCHAR*)StgNxt);
         Door_proc_ex_snd_load();
 
         Stage_no = G.SaveData.Stage_no;
@@ -259,7 +259,7 @@ VOID Door_proc_ex_init(VOID)
         Xa_play(0, 0);
         *(USHORT*)&G.Ctpage = 0x1F15;     // Ctpage (low byte) and Cclut (high byte) are stored together as one halfword
         G.SaveData.Stage_no = Stage_no;
-        Mapping_tim((ULONG*)0x80190000);
+        Mapping_tim((ULONG*)PSX_ADDR(0x80190000));
 
         SetPolyFT4(&Door_ex_mark_state.Ft4);
         Door_ex_mark_state.Ft4.u0 = 0;
@@ -298,22 +298,22 @@ VOID Door_proc_ex_move(VOID)
     {
         if ((pEx->flg & 0x40) != 0)
         {
-            Joint_move(pEm, (ULONG)pEm->pSub0_kan_t_ptr, (ULONG)pEm->pSub0_seq_t_ptr, 0x200);
+            Joint_move(pEm, (ULONGPTR)pEm->pSub0_kan_t_ptr, (ULONGPTR)pEm->pSub0_seq_t_ptr, 0x200);
         }
         else
         {
             if (pEx->cnt == 10)
             {
                 *(UINT*)&pEm->Move_no = 0x70001;     // Move_no 1, Move_cnt 0, Hokan_flg 7, Mplay_flg 0
-                Joint_move(pEm, (ULONG)pEm->pSub0_kan_t_ptr, (ULONG)pEm->pSub0_seq_t_ptr, 0x200);
+                Joint_move(pEm, (ULONGPTR)pEm->pSub0_kan_t_ptr, (ULONGPTR)pEm->pSub0_seq_t_ptr, 0x200);
             }
             if (pEx->cnt < 10)
             {
-                Joint_move(pEm, (ULONG)pEm->pSub0_kan_t_ptr, (ULONG)pEm->pSub0_seq_t_ptr, 0x200);
+                Joint_move(pEm, (ULONGPTR)pEm->pSub0_kan_t_ptr, (ULONGPTR)pEm->pSub0_seq_t_ptr, 0x200);
             }
             else
             {
-                Joint_move(pEm, (ULONG)pEm->pSub0_kan_t_ptr, (ULONG)pEm->pSub0_seq_t_ptr, 0x100);
+                Joint_move(pEm, (ULONGPTR)pEm->pSub0_kan_t_ptr, (ULONGPTR)pEm->pSub0_seq_t_ptr, 0x100);
             }
         }
 
@@ -548,7 +548,7 @@ VOID Door_proc_ex_rcut(VOID)
     RCUT* pCut;             // &Door_exb_work.rcut, after the copy above
 
     pEx = &Door_exb_work;
-    pRcut = (RCUT*)(G.SaveData.Cut_no * sizeof(RCUT) + (ULONG)G.pRoom->pRcut);
+    pRcut = (RCUT*)(G.SaveData.Cut_no * sizeof(RCUT) + (ULONGPTR)ROOM_PTR(G.pRoom, pRcut));
     pParts = G.pEnemy[0]->pSin_parts_ptr;
     pWork = &pParts->Workm;
 
@@ -672,7 +672,7 @@ VOID Door_proc_ex_lit(VOID)
     SHORT j;            // colour channel index
 
     pHead = &G.pEnemy[0]->pSin_parts_ptr[8].Workm;
-    pLit = &G.pRoom->pLight[G.SaveData.Cut_no];
+    pLit = &ROOM_PTR(G.pRoom, pLight)[G.SaveData.Cut_no];
 
     pLit->Ambient[2] = 0x80;
     pLit->Ambient[1] = 0x80;
@@ -722,7 +722,7 @@ VOID Door_proc_ex_snd_load(VOID)
 
     // the 0xC38-byte block is copied as an inlined word loop plus a tail, not a call to memcpy
     *(SND_RAW*)DOOR_SND_HEAD_ADDR = *(SND_RAW*)&((DOOR_EX_FILE*)DOOR_EX_DATA_ADDR)->Snd_head;
-    pVh_tbl[0] = (ULONG*)(DOOR_SND_HEAD_ADDR->Vh_offset + (ULONG)DOOR_SND_HEAD_ADDR);
+    pVh_tbl[0] = (ULONG*)(DOOR_SND_HEAD_ADDR->Vh_offset + (ULONGPTR)DOOR_SND_HEAD_ADDR);
 
     // plain CHAR is unsigned by default here; the (SCHAR*) casts below force signed reads of Vab_id[0]
     if (*(SCHAR*)&Vab_id[0] >= 0)

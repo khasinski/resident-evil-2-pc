@@ -523,7 +523,7 @@ ULONG Sca_id_set(SCE_TASK* pSce)
 
     pData = pSce->Data;
     Slot = pData[1] + 1;
-    pSca = (SCA_DATA*)G.pRoom->pSca + Slot;
+    pSca = (SCA_DATA*)ROOM_PTR(G.pRoom, pSca) + Slot;
     pSca->Id = (pSca->Id & 0x7F) | (((SCE_SCA_ID_REC*)pData)->Id & 0xFF80);
     pSce->Data = pData + 4;
     return 1;
@@ -869,14 +869,26 @@ ULONG Plc_gun_eff(SCE_TASK* pSce)
     ULONG k32;    // constant -0x32, loaded with inline asm ahead of its stores
 
     Dead[0] = 0x8C;
+#if defined(__mips__)
     __asm__ volatile ("li %0,0x25D" : "=r"(v25d));
+#else
+    v25d = 0x25D;
+#endif
+#if defined(__mips__)
     __asm__ volatile ("li %0,0x91" : "=r"(k91));
+#else
+    k91 = 0x91;
+#endif
     Dead[1] = v25d;
     Dead[1] = 0x1F4;
     Dead[2] = 0;
     Dead[2] = -0x19;
     Dead[1] = 0x109;
+#if defined(__mips__)
     __asm__ volatile ("li %0,-0x32" : "=r"(k32));
+#else
+    k32 = -0x32;
+#endif
     Dead[0] = k91;
     Dead[0] = k91;
     Dead[2] = k32;
@@ -1054,7 +1066,7 @@ ULONG Sce_em_set(SCE_TASK* pSce)
 {
     register tagGLOBAL* pG = &G;    // local alias for global G state
     register LONG Em_no;    // work slot index: record Em_no + 2 (-1 selects the player slot)
-    register ULONG Mem_top;    // next free work address while the enemy is built
+    register ULONGPTR Mem_top;    // next free work address while the enemy is built
     register ULONG Kind;    // enemy kind from Em_kind_search
     register ENEMY_WORK* pEm;    // work being initialised
     register ENEMY_WORK* pT;    // work of the previous spawn (Sce.pC_em before it is reassigned)
@@ -1097,7 +1109,7 @@ ULONG Sce_em_set(SCE_TASK* pSce)
         pG->ppEnemy_end = &pG->pEnemy[Em_no + 1];
     }
 
-    Mem_top = (ULONG)pG->pFree_work;
+    Mem_top = (ULONGPTR)pG->pFree_work;
 
     pEm->Be_flg = 1;
     pEm->Se_type = pSce_em->Sound_flg;
@@ -1185,7 +1197,7 @@ ULONG Sce_em_set(SCE_TASK* pSce)
 
         Mem_top = Emd_load(Sce.C_id, pEm, Mem_top);
         Sce.Type = 0;
-        Sce.pCScd = (UCHAR*)G.pRoom->pScd;
+        Sce.pCScd = (UCHAR*)ROOM_PTR(G.pRoom, pScd);
 
         // pT is the model used by the previous spawn (Sce.pC_em before the reassignment)
         if (pEm->Model_type & 0x80)
@@ -1297,7 +1309,7 @@ ULONG Sce_em_set2(SCE_TASK* pSce)
             INT Id;    // work slot index: record Em_no + 2
             UCHAR Ty;    // enemy Id, selects the Sc_id
             UCHAR Se;    // Sound_flg of the record
-            ULONG Rv;    // Em_kind_search result, then the PartsWork_set result
+            ULONGPTR Rv;    // Em_kind_search result, then the PartsWork_set result
             ENEMY_WORK* pEw;    // work being initialised
             ENEMY_WORK* pEm_prev;    // work of the previous spawn (Sce.pC_em before it is reassigned)
             SCE_EM_SET_WORK* pRec;    // alias of the spawn record pSce_em
@@ -1393,9 +1405,9 @@ ULONG Sce_em_set2(SCE_TASK* pSce)
                     pEw->Model_type &= 0x7F; // clears the 0x80 bit when the kind differs from the previous spawn
                 }
                 Sce.C_kind = (UCHAR)Rv;
-                pNext = (UCHAR*)Emd_load(Sce.C_id, pEw, (ULONG)pNext);
+                pNext = (UCHAR*)Emd_load(Sce.C_id, pEw, (ULONGPTR)pNext);
                 Sce.Type = 0;
-                Sce.pCScd = (UCHAR*)G.pRoom->pScd;
+                Sce.pCScd = (UCHAR*)ROOM_PTR(G.pRoom, pScd);
                 if ((pEw->Model_type & 0x80) != 0) // Model_type 0x80: take the sub-table pointers from the previous model
                 {
                     // reads the previous model (pEm_prev = Sce.pC_em before the reassignment)
@@ -1420,13 +1432,13 @@ ULONG Sce_em_set2(SCE_TASK* pSce)
                 pEw->Tpage = Sce.pC_em->Tpage;
                 pEw->Clut = Sce.pC_em->Clut;
             }
-            Rv = PartsWork_set(pEw, (ULONG)pNext);
+            Rv = PartsWork_set(pEw, (ULONGPTR)pNext);
             pNext = (UCHAR*)PartsWork_link(pEw, Rv, pEw->pKan_t_ptr, 0);
             Sa_dat_set(pEw, pEw->pSa_dat);
             pG->pFree_work = pNext;
             if ((G.Status_flg & STAT_MIRROR_MATRIX) != 0)
             {
-                pG->pFree_work = (UCHAR*)Mirror_model_cp(pEw, (ULONG)pNext);
+                pG->pFree_work = (UCHAR*)Mirror_model_cp(pEw, (ULONGPTR)pNext);
             }
             pEw->Move_no = 0;
             pEw->Timer0 = pSce_em->Motion;
@@ -1659,16 +1671,20 @@ ULONG Mizu_div_set(SCE_TASK* pSce)
     UINT Div_num;    // number of division primitive sets (record +1)
     INT i;    // loop counter
     INT j;    // loop counter
-    ULONG Ret;    // pSce->Data first, then the return value
+    ULONGPTR Ret;    // pSce->Data first, then the return value
 
-    Ret = (ULONG)pSce->Data;
+    Ret = (ULONGPTR)pSce->Data;
     Div_num = ((UCHAR*)Ret)[1];
     Sce.Mizu_div_max = Div_num;
     if (Div_num != 0)
     {
         Sce.pMizu_div = (POLY_GT4*)G.pFree_work;
         pPrim0 = G.pFree_work;
+#if defined(PLATFORM_PC)
+        G.pFree_work = G.pFree_work + Div_num * (13 * 2 * sizeof(POLY_GT4));    // 0x548 on the PS1
+#else
         G.pFree_work = G.pFree_work + Div_num * 0x548;
+#endif
         do
         {
             for (i = 0; i < 13; i++)
@@ -1677,7 +1693,11 @@ ULONG Mizu_div_set(SCE_TASK* pSce)
                 {
                     // fills one GT4 division primitive from an 8-byte coord row: a fixed header
                     // and rgb, with u = x*0x7F/0x12 and v = y*7 per vertex
+#if defined(PLATFORM_PC)
+                    setlen(pPrim0, 12);    // PsyZ tag: separate addr and len words
+#else
                     ((POLY_GT4*)pPrim0)->tag = 0x0C000000;
+#endif
                     *(ULONG*)&((POLY_GT4*)pPrim0)->r0 = 0x3E808080;
                     ((POLY_GT4*)pPrim0)->u0 = (UCHAR)(((INT)Div_prim_coord[i][0] * 0x7F) / 0x12);
                     ((POLY_GT4*)pPrim0)->v0 = (UCHAR)(Div_prim_coord[i][1] * 7);
@@ -1698,7 +1718,7 @@ ULONG Mizu_div_set(SCE_TASK* pSce)
         do { pSce->Data += 2; } while (0);
         Ret = 1;
     }
-    return Ret;
+    return (ULONG)Ret;
 }
 
 ULONG Keep_Item_ck(SCE_TASK* pSce)
@@ -1902,7 +1922,7 @@ ULONG Light_pos_set(SCE_TASK* pSce)
     SHORT (*pPos_work)[3];    // light position triple being edited
 
     pData = pSce->Data;
-    pPos_work = (G.pRoom)->pLight[G.SaveData.Cut_no].Pos + pData[2];
+    pPos_work = ROOM_PTR(G.pRoom, pLight)[G.SaveData.Cut_no].Pos + pData[2];
     Axis = pData[3];
     // 12 is tested first, then 11 or 13, with the bodies placed after the compares
     switch (Axis)
@@ -1926,7 +1946,7 @@ ULONG Light_kido_set(SCE_TASK* pSce)
     UCHAR* pData;    // script record being decoded (pSce->Data)
 
     pData = pSce->Data;
-    (G.pRoom)->pLight[G.SaveData.Cut_no].L[pData[1]] = ((SCE_LIGHT_KIDO_REC*)pData)->Val;
+    ROOM_PTR(G.pRoom, pLight)[G.SaveData.Cut_no].L[pData[1]] = ((SCE_LIGHT_KIDO_REC*)pData)->Val;
     pSce->Data = pData + 4;
     return 1;
 }
@@ -1937,7 +1957,7 @@ ULONG Light_color_set(SCE_TASK* pSce)
     UCHAR (*pCol)[3];    // light colour triple being edited
 
     pData = pSce->Data;
-    pCol = (G.pRoom)->pLight[G.SaveData.Cut_no].Col + pData[1];
+    pCol = ROOM_PTR(G.pRoom, pLight)[G.SaveData.Cut_no].Col + pData[1];
     (*pCol)[0] = pData[2];
     (*pCol)[1] = pData[3];
     (*pCol)[2] = pData[4];
@@ -1952,7 +1972,7 @@ ULONG Light_pos_set2(SCE_TASK* pSce)
     SHORT (*pPos_work)[3];    // light position triple being edited
 
     pData = pSce->Data;
-    pPos_work = (G.pRoom)->pLight[pData[1]].Pos + pData[2];
+    pPos_work = ROOM_PTR(G.pRoom, pLight)[pData[1]].Pos + pData[2];
     Axis = pData[3];
     // 12 is tested first, then 11 or 13, as in Light_pos_set
     switch (Axis)
@@ -1976,7 +1996,7 @@ ULONG Light_kido_set2(SCE_TASK* pSce)
     UCHAR* pData;    // script record being decoded (pSce->Data)
 
     pData = pSce->Data;
-    (G.pRoom)->pLight[pData[2]].L[pData[3]] = ((SCE_LIGHT_KIDO2_REC*)pData)->Val;
+    ROOM_PTR(G.pRoom, pLight)[pData[2]].L[pData[3]] = ((SCE_LIGHT_KIDO2_REC*)pData)->Val;
     pSce->Data = pData + 6;
     return 1;
 }
@@ -1987,7 +2007,7 @@ ULONG Light_color_set2(SCE_TASK* pSce)
     UCHAR (*pCol)[3];    // light colour triple being edited
 
     pData = pSce->Data;
-    pCol = (G.pRoom)->pLight[pData[1]].Col + pData[2];
+    pCol = ROOM_PTR(G.pRoom, pLight)[pData[1]].Col + pData[2];
     (*pCol)[0] = pData[3];
     (*pCol)[1] = pData[4];
     (*pCol)[2] = pData[5];
@@ -2013,11 +2033,11 @@ ULONG Flr_set(SCE_TASK* pSce)
         entries are 12 bytes (6 USHORTs) and the flag word read here is at
         +10 of the entry, i.e. +12 bytes from the block start for entry 0.
     */
-    A0 = (USHORT*)(G.pRoom)->pFloor;
+    A0 = (USHORT*)ROOM_PTR(G.pRoom, pFloor);
     D0 = pSce->Data[1];
     if (D0 < *A0)
     {
-        A0 = (USHORT*)(-(-((ULONG)A0 + D0 * 12) - 12));
+        A0 = (USHORT*)(-(-((ULONGPTR)A0 + D0 * 12) - 12));
         if (pSce->Data[2] == 1)
         {
             *A0 &= ~0x80;

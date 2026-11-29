@@ -14,8 +14,14 @@
 
 struct tagMODEL_LINK_INFO
 {
+#if defined(PLATFORM_PC)
+    // PC port: read from the RDT, so 32-bit address words (read with ADR32_PTR)
+    ULONG Tim_adr;      // TIM (texture) address for the room object model
+    ULONG Tmd_adr;      // TMD (mesh) address for the room object model
+#else
     ULONG* Tim_adr;     // TIM (texture) address for the room object model
     ULONG* Tmd_adr;     // TMD (mesh) address for the room object model
+#endif
 };
 
 /*
@@ -36,8 +42,8 @@ struct tagSCE_TASK
     UCHAR* Lstack[4][4];                // loop body start position per Sub_ctr/Loop_ctr level
     UCHAR* Lbreak[4][4];                // loop exit (break) position per Sub_ctr/Loop_ctr level
     SHORT Lcnt[4][4];                   // remaining iteration count per Sub_ctr/Loop_ctr level
-    ULONG Stack[4][8];                  // Gosub return-address stack per Sub_ctr level
-    ULONG* pS_SP;                       // current write position into Stack
+    ULONGPTR Stack[4][8];               // Gosub return-address stack per Sub_ctr level
+    ULONGPTR* pS_SP;                    // current write position into Stack
     UCHAR* Ret_addr[4];                 // Gosub return address per Sub_ctr level
     ENEMY_WORK* pWork;                  // enemy/object/door work this task drives
     SHORT Spd_x;                        // pWork speed, X

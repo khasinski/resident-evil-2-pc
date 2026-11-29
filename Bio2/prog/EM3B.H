@@ -30,7 +30,9 @@
 #define EM_MAIN    Em13b
 #endif
 
+#if !defined(PLATFORM_PC) // PC port: GCC 15 rejects old-style redeclarations of prototyped functions
 extern ENEMY_WORK* Set_enemy_work();    // allocates a free enemy work slot
+#endif
 extern VOID Kill_enemy_work();          // releases an enemy work slot back to the pool
 
 /*
@@ -41,7 +43,7 @@ VOID EM_MAIN(ENEMY_WORK* pEm);
 /*
     sets up a freshly spawned enemy for its type
  */
-static VOID Em3b_Init(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em3b_Init(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     sets up a wall-mounted enemy's facing and hit box
@@ -51,48 +53,48 @@ static VOID Em3b_Init_wall(ENEMY_WORK* pEm, SHORT rx, SHORT ry, SHORT rz);
 /*
     per-frame movement dispatch, also ticks the attack/spawn timers
  */
-static VOID Em3b_Move(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em3b_Move(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     movement-state 0 dispatch between the chase and attack sub-states
  */
-static VOID Em3b_Move_move(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em3b_Move_move(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     chases the player, picking a new heading on a timer and
     triggering the attack sub-state when in range
  */
-static VOID Em3b_mv_move00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em3b_mv_move00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     plays the attack animation and effect, then returns to the chase
  */
-static VOID Em3b_mv_move10(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em3b_mv_move10(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     falling/knockdown physics, lands once Pos_y reaches Ground
  */
-static VOID Em3b_Move_fall(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em3b_Move_fall(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     parent-enemy movement dispatch, then refreshes the child count
  */
-static VOID Em3b_Move_oya(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em3b_Move_oya(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     waits out a timer, then queues a batch of children to spawn
  */
-static VOID Em3b_mv_oya00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em3b_mv_oya00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     spawns one queued child per call until the batch is used up
  */
-static VOID Em3b_mv_oya10(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em3b_mv_oya10(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     ends the parent's spawn sub-state
  */
-static VOID Em3b_mv_oya20(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em3b_mv_oya20(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     refreshes the parent's live-child count on a timer
@@ -102,49 +104,49 @@ static VOID Ck_total(ENEMY_WORK* pEm);
 /*
     wall-mounted enemy's per-frame movement
  */
-static VOID Em3b_Move_wall(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em3b_Move_wall(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     patrol movement, reverses heading on a timer and swaps hit box
     depending on the player's type
  */
-static VOID Em3b_Move_loop(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em3b_Move_loop(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     second parent-enemy movement dispatch, then refreshes the child count
  */
-static VOID Em3b_Move_oya2(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em3b_Move_oya2(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     queues a single child to spawn once the scenario flag is set
  */
-static VOID Em3b_mv_oya200(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em3b_mv_oya200(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     ends the second parent's spawn sub-state
  */
-static VOID Em3b_mv_oya220(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em3b_mv_oya220(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     damage-state handler, no per-frame behaviour
  */
-static VOID Em3b_Damage(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em3b_Damage(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     death animation, tints the shadow, spawns blood and shrinks
     the body parts before moving to the dead state
  */
-static VOID Em3b_Die(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em3b_Die(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     scenario-state handler, no per-frame behaviour
  */
-static VOID Em3b_Scenario(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em3b_Scenario(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     post-death shrink/fade sequence, frees the work slot once collapsed
  */
-static VOID Em3b_Dead(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em3b_Dead(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     spawns a blood effect at a body part, facing the player

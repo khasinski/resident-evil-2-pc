@@ -758,11 +758,16 @@ VOID Oma_pull(ENEMY_WORK* pEm, OBJ_MODEL_WORK* pOm)
     register AT_DATA* pEat;    // the enemy's box
     register OBJ_MODEL_WORK* pOm2;    // neighbouring object under test
     register LONG Bak;    // enemy position saved before a correction, then a scratch coordinate
-    __complex__ unsigned long bounds_address;    // __real__ carries a scratch AT_DATA* cast through the
+    // bounds_address: __real__ carries a scratch AT_DATA* cast through the
     // identity "x | (x & mask)" no-op idiom used to build pOat2 (e.g. line ~802); __imag__ carries a
     // separate scratch OBJ_MODEL_WORK* cast through the XOR/AND no-op idioms further down in the same
     // loop (e.g. lines ~863-876) -- packing both into one register pair keeps these short-lived,
     // loop-local pointer scratch values live without spilling, instead of allocating two separate locals
+#if defined(PLATFORM_PC)
+    __complex__ unsigned long long bounds_address;    // pointer-sized halves (ULONGPTR)
+#else
+    __complex__ unsigned long bounds_address;
+#endif
     SVECTOR Dead_vec = { 200, 0, 0, 0 };    // never read
     VECTOR Jump_pos;    // unused; reserves this stack slot
 
@@ -836,7 +841,7 @@ VOID Oma_pull(ENEMY_WORK* pEm, OBJ_MODEL_WORK* pOm)
                     continue;
                 }
 
-                __real__ bounds_address = (ULONG)pOm2->Atd;
+                __real__ bounds_address = (ULONGPTR)pOm2->Atd;
                 pOat2 = (AT_DATA*)(__real__ bounds_address | (__real__ bounds_address & (ULONG)Z2));
                 if (pOat->Y - pOat->At_h != pOm2->Atd[0].Y - pOm2->Atd[0].At_h)
                 {
@@ -905,20 +910,20 @@ VOID Oma_pull(ENEMY_WORK* pEm, OBJ_MODEL_WORK* pOm)
 
                 if (Flg == 1)
                 {
-                    __imag__ bounds_address = (ULONG)pOm2;
+                    __imag__ bounds_address = (ULONGPTR)pOm2;
                     __real__ bounds_address = ((OBJ_MODEL_WORK*)(__imag__ bounds_address | (__imag__ bounds_address & (ULONG)Old_at)))->Atd[0].Z - pEat->Z;
                     Oma_pull_hosei_z(pEm, pOat2, (LONG)__real__ bounds_address, D);
                     return;
                 }
 
                 Bak = pEm->Old_z2 + pEat->Ofs_z;
-                if ((ULONG)(pOat->Z - Bak + DD1) < (ULONG)(DD1 << 1) && (ULONG)(((OBJ_MODEL_WORK*)(((__imag__ bounds_address = ((ULONG)pOm2 ^ (ULONG)Flg) + 4UL) - 4UL) ^ (ULONG)Flg))->Atd[0].Z - Bak + DD2) < (ULONG)(DD2 << 1))
+                if ((ULONG)(pOat->Z - Bak + DD1) < (ULONG)(DD1 << 1) && (ULONG)(((OBJ_MODEL_WORK*)(((__imag__ bounds_address = ((ULONGPTR)pOm2 ^ (ULONG)Flg) + 4UL) - 4UL) ^ (ULONG)Flg))->Atd[0].Z - Bak + DD2) < (ULONG)(DD2 << 1))
                 {
                     Oma_pull_hosei_z(pEm, pOat, Z2, D);
                     return;
                 }
 
-                if ((Z2 ^ (pOat->Z - ((OBJ_MODEL_WORK*)(((__imag__ bounds_address = ((ULONG)pOm2 ^ (ULONG)Flg) + 4UL) - 4UL) ^ (ULONG)Flg))->Atd[0].Z)) < 0)
+                if ((Z2 ^ (pOat->Z - ((OBJ_MODEL_WORK*)(((__imag__ bounds_address = ((ULONGPTR)pOm2 ^ (ULONG)Flg) + 4UL) - 4UL) ^ (ULONG)Flg))->Atd[0].Z)) < 0)
                 {
                     Oma_pull_hosei_x(pEm, pOat, X2, W);
                 }
@@ -953,8 +958,8 @@ VOID Oma_pull(ENEMY_WORK* pEm, OBJ_MODEL_WORK* pOm)
                     continue;
                 }
 
-                __real__ bounds_address = (ULONG)pOm2->Atd;
-                pOat2 = (AT_DATA*)(__real__ bounds_address | (__real__ bounds_address & (ULONG)pEat));
+                __real__ bounds_address = (ULONGPTR)pOm2->Atd;
+                pOat2 = (AT_DATA*)(__real__ bounds_address | (__real__ bounds_address & (ULONGPTR)pEat));
                 if (pOat->Y - pOat->At_h != pOm2->Atd[0].Y - pOm2->Atd[0].At_h)
                 {
                     continue;
@@ -1022,18 +1027,18 @@ VOID Oma_pull(ENEMY_WORK* pEm, OBJ_MODEL_WORK* pOm)
 
                 if (Flg == 1)
                 {
-                    __imag__ bounds_address = (ULONG)pOm2;
+                    __imag__ bounds_address = (ULONGPTR)pOm2;
                     Oma_pull_hosei_x(pEm, pOat2, ((OBJ_MODEL_WORK*)(__imag__ bounds_address | (__imag__ bounds_address & (ULONG)X2)))->Atd[0].X - pEat->X, W);
                     return;
                 }
 
                 X = pEm->Old_x2 + pEat->Ofs_x;
-                if ((ULONG)(pOat->X - X + WW1) < (ULONG)(WW1 << 1) && (ULONG)(((OBJ_MODEL_WORK*)(((__imag__ bounds_address = ((ULONG)pOm2 ^ (ULONG)Flg) + 4UL) - 4UL) ^ (ULONG)Flg))->Atd[0].X - X + WW2) < (ULONG)(WW2 << 1))
+                if ((ULONG)(pOat->X - X + WW1) < (ULONG)(WW1 << 1) && (ULONG)(((OBJ_MODEL_WORK*)(((__imag__ bounds_address = ((ULONGPTR)pOm2 ^ (ULONG)Flg) + 4UL) - 4UL) ^ (ULONG)Flg))->Atd[0].X - X + WW2) < (ULONG)(WW2 << 1))
                 {
                     Oma_pull_hosei_x(pEm, pOat, X2, W);
                     return;
                 }
-                if ((X2 ^ (pOat->X - ((OBJ_MODEL_WORK*)(((__imag__ bounds_address = ((ULONG)pOm2 ^ (ULONG)Flg) + 4UL) - 4UL) ^ (ULONG)Flg))->Atd[0].X)) < 0)
+                if ((X2 ^ (pOat->X - ((OBJ_MODEL_WORK*)(((__imag__ bounds_address = ((ULONGPTR)pOm2 ^ (ULONG)Flg) + 4UL) - 4UL) ^ (ULONG)Flg))->Atd[0].X)) < 0)
                 {
                     Oma_pull_hosei_z(pEm, pOat, Z2, D);
                 }

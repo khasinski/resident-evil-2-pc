@@ -274,8 +274,14 @@ static VOID Set_tri(SVECTOR* pP1, SVECTOR* pP2, SVECTOR* pP3)
 {
     static POLY_F3 Tri[2] =
     {
+#if defined(PLATFORM_PC)
+        // PsyZ tag is two words (addr, len)
+        { 0, 0, 255, 255, 255, 0, 0, 0, 0, 0, 0, 0 }, // 0 //
+        { 0, 0, 255, 255, 255, 0, 0, 0, 0, 0, 0, 0 }  // 1 //
+#else
         { 0, 255, 255, 255, 0, 0, 0, 0, 0, 0, 0 }, // 0 //
         { 0, 255, 255, 255, 0, 0, 0, 0, 0, 0, 0 }  // 1 //
+#endif
     };
     register POLY_F3* pTri;     // triangle primitive for the current draw buffer
     LONG p;                     // average depth returned by RotAverage3 (unused)

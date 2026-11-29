@@ -39,57 +39,57 @@ VOID Em133(ENEMY_WORK* pEm);
 /*
     dispatches on Routine_0 to the move/damage/die/scenario/dead handler below
  */
-static VOID Em33_Init(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em33_Init(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     runs the current move handler and the jump/turn/attack timers that gate it
  */
-static VOID Em33_Move(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em33_Move(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     dispatches on Routine_1 to the tojo sub-handlers below
  */
-static VOID Em33_Mv_tojo(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em33_Mv_tojo(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     starts the tojo entrance pose, clearing the Free work and growing the body
  */
-static VOID Em33_Mv_tojo00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em33_Mv_tojo00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     walks the entrance in, switching to Routine_2 once the scenario flag advances
  */
-static VOID Em33_Mv_tojo10(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em33_Mv_tojo10(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     checks whether the move distance clears the given rate, scaled by difficulty
  */
-static ULONG Mv_tojo20_0(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq, SHORT Rate);
+static ULONG Mv_tojo20_0(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq, SHORT Rate);
 
 /*
     fades the arm texture offsets toward the current timer value
  */
-static VOID Mv_tojo20_1(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Mv_tojo20_1(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     staged growth/opening sequence that exposes the heart core
  */
-static VOID Em33_Mv_tojo20(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em33_Mv_tojo20(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     finishes the tojo entrance and clears the markers it set
  */
-static VOID Em33_Mv_tojo30(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em33_Mv_tojo30(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     idle state; waits for the player to come into range before attacking
  */
-static VOID Em33_Mv_taiki(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em33_Mv_taiki(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     walk toward the player, turning and attacking when close enough
  */
-static VOID Em33_Mv_walk(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em33_Mv_walk(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     checks whether an attack move should start, from distance and facing
@@ -99,7 +99,7 @@ static LONG Mv_atck_ck(ENEMY_WORK* pEm);
 /*
     turns to face the player before attacking
  */
-static VOID Em33_Mv_turn(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em33_Mv_turn(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     checks whether to start turning toward the player
@@ -109,17 +109,17 @@ static VOID Mv_turn_ck(ENEMY_WORK* pEm);
 /*
     dispatches on Routine_1 to the atck sub-handlers below
  */
-static VOID Em33_Mv_atck(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em33_Mv_atck(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     starts an arm attack, picking the attacking arm by turn direction to the player
  */
-static VOID Em33_Mv_atck00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em33_Mv_atck00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     runs the attack swing and checks the arm hit against the player
  */
-static VOID Em33_Mv_atck10(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em33_Mv_atck10(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     checks and applies the arm-spark hit against the player
@@ -129,7 +129,7 @@ static LONG Arm_spark_ck(ENEMY_WORK* pEm, UCHAR no);
 /*
     finishing stage of the arm attack, resets the attack cooldown
  */
-static VOID Em33_Mv_atck20(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em33_Mv_atck20(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     forces a return to idle once the player is dead
@@ -139,62 +139,62 @@ static VOID Mv_kill_ck(ENEMY_WORK* pEm);
 /*
     dispatches on Routine_1 to the combo sub-handlers below
  */
-static VOID Em33_Mv_combo(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em33_Mv_combo(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     starts the combo attack, turning to face the player
  */
-static VOID Em33_Mv_combo00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em33_Mv_combo00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     runs the combo swing, checking each arm hit against the player in turn
  */
-static VOID Em33_Mv_combo10(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em33_Mv_combo10(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     finishing stage of the combo attack
  */
-static VOID Em33_Mv_combo20(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em33_Mv_combo20(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     dispatches on Routine_1 to the critical sub-handlers below
  */
-static VOID Em33_Mv_critical(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em33_Mv_critical(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     grabs the player and either breaks the grab or applies the kill/damage hit
  */
-static VOID Em33_Mv_critical00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em33_Mv_critical00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     holds the grabbed player bound to the enemy while it plays the critical move
  */
-static VOID Em33_Mv_critical10(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em33_Mv_critical10(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     throws the grabbed player off and returns to idle
  */
-static VOID Em33_Mv_critical20(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em33_Mv_critical20(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     dispatches on Routine_1 to the jump sub-handlers below
  */
-static VOID Em33_Mv_jump(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em33_Mv_jump(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     starts a scripted jump toward the fixed scenario landing point
  */
-static VOID Em33_Mv_jump00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em33_Mv_jump00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     wind-up stage before the jump, timed by distance to the player
  */
-static VOID Em33_Mv_jump10(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em33_Mv_jump10(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     runs the jump arc toward the guide area and attacks on landing
  */
-static VOID Em33_Mv_jump20(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em33_Mv_jump20(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     checks the jump landing/attack condition selected by Type
@@ -209,57 +209,57 @@ static VOID Mv_jump_ck(ENEMY_WORK* pEm);
 /*
     staggers away from the player
  */
-static VOID Em33_Mv_yoro(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em33_Mv_yoro(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     threatens the player without attacking
  */
-static VOID Em33_Mv_ikaku(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em33_Mv_ikaku(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     dispatches on Damage_no to the dmg sub-handlers below
  */
-static VOID Em33_Damage(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em33_Damage(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     applies the hit effects for a normal-damage reaction and checks the stagger/down thresholds
  */
-static VOID Em33_dmg_nml00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em33_dmg_nml00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     plays the normal-damage recoil and returns to the saved move once it ends
  */
-static VOID Em33_dmg_nml10(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em33_dmg_nml10(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     normal damage reaction
  */
-static VOID Em33_dmg_nml(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em33_dmg_nml(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     magnum damage reaction
  */
-static VOID Em33_dmg_mag(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em33_dmg_mag(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     combo-weapon damage reaction
  */
-static VOID Em33_dmg_combo(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em33_dmg_combo(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     fire damage reaction
  */
-static VOID Em33_dmg_fire(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em33_dmg_fire(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     acid (H2SO4) damage reaction
  */
-static VOID Em33_dmg_H2SO4(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em33_dmg_H2SO4(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     electric spark damage reaction
  */
-static VOID Em33_dmg_spark(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em33_dmg_spark(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     applies the magnum damage knockback/stagger shared by the dmg handlers
@@ -274,62 +274,62 @@ static LONG Die_move_rot(ENEMY_WORK* pEm, SHORT rot);
 /*
     death sequence
  */
-static VOID Em33_Die(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em33_Die(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     dispatches on Routine_2 to the scripted scenario sub-handlers below
  */
-static VOID Em33_Scenario(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em33_Scenario(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     scripted stage 0; holds the intro pose until the scenario script advances
  */
-static VOID Em33_sce00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em33_sce00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     scripted stage 1; drops the enemy onto the ground and shakes the screen on landing
  */
-static VOID Em33_sce10(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em33_sce10(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     scripted stage 2; walks in and applies the arm hit against the player
  */
-static VOID Em33_sce20(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em33_sce20(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     scripted stage 3; jumps away and lands to end the scene
  */
-static VOID Em33_sce30(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em33_sce30(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     scripted stage 4; holds position until the scenario flag marks it complete
  */
-static VOID Em33_sce40(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em33_sce40(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     applies combo-weapon damage from the player's attack
  */
-VOID Pldamage_Em133(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+VOID Pldamage_Em133(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     reels the enemy back from the player's push attack
  */
-static VOID Em33_pldmg_push(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em33_pldmg_push(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     plays the enemy's reaction to a combo weapon hit, selected by Routine_1
  */
-static VOID Em33_pldmg_combo1(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em33_pldmg_combo1(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     kills the enemy from the player's attack
  */
-VOID Pldie_Em133(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+VOID Pldie_Em133(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     dead state; runs after the death sequence finishes
  */
-static VOID Em33_Dead(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em33_Dead(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     dispatches on Core_rno0 to the core sub-handlers below

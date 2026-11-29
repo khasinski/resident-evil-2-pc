@@ -145,7 +145,7 @@ VOID Tex_ctr(VOID)
     CC_PARTS_WORK* pCcp;    // colour/texture-change part being processed
     DR_MOVE* pMove;         // VRAM copy primitive for the current buffer
     RECT* pRect;            // source rectangle of the copy for the current buffer
-    ULONG (*pOt)[16];       // ordering table of the current draw buffer
+    OT_TYPE (*pOt)[16];     // ordering table of the current draw buffer
     ULONG i;    // loop counter
     ULONG D0;               // current draw buffer id (G.Cbuf_id)
     ULONG D1;               // number of colour-change parts

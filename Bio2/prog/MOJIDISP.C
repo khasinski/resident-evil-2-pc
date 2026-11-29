@@ -41,6 +41,75 @@ const UCHAR s_Moji_next_mark_80010a1c[8] =
 // 0x1800 per bank). Moji.pPrim14_cur / pPrim8_cur walk the current bank; a bank is full when the
 // cursor reaches Prim_sprt[bank + 1] / Prim_sprt_8[bank + 1].
 
+#if defined(PLATFORM_PC)
+#include <stdarg.h>
+
+#define PRINT_ARG_MAX 16
+
+// Print_main reads its arguments as pointer-sized slots after the format pointer (the PS1
+// stack layout). Copy the variadic arguments into such an array: one slot per '%' (a "%%"
+// takes a slot as well), %s a pointer, %c and %d an int.
+static VOID Print_args(UCHAR** pSlot, UCHAR* pFmt, va_list Ap)
+{
+    INT n;    // next slot
+
+    pSlot[0] = pFmt;
+    n = 1;
+    while (*pFmt && n < PRINT_ARG_MAX)
+    {
+        if (*pFmt++ != '%')
+        {
+            continue;
+        }
+        while (*pFmt >= '0' && *pFmt <= '9')
+        {
+            pFmt++;
+        }
+        switch (*pFmt)
+        {
+        case '%':
+            pSlot[n++] = 0;
+            break;
+        case 's':
+            pSlot[n++] = va_arg(Ap, UCHAR*);
+            break;
+        case 'c':
+        case 'd':
+            pSlot[n++] = (UCHAR*)(LONGPTR)va_arg(Ap, INT);
+            break;
+        default:
+            continue;
+        }
+        pFmt++;
+    }
+    while (n < PRINT_ARG_MAX)
+    {
+        pSlot[n++] = 0;
+    }
+}
+
+LONG Print8(ULONG x, ULONG y, ULONG c, ULONG p, UCHAR* pPtr, ...)
+{
+    UCHAR* Slot[PRINT_ARG_MAX];    // format pointer and its arguments
+    va_list Ap;
+
+    va_start(Ap, pPtr);
+    Print_args(Slot, pPtr, Ap);
+    va_end(Ap);
+    return Print_main(x, y, c << 4 | p, Slot);
+}
+
+LONG Print14(ULONG x, ULONG y, ULONG c, ULONG p, UCHAR* pPtr, ...)
+{
+    UCHAR* Slot[PRINT_ARG_MAX];    // format pointer and its arguments
+    va_list Ap;
+
+    va_start(Ap, pPtr);
+    Print_args(Slot, pPtr, Ap);
+    va_end(Ap);
+    return Print_main(x, y, (c << 4) | p | 0x200, Slot);
+}
+#else
 LONG Print8(ULONG x, ULONG y, ULONG c, ULONG p, UCHAR* pPtr)
 {
     LONG Len;    // length returned by Print_main
@@ -60,6 +129,7 @@ LONG Print14(ULONG x, ULONG y, ULONG c, ULONG p, UCHAR* pPtr)
     Len = Print_main(x, y, c | p, &pPtr);
     return Len;
 }
+#endif
 
 // Text entry header at the start of each Moji_buff entry: SHORT X at +0, SHORT Y at +2,
 // USHORT Attr at +4; glyph codes follow from +6. Print_main writes it, moji_trans_main reads it.
@@ -78,9 +148,9 @@ LONG Print_main(ULONG x, ULONG y, ULONG attr, UCHAR** pSave)
     register UCHAR* pOut; // write cursor into the Moji_buff packet
     register UCHAR* pDigit; // glyph table row used to map a digit value to its font code (ascii_tbl[0])
     register UCHAR* pFmt; // read cursor into the format string
-    register LONG i; // scratch: digit divisor (1, 10, 100...), then the packet length
+    register LONGPTR i; // scratch: format pointer, digit divisor (1, 10, 100...), then the packet length
     register LONG Pad; // %d: leading pad characters still to emit for the field width
-    register LONG Arg; // current variadic argument (integer value, character or string pointer)
+    register LONGPTR Arg; // current variadic argument (integer value, character or string pointer)
     register LONG j; // count of variadic arguments consumed so far
     register LONG Keta; // %d: number of decimal digits in the value
     register LONG Width; // %d: requested minimum field width (0 = none)
@@ -89,7 +159,11 @@ LONG Print_main(ULONG x, ULONG y, ULONG attr, UCHAR** pSave)
     // __imag__ snapshots Moji.pBuff_ptr before the glyph loop advances pOut; __real__ then holds
     // the packet length (pOut minus that snapshot), recomputed through a double-negate subtract
     // so the one register pair carries the base pointer into the length it produces.
+#if defined(PLATFORM_PC)
+    __complex__ long long output_count;    // pointer-sized halves (LONGPTR)
+#else
     __complex__ long output_count;
+#endif
 
     pFmt = *pSave;
     pAp = pSave + 1;
@@ -110,10 +184,10 @@ LONG Print_main(ULONG x, ULONG y, ULONG attr, UCHAR** pSave)
                 pDigit = ascii_tbl[0];
                 if (*pFmt == 0x25)
                 {
-                    i = (LONG)pFmt;
+                    i = (LONGPTR)pFmt;
                     j++;
                     pAp++;
-                    Arg = (LONG)pAp[-1];
+                    Arg = (LONGPTR)pAp[-1];
 
                     pFmt = (UCHAR*)i + 1;
 
@@ -152,7 +226,7 @@ LONG Print_main(ULONG x, ULONG y, ULONG attr, UCHAR** pSave)
                         }
                         Keta = 1;
                         i = 1;
-                        x = Arg * Sign;
+                        x = (ULONG)(Arg * Sign);
                         while ((LONG)x / i >= 10)
                         {
                             i *= 10;
@@ -219,17 +293,17 @@ skip:
 
             *pOut++ = 0;
 
-            __imag__ output_count = (LONG)Moji.pBuff_ptr;
+            __imag__ output_count = (LONGPTR)Moji.pBuff_ptr;
             i = pOut - (UCHAR*)__imag__ output_count;
             __real__ output_count = -(-((ULONG)i + (ULONG)__imag__ output_count) + (ULONG)__imag__ output_count);
-            Moji.pBuff_ptr = (UCHAR*)(((ULONG)pOut + 1) >> 1 << 1);
+            Moji.pBuff_ptr = (UCHAR*)(((ULONGPTR)pOut + 1) >> 1 << 1);
 
-            return __real__ output_count - 7;
+            return (LONG)(__real__ output_count - 7);
         }
     }
 }
 
-LONG Mess_set(ULONG Pos_xy, USHORT Attr, ULONG Mess_no, ULONG Stop_data)
+LONG Mess_set(ULONG Pos_xy, USHORT Attr, ULONGPTR Mess_no, ULONG Stop_data)
 {
     register MOJIDISP* pMoji; // local alias for the global Moji text state
     register tagGLOBAL* pG; // local alias for the global G state
@@ -298,11 +372,11 @@ LONG Mess_set(ULONG Pos_xy, USHORT Attr, ULONG Mess_no, ULONG Stop_data)
         if ((G.System_flg & (SYS_ALT_DATA_SET | SYS_ALT_DEATH_FX)) == SYS_ALT_DATA_SET)
         {
             Moji.Mess_attr |= 0x4000;
-            Moji.Mess_top = G.pRoom->pMessage_sub;
+            Moji.Mess_top = ROOM_PTR(G.pRoom, pMessage_sub);
         }
         else
         {
-            Moji.Mess_top = G.pRoom->pMessage;
+            Moji.Mess_top = ROOM_PTR(G.pRoom, pMessage);
         }
         pMoji->Mess_top += *(USHORT*)(pMoji->Mess_top + (Mess_no << 1));
         break;
@@ -339,11 +413,11 @@ LONG Mess_set(ULONG Pos_xy, USHORT Attr, ULONG Mess_no, ULONG Stop_data)
             if ((G.System_flg & (SYS_ALT_DATA_SET | SYS_ALT_DEATH_FX)) == SYS_ALT_DATA_SET)
             {
                 pMoji->Mess_attr = Attr | 0x4000;
-                pMoji->Mess_top = pG->pRoom->pMessage_sub;
+                pMoji->Mess_top = ROOM_PTR(pG->pRoom, pMessage_sub);
             }
             else
             {
-                pMoji->Mess_top = pG->pRoom->pMessage;
+                pMoji->Mess_top = ROOM_PTR(pG->pRoom, pMessage);
             }
             pMoji->Mess_top += *(USHORT*)(pMoji->Mess_top + (Mess_no << 1));
             break;
@@ -1048,7 +1122,11 @@ VOID Mess_print(ULONG Pos_x, ULONG Pos_y, UCHAR* pMess, ULONG Attr)
     column = (Attr & 7) << 1;
 
     pOt_keep0 = (ULONG*)&Moji.Moji_mode[G.Cbuf_id][column];
+#if defined(PLATFORM_PC)
+    pOt_keep1 = (ULONG*)((DR_MODE*)pOt_keep0 + 1);    // next DR_MODE (PsyZ size)
+#else
     pOt_keep1 = pOt_keep0 + 3;
+#endif
 
     Clt = ((Attr & 0xF0) << 3) | 0x7810;
 
@@ -1172,7 +1250,11 @@ UCHAR* moji_trans_8(UCHAR* pBuff0, ULONG Pos, MOJIDISP* pMoji)
     register ULONG* pOld_prim; // last primitive linked, whose tag gets the next sprite's address
     register ULONG Moji_back; // attribute bit 8: semi-transparent backdrop flag
     register ULONG Clt; // CLUT word placed in the high half of the u0/v0/clut word
+#if defined(PLATFORM_PC)
+    u_long Keep_addr; // original link of the draw-mode primitive, restored after the chain
+#else
     register ULONG Keep_tag; // original tag of the draw-mode primitive, restored after the chain
+#endif
     register ULONG D0; // packet attribute word
     register ULONG bias; // CLUT row base (0x1E0 plus the backdrop flag)
     register ULONG color; // text color index from attribute bits 4-7, scaled for the CLUT
@@ -1201,7 +1283,11 @@ UCHAR* moji_trans_8(UCHAR* pBuff0, ULONG Pos, MOJIDISP* pMoji)
     pBuff0 += 2;
 
     pOld_prim = (ULONG*)&pMoji->Moji_mode[G.Cbuf_id][column];
+#if defined(PLATFORM_PC)
+    Keep_addr = getaddr(pOld_prim);
+#else
     Keep_tag = *pOld_prim;
+#endif
     do
     {
         if (*pBuff0 != ' ')
@@ -1213,7 +1299,11 @@ UCHAR* moji_trans_8(UCHAR* pBuff0, ULONG Pos, MOJIDISP* pMoji)
             i = *pBuff0 - ' ';
             *(ULONG*)&pP->u0 = ((i & 0x1F) << 3) + ((i & 0xE0) << 6) + Clt;
 
-            *pOld_prim = (*pOld_prim & 0xFF000000UL) | ((ULONG)pP & 0xFFFFFFUL);
+#if defined(PLATFORM_PC)
+            setaddr(pOld_prim, pP);    // PsyZ tag: full pointer link
+#else
+            *pOld_prim = (*pOld_prim & 0xFF000000UL) | ((ULONGPTR)pP & 0xFFFFFFUL);
+#endif
 
             pOld_prim = (ULONG*)pP;
 
@@ -1231,11 +1321,15 @@ UCHAR* moji_trans_8(UCHAR* pBuff0, ULONG Pos, MOJIDISP* pMoji)
             break;
         }
     } while (1);
+#if defined(PLATFORM_PC)
+    setaddr(pOld_prim, Keep_addr);
+#else
     *pOld_prim = (*pOld_prim & 0xFF000000UL) | (Keep_tag & 0xFFFFFFUL);
+#endif
 
     Moji.pPrim8_cur = pP;
 
-    return (UCHAR*)(((ULONG)pBuff0 + 2) >> 1 << 1);
+    return (UCHAR*)(((ULONGPTR)pBuff0 + 2) >> 1 << 1);
 }
 
 // Converts one queued text packet into 14-dot glyph sprites and returns the pointer past it.
@@ -1251,10 +1345,18 @@ UCHAR* moji_trans_14(UCHAR* pBuff0, ULONG Pos, MOJIDISP* pMoji)
     // holds &msg_space for the space-width lookup; neither uses __imag__.
     __complex__ long glyph_offset;
     __complex__ unsigned long sprite_code;    // packed rgb and flip code word stored to the primitive
+#if defined(PLATFORM_PC)
+    __complex__ unsigned long long space_base;    // address of msg_space (pointer-sized)
+#else
     __complex__ unsigned long space_base;    // address of msg_space for the space-width lookup
+#endif
     register ULONG Moji_back; // attribute bit 8: semi-transparent backdrop flag (later shifted to bit 25)
     register ULONG Clt; // CLUT word placed in the high half of the u0/v0/clut word
+#if defined(PLATFORM_PC)
+    u_long Keep_addr; // original link of the draw-mode primitive, restored after the chain
+#else
     register ULONG Keep_tag; // original tag of the draw-mode primitive, restored after the chain
+#endif
     register ULONG Prop; // attribute bit 0x4000: proportional spacing from msg_space
     register ULONG D1; // packet attribute word
     register SPRT* pP; // next free sprite in the current bank
@@ -1282,10 +1384,14 @@ UCHAR* moji_trans_14(UCHAR* pBuff0, ULONG Pos, MOJIDISP* pMoji)
     pBuff0 += 2;
 
     pOld_prim = (ULONG*)&pMoji->Moji_mode[G.Cbuf_id][D0];
+#if defined(PLATFORM_PC)
+    Keep_addr = getaddr(pOld_prim);
+#else
     Keep_tag = *pOld_prim;
+#endif
     Moji_back <<= 25;
     sprite_code = Moji_back | 0x64808080;
-    __real__ space_base = (ULONG)msg_space;
+    __real__ space_base = (ULONGPTR)msg_space;
     do
     {
         Size = 14;
@@ -1310,7 +1416,11 @@ UCHAR* moji_trans_14(UCHAR* pBuff0, ULONG Pos, MOJIDISP* pMoji)
 
             *(ULONG*)&pP->w = 0x000E000E;
 
-            *pOld_prim = (*pOld_prim & 0xFF000000UL) | ((ULONG)pP & 0xFFFFFFUL);
+#if defined(PLATFORM_PC)
+            setaddr(pOld_prim, pP);    // PsyZ tag: full pointer link
+#else
+            *pOld_prim = (*pOld_prim & 0xFF000000UL) | ((ULONGPTR)pP & 0xFFFFFFUL);
+#endif
 
             pOld_prim = (ULONG*)pP;
 
@@ -1334,11 +1444,15 @@ UCHAR* moji_trans_14(UCHAR* pBuff0, ULONG Pos, MOJIDISP* pMoji)
         Pos += Size;
     } while (*pBuff0);
 
+#if defined(PLATFORM_PC)
+    setaddr(pOld_prim, Keep_addr);
+#else
     *pOld_prim = (*pOld_prim & 0xFF000000UL) | (Keep_tag & 0xFFFFFFUL);
+#endif
 
     Moji.pPrim14_cur = pP;
 
-    return (UCHAR*)(((ULONG)pBuff0 + 2) >> 1 << 1);
+    return (UCHAR*)(((ULONGPTR)pBuff0 + 2) >> 1 << 1);
 }
 
 VOID Moji_buff_init(VOID)
@@ -1385,14 +1499,22 @@ VOID Moji_init(VOID)
     k = 0x300;
     do
     {
+#if defined(PLATFORM_PC)
+        setlen(pSpr, 4);    // PsyZ tag: separate addr and len words
+#else
         pSpr->tag = 0x4000000;
+#endif
         *(ULONG*)&pSpr->r0 = 0x64808080;
         pSpr++;
         j--;
     } while (j != 0);
     do
     {
+#if defined(PLATFORM_PC)
+        setlen(pSpr8, 3);
+#else
         pSpr8->tag = 0x3000000;
+#endif
         *(ULONG*)&pSpr8->r0 = 0x74808080;
         pSpr8++;
         k--;
@@ -1406,18 +1528,18 @@ VOID Moji_mode_init(VOID)
 {
     UINT i; // draw-mode pairs left to link
     DR_MODE* pDr_mode; // draw-mode primitive being linked
-    ULONG* pOt; // ordering table entry the pair is linked into
+    OT_TYPE* pOt; // ordering table entry the pair is linked into
 
     i = 8;
     pDr_mode = Moji.Moji_mode[G.Cbuf_id];
-    pOt = (ULONG*)(G.Ot0 + G.Cbuf_id);
+    pOt = G.Ot0[G.Cbuf_id];
     do
     {
         AddPrim(pOt, pDr_mode);
         AddPrim(pOt, pDr_mode + 1);
         pDr_mode += 2;
         i--;
-        pOt = pOt + 1; // next OT entry (ULONG stride)
+        pOt = pOt + 1; // next OT entry
     } while (i != 0);
     Moji.pPrim14_cur = Moji.Prim_sprt[G.Cbuf_id];
     Moji.pPrim8_cur = Moji.Prim_sprt_8[G.Cbuf_id];

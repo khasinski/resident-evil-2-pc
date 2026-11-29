@@ -23,6 +23,11 @@ struct tagBRANCH_TBL
     USHORT Str_no;     // index into branch_ofs/branch_data for the first entry's strings
 };
 
+#if defined(PLATFORM_PC)
+// the printf-style words are real variadic arguments on the PC (not stack slots after pPtr)
+LONG Print8(ULONG x, ULONG y, ULONG c, ULONG p, UCHAR* pPtr, ...);
+LONG Print14(ULONG x, ULONG y, ULONG c, ULONG p, UCHAR* pPtr, ...);
+#else
 /*
     print a string with the 8-dot font
  */
@@ -32,6 +37,7 @@ LONG Print8(ULONG x, ULONG y, ULONG c, ULONG p, UCHAR* pPtr);
     print a string with the 14-dot font
  */
 LONG Print14(ULONG x, ULONG y, ULONG c, ULONG p, UCHAR* pPtr);
+#endif
 
 typedef LONG (*PRINT14_VA)(ULONG x, ULONG y, ULONG c, ULONG p, UCHAR* pPtr, ...);   // Print14 called with extra printf-style args
 
@@ -44,7 +50,7 @@ LONG Print_main(ULONG x, ULONG y, ULONG attr, UCHAR** pSave);
 /*
     queue a message for display; fails if a message is already on screen
  */
-LONG Mess_set(ULONG Pos_xy, USHORT Attr, ULONG Mess_no, ULONG Stop_data);
+LONG Mess_set(ULONG Pos_xy, USHORT Attr, ULONGPTR Mess_no, ULONG Stop_data);
 
 /*
     per-frame message driver; advances the active message and flushes the glyph buffer

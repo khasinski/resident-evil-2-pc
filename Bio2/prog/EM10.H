@@ -74,7 +74,7 @@ struct SPL_FREE_WORK
 extern ULONG Pl_life_down(LONG Down_life, ULONG Mode);    // PLAYER.H; applies incoming damage to the player's life
 extern ULONG Gacha_ch(VOID);                              // EM_SUB.H; returns nonzero on a button-mash input this frame
 extern UCHAR Rnd_area(VOID);                              // ROOT_CK.H; picks a random area from the room's area block table
-extern ULONG Joint_move(ENEMY_WORK* pEm, ULONG Kan_t_ptr, ULONG Seq_t_ptr, ULONG Late_flg);    // JOINT.H; advances the motion sequencer one frame
+extern ULONG Joint_move(ENEMY_WORK* pEm, ULONGPTR Kan_t_ptr, ULONGPTR Seq_t_ptr, ULONG Late_flg);    // JOINT.H; advances the motion sequencer one frame
 extern UCHAR Root_ck();    // unprototyped: passes Mode without narrowing
 extern VOID Rot_neck_em(ENEMY_WORK* pPm, SHORT Cdir_y);    // EM_SUB.H; tracks another enemy's neck joint
 extern VOID Em_seq_sound(ENEMY_WORK* pEm);                 // EM_SUB.H; plays the sound effect encoded in the current animation frame
@@ -87,7 +87,7 @@ extern VOID MulLMatrix(MATRIX* lwm, MATRIX* klwm, MATRIX* nlm);    // MD_SUB.C; 
     the end of the cycle; used in place of Joint_move where no parts update
     is needed
  */
-extern ULONG Joint_move_skip(ENEMY_WORK* pEm, ULONG Seq_t_ptr);
+extern ULONG Joint_move_skip(ENEMY_WORK* pEm, ULONGPTR Seq_t_ptr);
 extern VOID Pad_vib_set0();        // Dual Shock vibration; unprototyped, passes ints unnarrowed
 extern VOID Pad_vib_set1();        // Dual Shock vibration; unprototyped, passes ints unnarrowed
 extern VOID Pad_vib_fade_set();    // Dual Shock vibration; unprototyped, passes ints unnarrowed
@@ -106,25 +106,25 @@ VOID EM_MAIN(ENEMY_WORK* pEm);
     sub-types for starting pose/routine/stats, and registers the
     player-damage/death callbacks
  */
-static VOID Em10_Init(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em10_Init(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     dispatches to one of the two movement-type handlers based on the low
     bits of Type
  */
-static VOID Em10_Move(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em10_Move(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     runs the branch-check and step handler for movement type 0 (idle/patrol
     walk), indexed by the current sub-routine
  */
-static VOID Em10_Move_type00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em10_Move_type00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     runs the branch-check and step handler for movement type 1
     (player-chasing walk), indexed by the current sub-routine
  */
-static VOID Em10_Move_type01(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em10_Move_type01(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     switches to the attack routine when the player is close and visible,
@@ -137,7 +137,7 @@ static VOID Em10_mv00_br(ENEMY_WORK* pEm);
     footstep/moan sounds, walks to a random destination, then loops;
     switches to the attack routine if the player closes in
  */
-static VOID Em10_mv00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em10_mv00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     plays the enemy SE whose number is in the sequence word's top nibble,
@@ -159,7 +159,7 @@ static VOID Em10_mv01_br(ENEMY_WORK* pEm);
     occasionally plays growl/moan sounds, and switches between walk and
     lunge/grope animation by type
  */
-static VOID Em10_mv01(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em10_mv01(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     checks distance/facing to trigger a lunge or bite, starts a pursuit
@@ -174,7 +174,7 @@ static VOID Em10_mv02_br(ENEMY_WORK* pEm);
     life while a scenario flag is set (triggering scripted death at zero),
     and times out back to the previous move
  */
-static VOID Em10_mv02(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em10_mv02(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // empty; no transition logic
 static VOID Em10_mv03_br(ENEMY_WORK* pEm);
@@ -185,7 +185,7 @@ static VOID Em10_mv03_br(ENEMY_WORK* pEm);
     knocking the player down), plays its own hit reaction and fall, then
     gets back up (scenario chance) or attacks a nearby ally while down
  */
-static VOID Em10_mv03(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em10_mv03(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // switches to the attack move and marks the player hit when close enough and facing them
 static VOID Em10_mv04_br(ENEMY_WORK* pEm);
@@ -195,13 +195,13 @@ static VOID Em10_mv04_br(ENEMY_WORK* pEm);
     the destination, and advances the running animation/movement each
     frame
  */
-static VOID Em10_mv04(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em10_mv04(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // empty; no transition logic
 static VOID Em10_mv05_br(ENEMY_WORK* pEm);
 
 // empty; does nothing while active
-static VOID Em10_mv05(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em10_mv05(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // empty; no transition logic
 static VOID Em10_mv06_br(ENEMY_WORK* pEm);
@@ -212,7 +212,7 @@ static VOID Em10_mv06_br(ENEMY_WORK* pEm);
     the hitbox back, and flags recovery complete once the stand-up
     animation ends
  */
-static VOID Em10_mv06(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em10_mv06(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // empty; no transition logic
 static VOID Em10_mv07_br(ENEMY_WORK* pEm);
@@ -222,7 +222,7 @@ static VOID Em10_mv07_br(ENEMY_WORK* pEm);
     attack sound, raises neck-tracking and damage flags during the swing,
     then clears them and returns to idle
  */
-static VOID Em10_mv07(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em10_mv07(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // empty; no transition logic
 static VOID Em10_mv08_br(ENEMY_WORK* pEm);
@@ -232,7 +232,7 @@ static VOID Em10_mv08_br(ENEMY_WORK* pEm);
     sound and raises the damage flag during the animation, then returns
     to normal AI and marks the attack finished
  */
-static VOID Em10_mv08(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em10_mv08(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     triggers the attack routine and marks the player hit when close,
@@ -242,7 +242,7 @@ static VOID Em10_mv08(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
 static VOID Em10_mv09_br(ENEMY_WORK* pEm);
 
 // brief transitional step: picks its motion and immediately advances to the next sub-state
-static VOID Em10_mv09(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em10_mv09(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // empty; no transition logic
 static VOID Em10_mv0a_br(ENEMY_WORK* pEm);
@@ -252,7 +252,7 @@ static VOID Em10_mv0a_br(ENEMY_WORK* pEm);
     footstep/arm-swing effects while walking, loops, then recovers, drifts
     toward the player at a crawl, and resets to walk again
  */
-static VOID Em10_mv0a(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em10_mv0a(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // empty; no transition logic
 static VOID Em10_mv0b_br(ENEMY_WORK* pEm);
@@ -263,7 +263,7 @@ static VOID Em10_mv0b_br(ENEMY_WORK* pEm);
     decay switches into an attack lunge with matching flags, resetting
     its stance counter
  */
-static VOID Em10_mv0b(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em10_mv0b(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // empty; no interrupt behavior
 static VOID Em10_mv0c_br(ENEMY_WORK* pEm);
@@ -273,7 +273,7 @@ static VOID Em10_mv0c_br(ENEMY_WORK* pEm);
     shuffle for a random duration facing the room's default direction,
     then returns to the normal walk state
  */
-static VOID Em10_mv0c(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em10_mv0c(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // empty; no interrupt behavior
 static VOID Em10_mv0d_br(ENEMY_WORK* pEm);
@@ -283,7 +283,7 @@ static VOID Em10_mv0d_br(ENEMY_WORK* pEm);
     damage/grapple flags; once the lunge ends, lands the hit and knocks
     the player down if close and undamaged, then moves to recovery
  */
-static VOID Em10_mv0d(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em10_mv0d(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     triggers the bite and marks the player hit when in range,
@@ -297,7 +297,7 @@ static VOID Em10_mv0e_br(ENEMY_WORK* pEm);
     releases back to normal movement once the hold animation or duration
     ends
  */
-static VOID Em10_mv0e(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em10_mv0e(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // empty; no interrupt behavior
 static VOID Em10_mv0f_br(ENEMY_WORK* pEm);
@@ -309,7 +309,7 @@ static VOID Em10_mv0f_br(ENEMY_WORK* pEm);
     certain variants, and resets every part's transform/visibility to
     its default pose
  */
-static VOID Em10_mv0f(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em10_mv0f(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // empty; no interrupt behavior
 static VOID Em10_mv10_br(ENEMY_WORK* pEm);
@@ -319,7 +319,7 @@ static VOID Em10_mv10_br(ENEMY_WORK* pEm);
     a specific frame, then transitions to the death/disposal routine once
     the animation ends
  */
-static VOID Em10_mv10(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em10_mv10(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // empty; placeholder
 static VOID Em10_mv11_br(ENEMY_WORK* pEm);
@@ -330,7 +330,7 @@ static VOID Em10_mv11_br(ENEMY_WORK* pEm);
     damage/timer flags and resets the attack routine on arrival, applying
     horizontal speed throughout
  */
-static VOID Em10_mv11(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em10_mv11(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     top-level hit reaction: clears the player's grab if this zombie held
@@ -339,7 +339,7 @@ static VOID Em10_mv11(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
     sub-type, then hands off to the per-damage-stage table indexed by
     damage count
  */
-static VOID Em10_Damage(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em10_Damage(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     flinch/stagger: plays a groan and blood-spray effect, rocks the torso
@@ -347,14 +347,14 @@ static VOID Em10_Damage(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
     next action (chase, attack, wander, or idle) by distance and a random
     roll
  */
-static VOID Em10_dm00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em10_dm00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     heavier knockback: shoves the zombie back with a blood burst,
     optionally ignites it or tears an arm by damage sub-type, then
     recovers into chase, attack, or wander once the knockback settles
  */
-static VOID Em10_dm01(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em10_dm01(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     sets the burning flag, spawns randomly placed fire-particle effects
@@ -386,20 +386,20 @@ static VOID Em10_Spdm(ENEMY_WORK* pEm);
     settling resets the corpse's pose/size/collision and switches to the
     lying-dead state
  */
-static VOID Em10_dm02(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em10_dm02(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     light-hit reaction: picks a stagger/flinch motion by hit direction,
     plays it through the joint-move stepper, then returns to normal AI
  */
-static VOID Em10_dm03(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em10_dm03(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     arm-bite reaction: swings the bitten limb toward the player via
     matrix rotation, plays an impact sound and a blood effect, settles
     the limb, then returns to normal AI with either outcome branch
  */
-static VOID Em10_dm04(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em10_dm04(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     knockdown reaction: spawns blood-splatter effects (optionally from
@@ -407,14 +407,14 @@ static VOID Em10_dm04(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
     then either finishes it off (1 HP, crawling state) or lets it
     recover, by water/status and a random roll
  */
-static VOID Em10_dm05(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em10_dm05(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     down-hit reaction: spawns a blood effect, plays a get-up/reaction
     motion, and triggers the matching damage-type side effect (fire, dog,
     or poison) before returning to normal behavior
  */
-static VOID Em10_dm06(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em10_dm06(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     impaled reaction: spawns a blood burst (plus gore if life hit zero),
@@ -422,10 +422,10 @@ static VOID Em10_dm06(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
     impaling object in two phases, restores the hitbox, then hands off
     per the scenario table
  */
-static VOID Em10_dm07(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em10_dm07(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // plays one of eight random stagger/flinch reaction motions, then returns to normal AI
-static VOID Em10_dm08(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em10_dm08(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     top-level death entry: records the kill once, releases the player if
@@ -433,7 +433,7 @@ static VOID Em10_dm08(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
     decapitated, underwater, or on-fire handler, or the per-damage-type
     death table by attack type and level
  */
-static VOID Em10_Die(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em10_Die(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     falling-dead: picks one of two fall motions (a flag can force one),
@@ -441,14 +441,14 @@ static VOID Em10_Die(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
     occasionally spawns extra blood mid-fall, and on settling either
     stays down or revives into the crawling state on a random chance
  */
-static VOID Em10_die00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em10_die00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     falling-dead variant: spawns a blood effect, plays the matching
     damage-type reaction (a flag can suppress the dog reaction), and
     stays down once the fall finishes
  */
-static VOID Em10_die01(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em10_die01(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     knockback/explosive death: on a chance (by attack type) defers to
@@ -456,95 +456,95 @@ static VOID Em10_die01(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
     launches the body back with a direction-dependent fall, and triggers
     clustered blood/gore effects (some parts randomly suppressed)
  */
-static VOID Em10_die02(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em10_die02(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     50/50 death: either plays a fall animation and head-gib effect into a
     corpse, or shambles toward its destination for a random delay before
     collapsing
  */
-static VOID Em10_die03(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em10_die03(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     sprays blood outward from the body (reduced if killed while attached
     to another enemy), sets a fall based on facing, and skids to a stop
     as speed decays
  */
-static VOID Em10_die04(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em10_die04(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     picks a fall motion and blood effect by move-step count and damage
     type (fire, acid, headshot/explosive, or special weapon), then either
     keeps the corpse moving or settles it depending on floor support
  */
-static VOID Em10_die05(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em10_die05(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // dispatches to the current scripted sub-state via Em10_sce, indexed by Routine_1
-static VOID Em10_Scenario(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em10_Scenario(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // plays a basic walk motion and keeps its feet aligned to the player
-static VOID Em10_sce00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em10_sce00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // walks to its scripted destination, applying pathfinding and matching speed/animation to the movement
-static VOID Em10_sce01(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em10_sce01(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     scripted two-enemy approach: closes on a linked enemy with
     sound/animation, then hands that target over to a linked grab/bite
     sequence once close
  */
-static VOID Em10_sce02(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em10_sce02(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     scripted approach to a linked enemy: plays a random idle/attack
     motion once in range, occasionally emitting a particle effect on an
     animation flag
  */
-static VOID Em10_sce03(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em10_sce03(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // plays a fixed fall motion with a head-gib blood effect and settles into a corpse
-static VOID Em10_sce04(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em10_sce04(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     post-death corpse state: marks the enemy dead, clears life, grows
     its shadow, and either collapses immediately or runs a brief
     stagger/twitch sequence (Routine_1) before coming to rest
  */
-static VOID Em10_Dead(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em10_Dead(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     dispatches to the current player-damage reaction via Pldamege_Em10_tbl,
     then triggers a water-splash effect roughly every 16 frames while
     near the surface
  */
-VOID PLDAMEGE_EM(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+VOID PLDAMEGE_EM(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     basic bite reaction: faces the player, plays the hit motion, spawns
     blood-spray partway through, briefly flags nearby enemies as struck,
     then clears the damage state and re-enables movement
  */
-static VOID Em10_pldm00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em10_pldm00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // empty; no distinct bite animation for this Routine_1 value
-static VOID Em10_pldm01(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em10_pldm01(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     two-part bite reaction: turns to the player, plays a longer hit
     motion with two blood-spray stages, falls into a shared recovery
     loop (optionally a stagger first), then clears the damage state
  */
-static VOID Em10_pldm02(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em10_pldm02(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // dispatches to the current death-animation state via Pldie_Em10_tbl, then plays a water-splash effect near the surface
-VOID PLDIE_EM(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+VOID PLDIE_EM(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     death-by-bite: sets the death motion, triggers a vibration pattern
     for the bite impact, and spawns blood-spray at two points as the
     body collapses
  */
-static VOID Em10_pldie00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em10_pldie00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     crawling/dragging walk: steps through a small state machine
@@ -552,7 +552,7 @@ static VOID Em10_pldie00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
     facing each step, manages an attached shadow, and recomputes the
     world matrix/ground height when not mid-stride
  */
-static VOID Em10_Kahannsin_walk(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em10_Kahannsin_walk(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     severed-head physics: applies gravity/spin, checks ground/wall

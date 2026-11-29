@@ -993,7 +993,7 @@ static VOID Em24_set_cut_ck(ENEMY_WORK* pEm)
 static VOID Em24_no_br(ENEMY_WORK* pEm)
 {}
 
-static VOID Em24_mv00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em24_mv00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     EF->Gun_area = 4;
 
@@ -1058,7 +1058,7 @@ static VOID Em24_mv00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em24_mv02(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em24_mv02(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     switch (pEm->Routine_2)
     {
@@ -1089,7 +1089,7 @@ static VOID Em24_mv02(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em24_mv03(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em24_mv03(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     switch (pEm->Routine_2)
     {
@@ -1112,7 +1112,7 @@ static VOID Em24_mv03(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em24_mv04(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em24_mv04(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     switch (pEm->Routine_2)
     {
@@ -1129,7 +1129,7 @@ static VOID Em24_mv04(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em24_mv05(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em24_mv05(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register SHORT Add_dir_y;  // heading step returned by Goto00_ck, added to Cdir_y; 0 = already facing the target
 
@@ -1211,7 +1211,7 @@ static VOID Em24_mv05(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em24_mv06(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em24_mv06(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     switch (pEm->Routine_2)
     {
@@ -1249,7 +1249,7 @@ static VOID Em24_mv06(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em24_mv08(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em24_mv08(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     SHORT Hit;  // Goto00_ck facing check, then reused for the Pl_life_down result
 
@@ -1336,7 +1336,7 @@ static VOID Em24_mv08(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em24_mv09(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em24_mv09(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     SHORT Hit;  // Goto00_ck facing check, then reused for the Pl_life_down result
 
@@ -1409,7 +1409,7 @@ static VOID Em24_mv09(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em24_mv0c(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em24_mv0c(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     switch (pEm->Routine_2)
     {
@@ -1469,7 +1469,7 @@ static VOID Em24_mv0c(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em24_mv0e(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em24_mv0e(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     switch (pEm->Routine_2)
     {
@@ -1503,7 +1503,7 @@ static VOID Em24_mv0e(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em24_mv13(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em24_mv13(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     switch (pEm->Routine_2)
     {
@@ -1534,7 +1534,7 @@ static VOID Em24_mv13(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em24_mv14(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em24_mv14(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     switch (pEm->Routine_2)
     {
@@ -1603,7 +1603,7 @@ static VOID Em24_mv14(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em24_mv17(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em24_mv17(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     switch (pEm->Routine_2)
     {
@@ -1772,7 +1772,7 @@ VOID EM_MAIN(ENEMY_WORK* pEm)
     Oba_set_ofs(pEm, &Vec);
 }
 
-static VOID Em24_Init(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em24_Init(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     PARTS_W* pP;  // part being initialised: neck (8), tongue (22), then parts 0 and 1
 
@@ -1916,7 +1916,7 @@ static VOID Em24_Init(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     pEm->Be_flg &= 0xE3FFFFFF;
     pEm->Be_flg |= 0xC000000;
 
-    Kage_work_set((ULONG*)&pEm->pKage_work, 0, EF->Kage_x | (EF->Kage_z << 16), 0, (VECTOR*)pEm->pSin_parts_ptr[2].Workm.t);
+    Kage_work_set(&pEm->pKage_work, 0, EF->Kage_x | (EF->Kage_z << 16), 0, (VECTOR*)pEm->pSin_parts_ptr[2].Workm.t);
 
     ((KAGE_WORK*)pEm->pKage_work)->Off_x = 250;
 
@@ -1932,12 +1932,12 @@ static VOID Em24_Init(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     pEm->pTbefore_func = Shadow_move;
 }
 
-static VOID Em24_Move(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em24_Move(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     Em24_mv[pEm->Routine_1](pEm, Kan, Seq);
 }
 
-static VOID Em24_mv0a(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em24_mv0a(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register LONG Dir;  // bite direction from Get_dir_pl; the bite lands for -199..711 (roughly in front)
     SVECTOR Unused = { 0, 400, 0, 0 };  // copied into the frame but never read
@@ -2073,7 +2073,7 @@ static VOID Dm_eff_bite_blood(ENEMY_WORK* pEm)
     }
 }
 
-static VOID Em24_mv0b(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em24_mv0b(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     switch (pEm->Routine_2)
     {
@@ -2148,7 +2148,7 @@ static VOID Em24_mv0b(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     pEm->Timer0++;
 }
 
-static VOID Em24_mv0f(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em24_mv0f(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register SHORT Dir;  // angle to the target relative to the heading, folded to 0..0x800, then a Branch band 0-3 (front to behind)
 
@@ -2314,7 +2314,7 @@ exit:
     EF->Attribute &= ~EM24_ATTR_DISPATCH_LOCK;
 }
 
-static VOID Em24_Damage(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em24_Damage(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     if (pEm->Routine_1 != 0xFF)
     {
@@ -2448,7 +2448,7 @@ static VOID Em24_damage_after_ck(ENEMY_WORK* pEm)
     }
 }
 
-static VOID Em24_dm_no(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em24_dm_no(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     if (pEm->Life >= 0)
     {
@@ -2468,7 +2468,7 @@ static VOID Em24_dm_no(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em24_dm_s(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em24_dm_s(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     SVECTOR L_spd;  // knockback speed rotated by the target's heading
 
@@ -2546,7 +2546,7 @@ static VOID Em24_dm_s(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em24_dm_fall(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em24_dm_fall(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     SVECTOR L_spd;  // unused; reserves a stack slot
     register LONG Up_dir;  // wall-direction threshold: Timer2's low byte, or 4 when unset; picks the fall animation
@@ -2680,7 +2680,7 @@ static VOID Em24_dm_fall(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em24_dm_lf(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em24_dm_lf(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     VECTOR TmpV1;  // unused; reserves a stack slot
     VECTOR TmpV2;  // unused; reserves a stack slot
@@ -2751,7 +2751,7 @@ static VOID Em24_dm_lf(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em24_dm_lb(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em24_dm_lb(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     switch (pEm->Routine_3)
     {
@@ -2803,7 +2803,7 @@ static VOID Em24_dm_lb(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em24_dm_flame(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em24_dm_flame(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     SVECTOR L_spd;  // knockback speed rotated by the target's heading
 
@@ -2881,7 +2881,7 @@ static VOID Em24_dm_flame(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em24_dm_up(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em24_dm_up(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     SVECTOR L_spd;  // unused; the frame slot is reserved here as it is in Em24_dm_fall
 
@@ -2961,7 +2961,7 @@ static VOID Em24_die_ck(ENEMY_WORK* pEm)
     }
 }
 
-static VOID Em24_Die(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em24_Die(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     if (pEm->Routine_1 != 0xFF)
     {
@@ -2976,7 +2976,7 @@ static VOID Em24_Die(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     Em24_die[pEm->Damage_no](pEm, Kan, Seq);
 }
 
-static VOID Em24_die_f(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em24_die_f(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     switch (pEm->Routine_2)
     {
@@ -3008,7 +3008,7 @@ static VOID Em24_die_f(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em24_die_b(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em24_die_b(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     switch (pEm->Routine_2)
     {
@@ -3030,7 +3030,7 @@ static VOID Em24_die_b(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em24_die_wall_v(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em24_die_wall_v(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     switch (pEm->Routine_2)
     {
@@ -3050,7 +3050,7 @@ static VOID Em24_die_wall_v(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-VOID EM_PLDM(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+VOID EM_PLDM(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     Em24_pldm_tbl[pEm->Routine_1](pEm, Kan, Seq);
 }

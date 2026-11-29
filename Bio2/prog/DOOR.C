@@ -320,12 +320,22 @@ VOID Door_init(VOID)
     // relocate the door data header (file-relative offsets) and set up the pre-packet buffer pointer
     pTim_off = &DOOR_DATA_ADDR->hdr.pTim;
     pDoor_data = DOOR_DATA_ADDR;
-    *pTim_off += (ULONG)pDoor_data;
-    pDoor_data->hdr.pTmd += (ULONG)pDoor_data;
+#if defined(PLATFORM_PC)
+    // PC port: the header words become 32-bit game addresses
+    *pTim_off += PTR_ADR32(pDoor_data);
+    pDoor_data->hdr.pTmd += PTR_ADR32(pDoor_data);
+    pDoor->pPrepacket = (ULONG*)ADR32_PTR(*pTim_off);
+    Mapping_tim((ULONG*)ADR32_PTR(*pTim_off));
+
+    pDoor->pTmd_adr = pTmd = (ULONG*)ADR32_PTR(pDoor_data->hdr.pTmd);
+#else
+    *pTim_off += (ULONGPTR)pDoor_data;
+    pDoor_data->hdr.pTmd += (ULONGPTR)pDoor_data;
     pDoor->pPrepacket = (ULONG*)*pTim_off;
     Mapping_tim((ULONG*)*pTim_off);
 
     pDoor->pTmd_adr = pTmd = (ULONG*)pDoor_data->hdr.pTmd;
+#endif
     if ((G.pSce_aot_on)->Dtex_type != 40)
     {
         Mapping_tmd(1, pTmd, 0x15, 0x1F);
@@ -448,10 +458,17 @@ VOID Door_scheduler_main(VOID)
             {
                 break;
             }
-            Op_result = (ULONG)pSce->pS_SP;
+#if defined(PLATFORM_PC)
+            // PC port: the task stack holds pointer-sized entries
+            pSce->pS_SP--;
+            Ifel_idx = (SCHAR)pSce->Sub_ctr;
+            pSce->Data = (UCHAR*)*pSce->pS_SP;
+#else
+            Op_result = (ULONGPTR)pSce->pS_SP;
             pSce->pS_SP = (ULONG*)(Op_result - 4);
             Ifel_idx = (SCHAR)pSce->Sub_ctr;
             pSce->Data = (UCHAR*)*pSce->pS_SP;
+#endif
             pSce->Ifel_ctr[Ifel_idx]--;
         }
     }
@@ -482,7 +499,12 @@ Door_exit_wait:
     Task_exit();
 }
 
+#if defined(PLATFORM_PC)
+// PC port: 0x5000 bytes of PS1 POLY_GT3 (0x200 packets) at the PsyZ size
+typedef ULONG DOOR_PACKET_HALF[0x200 * sizeof(POLY_GT3) / sizeof(ULONG)];
+#else
 typedef ULONG DOOR_PACKET_HALF[0x1400];     // double-buffered prepacket area: the second half starts 0x1400 ULONGs (0x5000 bytes) into pPrepacket
+#endif
 
 static VOID Door_Trans(VOID)
 {
@@ -596,7 +618,7 @@ VOID DoorSort(MODEL_WORK* mw, DOOR_WORK* pDoorwork, TMD_MEM* Tmd)
     register SVECTOR* pNor_base;       // TMD normal table base
     register SHORT* pPrim_iter;             // prim_top iteration pointer (six halfwords per triangle)
     register ULONG Poly_left;          // remaining triangle count
-    register ULONG* pOt_entry;         // this triangle's chosen ordering-table slot
+    register OT_TYPE* pOt_entry;       // this triangle's chosen ordering-table slot
     register SVECTOR* s0;              // current triangle's vertex-0 normal
     register SVECTOR* s1;              // current triangle's vertex-1 vertex/normal
     register SVECTOR* s2;              // current triangle's vertex-2 vertex/normal
@@ -624,9 +646,9 @@ VOID DoorSort(MODEL_WORK* mw, DOOR_WORK* pDoorwork, TMD_MEM* Tmd)
     poly_code = pDoorwork->Attribute2 >> 13;
 
     pPoly_cur = (POLY_GT3*)mw->pPacket + G.Cbuf_id;
-    pVer_base = (SVECTOR*)Tmd->ver_top;
-    pNor_base = (SVECTOR*)Tmd->nor_top;
-    pPrim_iter = (SHORT*)Tmd->prim_top;
+    pVer_base = (SVECTOR*)TMD_VER_TOP(Tmd);
+    pNor_base = (SVECTOR*)TMD_NOR_TOP(Tmd);
+    pPrim_iter = (SHORT*)TMD_PRIM_TOP(Tmd);
     Poly_left = Tmd->n_poly;
 
     ((CVECTOR*)&mw->Poly_rgb)->cd = (poly_code & 2) | 0x34;
@@ -737,9 +759,13 @@ VOID DoorSort(MODEL_WORK* mw, DOOR_WORK* pDoorwork, TMD_MEM* Tmd)
             else
             {
                 // standard OT link
+#if defined(PLATFORM_PC)
+                OT_LINK(pOt_entry, pPoly_cur, 9);
+#else
                 Ot_work = *pOt_entry;
-                *pOt_entry = (ULONG)pPoly_cur & Mask;
+                *pOt_entry = (ULONGPTR)pPoly_cur & Mask;
                 *(ULONG*)pPoly_cur = (Ot_work & Mask) | Tag_word;
+#endif
             }
         }
 

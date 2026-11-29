@@ -115,7 +115,7 @@ typedef struct
 ULONG Ifel_ck(SCE_TASK* pSce)
 {
     UCHAR* pData; // local alias for the opcode record at the script cursor
-    ULONG D0; // absolute address of the else/endif target, pushed on the if/else stack
+    ULONGPTR D0; // absolute address of the else/endif target, pushed on the if/else stack
 
     pData = pSce->Data;
     pSce->Data = pData + 4;
@@ -123,7 +123,7 @@ ULONG Ifel_ck(SCE_TASK* pSce)
         The jump target (the record end plus the USHORT offset) is computed from the
         already-advanced Data pointer, before the Ifel counter is raised.
     */
-    D0 = (ULONG)pSce->Data + ((SCE_JMP_REC*)pData)->Ofs;
+    D0 = (ULONGPTR)pSce->Data + ((SCE_JMP_REC*)pData)->Ofs;
     pSce->Ifel_ctr[(SCHAR)pSce->Sub_ctr]++;
     *pSce->pS_SP++ = D0;
     return 1;
@@ -980,7 +980,7 @@ ULONG Cut_replace(SCE_TASK* pSce)
 
     D0 = pSce->Data[1];
     D1 = pSce->Data[2];
-    pCcut = G.pRoom->pVcut;
+    pCcut = ROOM_PTR(G.pRoom, pVcut);
     Fcut = pCcut->Fcut;
     while (Fcut != 0xFF)
     {
@@ -1016,7 +1016,7 @@ ULONG Cut_be_set(register SCE_TASK* pSce)
 {
     register ULONG D0; // from-cut number to find, then the entry offset
     register ULONG Be_val; // Be_flg value to store
-    register VCUT* pCcut = G.pRoom->pVcut; // cursor over the room cut table
+    register VCUT* pCcut = ROOM_PTR(G.pRoom, pVcut); // cursor over the room cut table
 
     D0 = pSce->Data[1];
     while (pCcut->Fcut != D0)
@@ -1503,7 +1503,7 @@ ULONG Obj_model_set(SCE_TASK* pSce)
         break;
     }
 
-    pTmd = pG->pRoom->pOmodel[Om_no].Tmd_adr;
+    pTmd = (ULONG*)ADR32_PTR(ROOM_PTR(pG->pRoom, pOmodel)[Om_no].Tmd_adr);
     if (pTmd != (ULONG*)pG->pRoom)
     {
         Om_init(Om_no, pTmd);
@@ -2163,8 +2163,8 @@ SHORT* Load_member_addr_branch(ENEMY_WORK* pW, ULONG Member)
 {
     ENEMY_WORK* pAddr; // address of the member; null for an unknown member number
 
-    pAddr = (ENEMY_WORK*)(UINT)(Member < 0x2C);
-    if ((ENEMY_WORK*)(UINT)(Member < 0x2C) != (ENEMY_WORK*)0x0)
+    pAddr = (ENEMY_WORK*)(ULONGPTR)(Member < 0x2C);
+    if ((ENEMY_WORK*)(ULONGPTR)(Member < 0x2C) != (ENEMY_WORK*)0x0)
     {
         switch (Member)
         {

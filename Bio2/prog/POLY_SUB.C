@@ -190,8 +190,8 @@ VOID Sort_poly_eff2(VOID)
     POLY_GT4* pGt40;    // first quad of the slot in the current draw buffer
     POLY_GT4* pGt41;    // second quad of the slot in the current draw buffer
     ULONG otz;    // averaged depth of the four projected corners, clamped to 0x1FFF
-    ULONG* ot;    // ordering table slot for this depth
-    ULONG* ot_base;    // ordering table of the current draw buffer
+    OT_TYPE* ot;    // ordering table slot for this depth
+    OT_TYPE* ot_base;    // ordering table of the current draw buffer
     ULONG i;    // loop counter
     MATRIX Tm;    // unused: reserved only to keep the frame layout
     MATRIX Tm1;    // unused: reserved only to keep the frame layout
@@ -243,7 +243,11 @@ VOID Sort_poly_eff2(VOID)
         *(ULONG*)&pGt41->r3 |= pPe->Rgb5;
 
         // OT slot: (otz >> 3) ULONG entries from the table base, as a byte offset added to it
-        ot = (ULONG*)((otz >> 3) * 4 + (ULONG)ot_base);
+#if defined(PLATFORM_PC)
+        ot = ot_base + (otz >> 3);    // OT_TYPE entries are 16 bytes on the PC
+#else
+        ot = (ULONG*)((otz >> 3) * 4 + (ULONGPTR)ot_base);
+#endif
         addPrim(ot, pGt40);
         addPrim(ot, pGt41);
         pPe++;
@@ -321,7 +325,7 @@ VOID Sort_poly_eff(VOID)
     POLY_EFF* pPe;    // effect slot 0, the only slot in use
     POLY_GT4* pGt4;    // quad of the slot in the current draw buffer
     ULONG otz;    // averaged depth of the four projected corners, clamped to 0x1FFF
-    ULONG* ot;    // ordering table of the current draw buffer
+    OT_TYPE* ot;    // ordering table of the current draw buffer
     MATRIX Tm;    // local-to-world transform: slot rotation, translated near the player
     MATRIX Tm1;    // Tm concatenated with the world-to-screen matrix
 

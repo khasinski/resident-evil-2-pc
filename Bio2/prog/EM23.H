@@ -42,58 +42,58 @@ extern UCHAR Rnd();                // returns a random byte
 VOID Em123(ENEMY_WORK* pEm);
 
 // sets up a freshly spawned enemy: life, neck free-work, attack boxes, and kage (shadow) work
-static VOID Em23_Init(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em23_Init(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // dispatches Routine_1 through the move/border tables
-static VOID Em23_Move(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em23_Move(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // entering-state border check (no-op)
 static VOID Em23_ent_br(ENEMY_WORK* pEm);
 
 // entering-state move routine: status flags and cutscene transition
-static VOID Em23_ent(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em23_ent(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // walking-state border check: room-exit turns and player-distance checks
 static VOID Em23_walk_br(ENEMY_WORK* pEm);
 
 // walking-state move routine
-static VOID Em23_walk(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em23_walk(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // running-state border check: player-distance checks
 static VOID Em23_run_br(ENEMY_WORK* pEm);
 
 // running-state move routine
-static VOID Em23_run(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em23_run(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // turning-state border check (no-op)
 static VOID Em23_turn_br(ENEMY_WORK* pEm);
 
 // turning-state move routine: biting, motion playback, position correction
-static VOID Em23_turn(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em23_turn(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // cutscene-hit border check (no-op)
 static VOID Em23_Chit_br(ENEMY_WORK* pEm);
 
 // cutscene-hit move routine: takes over the player and cuts the scene
-static VOID Em23_Chit(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em23_Chit(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // unused border check (empty)
 static VOID Em23_haziki_br(ENEMY_WORK* pEm);
 
 // unused move routine (empty)
-static VOID Em23_haziki(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em23_haziki(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // unused border check (empty)
 static VOID Em23_taiki_br(ENEMY_WORK* pEm);
 
 // unused move routine (empty)
-static VOID Em23_taiki(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em23_taiki(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // final-state border check (no-op)
 static VOID Em23_last_br(ENEMY_WORK* pEm);
 
 // final-state move routine: finishing animation and life check
-static VOID Em23_last(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em23_last(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // starts the mouth-bite sequence when the player is in range
 static VOID Em23_Bite(ENEMY_WORK* pEm);
@@ -123,46 +123,46 @@ static VOID Earthquake_move(ENEMY_WORK* pEm);
 static VOID Em23_damage_ck(ENEMY_WORK* pEm);
 
 // dispatches the damage-reaction table
-static VOID Em23_Damage(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em23_Damage(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // no-damage reaction: plays the hit sound and returns to the move table
-static VOID Em23_dm_no(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em23_dm_no(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // death-by-explosion sequence
-static VOID Em23_explosion(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em23_explosion(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // escape-cutscene reaction after enough damage
-static VOID Em23_dm_escape(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em23_dm_escape(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // death cutscene
-static VOID Em23_died(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em23_died(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // standard damage reaction: hit motion and recovery
-static VOID Em23_dm(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em23_dm(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // clears the damage index before death
 static VOID Em23_die_ck(ENEMY_WORK* pEm);
 
 // dispatches the death table
-static VOID Em23_Die(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em23_Die(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // dead state (no-op)
-static VOID Em23_Dead(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em23_Dead(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // dispatches the player-damage table
-VOID Em123_Pldm(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+VOID Em123_Pldm(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // player-death sequence triggered by this enemy
-static VOID Em23_Pl_die(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em23_Pl_die(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // player-stumble sequence triggered by this enemy
-static VOID Em23_Pl_stumble(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em23_Pl_stumble(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // forward player-damage knockback sequence
-static VOID Em2a_pl_dm_f(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em2a_pl_dm_f(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // backward player-damage knockback sequence
-static VOID Em2a_pl_dm_b(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em2a_pl_dm_b(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // spawns the gas explosion effects
 static VOID Gas_explosion(ENEMY_WORK* pEm, ULONG Rtn);

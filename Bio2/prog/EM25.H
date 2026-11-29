@@ -30,13 +30,15 @@
 // all plain externs for functions owned elsewhere, called with or without a prototype in scope
 extern VOID Pad_vib_set0();  // resident Dual Shock vibration helper, called unprototyped
 extern VOID Pad_vib_set1();  // resident Dual Shock vibration helper, called unprototyped
-extern VOID Kage_work_set(ULONG* pK, ULONG Off, ULONG Half, ULONG Color, VECTOR* pPos);  // called unprototyped
+extern VOID Kage_work_set(ULONG** pK, ULONG Off, ULONG Half, ULONG Color, VECTOR* pPos);  // called unprototyped
 extern VOID Sca_ck_em(ENEMY_WORK* pEm, ULONG Sc_id);
+#if !defined(PLATFORM_PC) // PC port: GCC 15 rejects old-style redeclarations of prototyped functions
 extern ENEMY_WORK* Set_enemy_work();
+#endif
 extern VOID Goto00(ENEMY_WORK* pEm, LONG Vec_x, LONG Vec_z, SHORT Add_dir);  // called unprototyped
 extern VOID Em_seq_sound(ENEMY_WORK* pEm);  // called unprototyped
 extern LONG Water_ck(LONG Pos_x, LONG Pos_z);  // called unprototyped
-extern ULONG Joint_move(ENEMY_WORK* pEm, ULONG Kan_t_ptr, ULONG Seq_t_ptr, ULONG Late_flg);  // called unprototyped
+extern ULONG Joint_move(ENEMY_WORK* pEm, ULONGPTR Kan_t_ptr, ULONGPTR Seq_t_ptr, ULONG Late_flg);  // called unprototyped
 
 // ---- functions of EM25.C ----
 
@@ -51,235 +53,235 @@ VOID EM_MAIN(ENEMY_WORK* pEm);
     initializes the enemy on spawn: life, damage counters, joint/kage work and the
     per-Type placement (floor/ceiling/wall)
 */
-static VOID Em25_Init(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em25_Init(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // dispatches to the per-Place movement table and backs up the routine numbers for later restore
-static VOID Em25_Move(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em25_Move(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // dispatches Routine_1 through the floor movement table
-static VOID Em25_Move_floor(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em25_Move_floor(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // idle routine: waits a random timer then picks the next floor routine
-static VOID Em25_mv_taiki(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em25_mv_taiki(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // floor idle AI: turns toward the target, may switch to lock-wall, spit or chase routines by distance
-static VOID Em25_mv000(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em25_mv000(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // walk-forward routine using Em25_mv01_tbl's turn/speed row; stops near the target
-static VOID Em25_mv01(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em25_mv01(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // turn-in-place routine using a randomized direction and timer
-static VOID Em25_mv04(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em25_mv04(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // scripted turn routine using Em25_mv03_tbl's row, selected by Routine_1
-static VOID Em25_mv05(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em25_mv05(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // chase routine: approaches, winds up, lunges and attacks, then recovers
-static VOID Em25_mv07(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em25_mv07(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // poison-spit routine: aims the spit and waits on the spit sub-state machine
-static VOID Em25_mv08(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em25_mv08(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // spit sub-state machine for Em25_mv08/Em25_Mv_wall70; fires Set_poison() partway through the animation
-static LONG Em25_mv08sp(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static LONG Em25_mv08sp(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // jump/pounce routine: builds a launch matrix toward the target and applies the resulting speed
-static VOID Em25_mv09(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em25_mv09(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // dispatches Routine_1 through the ceiling movement table
-static VOID Em25_Move_ceiling(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em25_Move_ceiling(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // ceiling idle AI: mirrors Em25_mv000 with ceiling-specific thresholds
-static VOID Em25_mv001(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em25_mv001(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // ceiling walk routine: checks a nearby Sca hit to drop to the floor or start a wall transition
-static VOID Em25_mv011(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em25_mv011(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // ceiling chase routine: mirrors Em25_mv07 with a poison-spit tick while turning
-static VOID Em25_mv071(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em25_mv071(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // ceiling-to-wall transition: turns to face the wall direction then drops onto it
-static VOID Em25_mv0a(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em25_mv0a(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // turns toward the enemy stored in EF->pPartner for 60 frames while accelerating
-static VOID Em25_mv0b(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em25_mv0b(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // dispatches Routine_1 through the wall-descent movement table
-static VOID Em25_Move_walldown(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em25_Move_walldown(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // common wall-entry setup: aligns Cdir to the wall axis and resets the attack/kage state
-static VOID Em25_wall_init(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em25_wall_init(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // picks whether to descend toward the target or settle directly onto the wall
-static VOID Em25_Mv_wall000(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em25_Mv_wall000(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // descends toward the wall for Timer0 frames, then hands off to EF->Em_next
-static VOID Em25_Mv_wall10(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em25_Mv_wall10(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // waits Timer0 frames then branches to the attack or retreat routine
-static VOID Em25_Mv_wall200(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em25_Mv_wall200(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // turns to face the target along the wall, pausing between turn bursts
-static VOID Em25_Mv_wall30(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em25_Mv_wall30(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // ceiling-drop setup: turns toward a random or forced angle, then starts a vertical descent once aligned
-static VOID Em25_Mv_wall40(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em25_Mv_wall40(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // waits for the pPartner enemy to clear, then crawls onto the wall and switches place/flip state
-static VOID Em25_Mv_wall50(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em25_Mv_wall50(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // charges along the wall toward the target, checking for an edge or an attack opportunity
-static VOID Em25_Mv_wall60(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em25_Mv_wall60(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // turns to face the target, then fires a poison spit via Em25_mv08sp
-static VOID Em25_Mv_wall70(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em25_Mv_wall70(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // computes the spit aim direction from the current wall side and scan direction
 static SHORT Get_wallshot(ENEMY_WORK* pEm);
 
 // dispatches Routine_1 through the wall-settle movement table
-static VOID Em25_Move_wallset(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em25_Move_wallset(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // settles onto the wall then proceeds to Em25_Mv_wall201
-static VOID Em25_Mv_wall001(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em25_Mv_wall001(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // waits near the target or wall edge, then branches to the attack or retreat routine
-static VOID Em25_Mv_wall201(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em25_Mv_wall201(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // damage dispatch: records the damage type, caches the water height, calls the per-Routine_1 handler
-static VOID Em25_Damage(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em25_Damage(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // normal-damage dispatch via the per-Place table
-static VOID Em25_dm_nml(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em25_dm_nml(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // normal hit stagger: blood splash, waits for the animation then picks the next routine
-static VOID Em25_dm_nml00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em25_dm_nml00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // normal hit on the ceiling/wall: resumes a saved routine, or falls back to Em25_dm_nml00
-static VOID Em25_dm_nml10(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em25_dm_nml10(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // normal-hit fall: splashes blood then either resumes a saved routine or drops to the floor
-static VOID Em25_dm_nml20(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em25_dm_nml20(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // fatal-damage dispatch via the per-Place table
-static VOID Em25_dm_ftl(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em25_dm_ftl(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // fatal hit on the floor: breaks a foot part, waits for the animation, then forces the die routine
-static VOID Em25_dm_ftl00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em25_dm_ftl00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // fatal hit on the wall: resumes a saved routine, or dispatches dm_ftl11_tbl / Em25_dm_ftl12
-static VOID Em25_dm_ftl10(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em25_dm_ftl10(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // launches the enemy off the wall with upward speed and spawns broken-foot children
-static VOID Em25_dm_ftl110(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em25_dm_ftl110(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // applies the launch speed, rotates toward the wall normal, lands once Ground is reached
-static VOID Em25_dm_ftl111(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em25_dm_ftl111(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // waits for the land animation then clears the jump state and forces the die routine
-static VOID Em25_dm_ftl112(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em25_dm_ftl112(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // fatal hit on the ceiling: resumes a saved routine, dispatches dm_ftl21_tbl, or breaks a foot and spawns children
-static VOID Em25_dm_ftl20(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em25_dm_ftl20(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // starts the ceiling fatal-fall launch, computing the fall speed toward the wall side
-static VOID Em25_dm_ftl210(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em25_dm_ftl210(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // applies the fall speed and lands, forcing the die routine once Ground is reached
-static VOID Em25_dm_ftl211(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em25_dm_ftl211(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // combo-hit splash: marks a random foot broken then forwards to Em25_dm_nml
-static VOID Em25_dm_combo(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em25_dm_combo(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // generic-damage splash from a few random parts, then forwards to Em25_dm_ftl
-static VOID Em25_dm_gnml(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em25_dm_gnml(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // fire-damage splash from several random parts, then forwards to Em25_dm_nml
-static VOID Em25_dm_fire(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em25_dm_fire(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // acid-damage splash: marks a foot melted, tints the part, then forwards to Em25_dm_nml
-static VOID Em25_dm_H2SO4(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em25_dm_H2SO4(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // spark-damage hit: starts the spark effect then forwards to Em25_dm_ftl
-static VOID Em25_dm_spark(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em25_dm_spark(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // fire-damage tick: sprays blood once every No_fire cooldown, then restores the saved routine
-static VOID Em25_dm_fire2(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em25_dm_fire2(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // death dispatch: records the damage type, caches the water height, calls the handler, floats, marks dead
-static VOID Em25_Die(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em25_Die(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // normal-death dispatch via the per-Place table, or Em25_Die_nml30 while Die_weak
-static VOID Em25_Die_nml(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em25_Die_nml(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // normal death on the floor: waits for the animation then re-floats on water or finishes dying
-static VOID Em25_Die_nml00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em25_Die_nml00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // normal death on the wall/ceiling, dispatched through die_nml10_tbl
-static VOID Em25_Die_nml10(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em25_Die_nml10(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // starts the normal-death wall fall: upward speed and a blood splash
-static VOID Em25_Die_nml100(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em25_Die_nml100(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // applies the fall speed and lands, setting the floor place and spawning a landing splash once grounded
-static VOID Em25_Die_nml101(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em25_Die_nml101(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // landing splash: sprays water particles from each foot part and marks the enemy as floating
 static VOID Em25_Die_nml1010(ENEMY_WORK* pEm);
 
 // waits for the death animation on the ceiling, then re-floats on water or finishes dying
-static VOID Em25_Die_nml102(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em25_Die_nml102(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // normal death descending from the ceiling, dispatched through die_nml20_tbl
-static VOID Em25_Die_nml20(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em25_Die_nml20(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // starts the ceiling normal-death fall toward the wall side
-static VOID Em25_Die_nml200(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em25_Die_nml200(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // applies the fall speed and lands, finishing the normal death once grounded
-static VOID Em25_Die_nml201(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em25_Die_nml201(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // weakened-death finisher: spawns children, splashes blood, settles into the water if hit while submerged
-static VOID Em25_Die_nml30(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em25_Die_nml30(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // fatal-death dispatch via the per-Place table, or Em25_Die_ftl30 while Die_weak
-static VOID Em25_Die_ftl(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em25_Die_ftl(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // fatal death on the floor: breaks a part, spawns children, waits, then re-floats or finishes dying
-static VOID Em25_Die_ftl00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em25_Die_ftl00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // fatal death on the wall/ceiling: breaks a part and spawns children, then forwards to Em25_Die_nml10
-static VOID Em25_Die_ftl10(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em25_Die_ftl10(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // fatal death descending from the ceiling, dispatched through die_ftl20_tbl
-static VOID Em25_Die_ftl20(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em25_Die_ftl20(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // starts the ceiling fatal-death fall, breaking a part and spawning children
-static VOID Em25_Die_ftl200(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em25_Die_ftl200(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // weakened fatal-death finisher: spawns children, breaks a part, settles into the water if hit while submerged
-static VOID Em25_Die_ftl30(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em25_Die_ftl30(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // sets up the broken-neck part and splashes blood around it
 static VOID Die_break_set(ENEMY_WORK* pEm);
 
 // generic death splash from a few random parts, then forwards to Em25_Die_ftl
-static VOID Em25_Die_gnml(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em25_Die_gnml(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // fire death splash and model-color change, then forwards to Em25_Die_nml
-static VOID Em25_Die_fire(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em25_Die_fire(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // acid death: melts the neck part, tints the model, splashes blood, then forwards to Em25_Die_nml
-static VOID Em25_Die_H2SO4(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em25_Die_H2SO4(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // spark death: tints the model and splashes a spark effect, then forwards to Em25_Die_nml
-static VOID Em25_Die_spark(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em25_Die_spark(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // scenario routine, unused for this enemy
-static VOID Em25_Scenario(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em25_Scenario(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // post-death idle: plays the death animation once, then floats and marks the body low-priority
-static VOID Em25_Dead(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em25_Dead(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // moves the body while floating: sinks, bobs on the water surface, then settles to bobbing in place
 static VOID Em25_float_move(ENEMY_WORK* pEm);
@@ -347,7 +349,7 @@ static LONG Ck_land(ENEMY_WORK* pEm, LONG Fe, LONG Fg, LONG Fw);
 // ---- functions of EM25_S0.C ----
 
 // fatal-damage dispatch for Type & 1 enemies: spawns a child before falling through to Em25_dm_ftl00
-static VOID Em25_dm_ftl12(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em25_dm_ftl12(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 // shadow-prim fade-in/out state machine driven by whether the enemy is over water
 static VOID Em25_kage_move(ENEMY_WORK* pEm);

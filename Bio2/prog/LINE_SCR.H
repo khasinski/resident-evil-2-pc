@@ -23,11 +23,20 @@ struct tagLINE_SCR
     UCHAR r_no_1;               // unused
     UCHAR Line_ctr0;            // rasta wave phase accumulator
     UCHAR Quake_ctr0;           // 16-step quake cycle counter (& 0xF)
+#if defined(PLATFORM_PC)
+    // PC port: PsyZ tags are OT_TYPE (link and length words), not one 32-bit word
+    OT_TYPE Keep_tag0;          // saved link tag, restored onto the last move by line_scr_end
+    OT_TYPE* pPrim_keep0;       // last queued move, chained to by line_trans
+    OT_TYPE* pOt;               // ordering-table slot selected by line_mode_set
+    DR_MOVE Line_move[2][240];  // double-buffered per-line move primitives
+    OT_TYPE Null_prim[2];       // per-buffer link head for the ordering table
+#else
     ULONG Keep_tag0;            // saved link tag, restored onto the last move by line_scr_end
     ULONG* pPrim_keep0;         // last queued move, chained to by line_trans
     ULONG* pOt;                 // ordering-table slot selected by line_mode_set
     DR_MOVE Line_move[2][240];  // double-buffered per-line move primitives
     ULONG Null_prim[2];         // per-buffer link head for the ordering table
+#endif
 };
 
 extern LINE_SCR Line;              // screen line effect work area

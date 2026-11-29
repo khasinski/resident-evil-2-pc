@@ -1041,7 +1041,11 @@ VOID Sprite_Trans(ULONG nPacket)
             // each SPRT field pair is built as one word store: tag (len 4),
             // rgb + code (0x64 + Semi), x0/y0, w/h and u0/v0/clut copied as
             // words from the SP_WORK entry
+#if defined(PLATFORM_PC)
+            setlen(pPkt, 4);    // PsyZ tag: separate addr and len words
+#else
             *(ULONG*)&pPkt->tag = 0x04000000;
+#endif
             *(ULONG*)&pPkt->r0 = ((ULONG)pSp->Semi << 24) + 0x64000000 + (ULONG)pSp->Col + ((ULONG)pSp->Col << 8) + ((ULONG)pSp->Col << 16);
             *(ULONG*)&pPkt->x0 = *(ULONG*)pSp;
             *(ULONG*)&pPkt->w = *(ULONG*)&pSp->W;

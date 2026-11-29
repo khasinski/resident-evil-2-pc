@@ -68,7 +68,7 @@ static VOID* Spl_sce[33] =
     &Spl_sce20,            // 32 //
 };
 
-VOID Spl_Scenario(register ENEMY_WORK* pEm, register ULONG Kan, register ULONG Seq)
+VOID Spl_Scenario(register ENEMY_WORK* pEm, register ULONGPTR Kan, register ULONGPTR Seq)
 {
     VECTOR Tv0;    // XZ position target (Sce_free2/Sce_free3) passed to Root_ck
 
@@ -88,8 +88,8 @@ VOID Spl_Scenario(register ENEMY_WORK* pEm, register ULONG Kan, register ULONG S
     }
     if ((UINT)(pEm->Id - 0x10) < 0x10)
     {
-        Kan = (ULONG)pEm->pKan_t_ptr;
-        Seq = (ULONG)pEm->pSeq_t_ptr;
+        Kan = (ULONGPTR)pEm->pKan_t_ptr;
+        Seq = (ULONGPTR)pEm->pSeq_t_ptr;
     }
     // the handler runs unless Sce_flg bits SCE_FLG_SKIP_GATE and SCE_FLG_SKIP_TOGGLE are both set
     if ((pEm->Sce_flg & SCE_FLG_SKIP_GATE) != 0)
@@ -114,22 +114,22 @@ Skip:
 
 static VOID Spl_sce00(register ENEMY_WORK* pEm)
 {
-    Spl_sce_mv00(pEm, (ULONG)pEm->pRoom_kan_t_ptr, (ULONG)pEm->pRoom_seq_t_ptr);
+    Spl_sce_mv00(pEm, (ULONGPTR)pEm->pRoom_kan_t_ptr, (ULONGPTR)pEm->pRoom_seq_t_ptr);
 }
 
-static VOID Spl_sce01(register ENEMY_WORK* pEm, register ULONG Kan, register ULONG Seq)
+static VOID Spl_sce01(register ENEMY_WORK* pEm, register ULONGPTR Kan, register ULONGPTR Seq)
 {
     Spl_sce_mv00(pEm, Kan, Seq);
 }
 
 static VOID Spl_sce02(register ENEMY_WORK* pEm)
 {
-    Spl_sce_mv00(pEm, (ULONG)pEm->pSub0_kan_t_ptr, (ULONG)pEm->pSub0_seq_t_ptr);
+    Spl_sce_mv00(pEm, (ULONGPTR)pEm->pSub0_kan_t_ptr, (ULONGPTR)pEm->pSub0_seq_t_ptr);
 }
 
 static VOID Spl_sce03(register ENEMY_WORK* pEm)
 {
-    Spl_sce_mv00(pEm, (ULONG)pEm->pSub1_kan_t_ptr, (ULONG)pEm->pSub1_seq_t_ptr);
+    Spl_sce_mv00(pEm, (ULONGPTR)pEm->pSub1_kan_t_ptr, (ULONGPTR)pEm->pSub1_seq_t_ptr);
 }
 
 static VOID Spl_sce04(register ENEMY_WORK* pEm)
@@ -153,14 +153,14 @@ static VOID Spl_sce04(register ENEMY_WORK* pEm)
         pEm->Routine_2 = 1;
         // fall through
     case 1:
-        if (Spl_sce_mv01(pEm, (ULONG)pEm->pSub0_kan_t_ptr, (ULONG)pEm->pSub0_seq_t_ptr) != 0)
+        if (Spl_sce_mv01(pEm, (ULONGPTR)pEm->pSub0_kan_t_ptr, (ULONGPTR)pEm->pSub0_seq_t_ptr) != 0)
         {
             pEm->Routine_2 = 2;
         }
         break;
     case 2:
         Oma_Spl_updown_ck(pEm);
-        if (!Spl_sce_mv02(pEm, (ULONG)pEm->pSub0_kan_t_ptr, (ULONG)pEm->pSub0_seq_t_ptr))
+        if (!Spl_sce_mv02(pEm, (ULONGPTR)pEm->pSub0_kan_t_ptr, (ULONGPTR)pEm->pSub0_seq_t_ptr))
         {
             return;
         }
@@ -199,7 +199,7 @@ static VOID Spl_sce05(register ENEMY_WORK* pEm)
         pEm->Routine_2 = 1;
         // fall through
     case 1:
-        if (Spl_sce_mv01(pEm, (ULONG)pEm->pSub0_kan_t_ptr, (ULONG)pEm->pSub0_seq_t_ptr) != 0)
+        if (Spl_sce_mv01(pEm, (ULONGPTR)pEm->pSub0_kan_t_ptr, (ULONGPTR)pEm->pSub0_seq_t_ptr) != 0)
         {
             SPL_SET_MOVE(pEm, (UINT)Run_mot[0] + 0x70000);
             pEm->Routine_2 = 2;
@@ -207,7 +207,7 @@ static VOID Spl_sce05(register ENEMY_WORK* pEm)
         break;
     case 2:
         Oma_Spl_updown_ck(pEm);
-        if (!Spl_sce_mv02(pEm, (ULONG)pEm->pSub0_kan_t_ptr, (ULONG)pEm->pSub0_seq_t_ptr))
+        if (!Spl_sce_mv02(pEm, (ULONGPTR)pEm->pSub0_kan_t_ptr, (ULONGPTR)pEm->pSub0_seq_t_ptr))
         {
             return;
         }
@@ -235,11 +235,11 @@ static VOID Spl_sce06(register ENEMY_WORK* pEm)
         pEm->Routine_2 = 1;
         // fall through
     case 1:
-        Joint_move(pEm, (ULONG)pEm->pSub0_kan_t_ptr, (ULONG)pEm->pSub0_seq_t_ptr, 0x200);
+        Joint_move(pEm, (ULONGPTR)pEm->pSub0_kan_t_ptr, (ULONGPTR)pEm->pSub0_seq_t_ptr, 0x200);
     }
 }
 
-static VOID Spl_sce07(register ENEMY_WORK* pEm, register ULONG Kan, register ULONG Seq)
+static VOID Spl_sce07(register ENEMY_WORK* pEm, register ULONGPTR Kan, register ULONGPTR Seq)
 {
     register ULONG Idx;    // Subpl_back row for this enemy Id (0x10 + Id for Id < 0x10, else Id - 0x40)
 
@@ -268,7 +268,7 @@ static VOID Spl_sce07(register ENEMY_WORK* pEm, register ULONG Kan, register ULO
     }
 }
 
-static VOID Spl_sce08(register ENEMY_WORK* pEm, register ULONG Kan, register ULONG Seq)
+static VOID Spl_sce08(register ENEMY_WORK* pEm, register ULONGPTR Kan, register ULONGPTR Seq)
 {
     register ULONG Idx;    // Subpl_ato row for this enemy Id (0x10 + Id for Id < 0x10, else Id - 0x40)
 
@@ -308,7 +308,7 @@ static VOID Spl_sce09(register ENEMY_WORK* pEm)
         pEm->Routine_2 = 1;
         // fall through
     case 1:
-        if (Spl_sce_mv01(pEm, (ULONG)pEm->pSub0_kan_t_ptr, (ULONG)pEm->pSub0_seq_t_ptr) != 0)
+        if (Spl_sce_mv01(pEm, (ULONGPTR)pEm->pSub0_kan_t_ptr, (ULONGPTR)pEm->pSub0_seq_t_ptr) != 0)
         {
             Flg_on(G.SaveData.Room_flg, (UINT)pEm->Set_flg_no);
             pEm->Routine_1 = 6;
@@ -325,22 +325,22 @@ static VOID Spl_sce09(register ENEMY_WORK* pEm)
 
 static VOID Spl_sce0a(register ENEMY_WORK* pEm)
 {
-    Spl_sce_mv04(pEm, (ULONG)pEm->pRoom_kan_t_ptr, (ULONG)pEm->pRoom_seq_t_ptr);
+    Spl_sce_mv04(pEm, (ULONGPTR)pEm->pRoom_kan_t_ptr, (ULONGPTR)pEm->pRoom_seq_t_ptr);
 }
 
-static VOID Spl_sce0b(register ENEMY_WORK* pEm, register ULONG Kan, register ULONG Seq)
+static VOID Spl_sce0b(register ENEMY_WORK* pEm, register ULONGPTR Kan, register ULONGPTR Seq)
 {
     Spl_sce_mv04(pEm, Kan, Seq);
 }
 
 static VOID Spl_sce0c(register ENEMY_WORK* pEm)
 {
-    Spl_sce_mv04(pEm, (ULONG)pEm->pSub0_kan_t_ptr, (ULONG)pEm->pSub0_seq_t_ptr);
+    Spl_sce_mv04(pEm, (ULONGPTR)pEm->pSub0_kan_t_ptr, (ULONGPTR)pEm->pSub0_seq_t_ptr);
 }
 
 static VOID Spl_sce0d(register ENEMY_WORK* pEm)
 {
-    Spl_sce_mv04(pEm, (ULONG)pEm->pSub1_kan_t_ptr, (ULONG)pEm->pSub1_seq_t_ptr);
+    Spl_sce_mv04(pEm, (ULONGPTR)pEm->pSub1_kan_t_ptr, (ULONGPTR)pEm->pSub1_seq_t_ptr);
 }
 
 static VOID Spl_sce_none0e(VOID)
@@ -380,7 +380,7 @@ static VOID Spl_sce0e(register ENEMY_WORK* pEm)
         pEm->Routine_2 = 1;
         // fall through
     case 1:
-        if (Spl_sce_mv01(pEm, (ULONG)pEm->pSub0_kan_t_ptr, (ULONG)pEm->pSub0_seq_t_ptr) != 0)
+        if (Spl_sce_mv01(pEm, (ULONGPTR)pEm->pSub0_kan_t_ptr, (ULONGPTR)pEm->pSub0_seq_t_ptr) != 0)
         {
             pEm->Routine_2 = 2;
         }
@@ -390,7 +390,7 @@ static VOID Spl_sce0e(register ENEMY_WORK* pEm)
         {
             return;
         }
-        if (!Spl_sce_mv02(pEm, (ULONG)pEm->pSub0_kan_t_ptr, (ULONG)pEm->pSub0_seq_t_ptr))
+        if (!Spl_sce_mv02(pEm, (ULONGPTR)pEm->pSub0_kan_t_ptr, (ULONGPTR)pEm->pSub0_seq_t_ptr))
         {
             return;
         }
@@ -431,7 +431,7 @@ static VOID Spl_sce12(register ENEMY_WORK* pEm)
         SPL_SET_MOVE(pEm, (SHORT)Walk_mot[0] + 0x70000);
         pEm->Routine_2 = 1;
     }
-    if (Spl_sce_mv03(pEm, (ULONG)pEm->pSub0_kan_t_ptr, (ULONG)pEm->pSub0_seq_t_ptr) != 0)
+    if (Spl_sce_mv03(pEm, (ULONGPTR)pEm->pSub0_kan_t_ptr, (ULONGPTR)pEm->pSub0_seq_t_ptr) != 0)
     {
         Flg_on(G.SaveData.Room_flg, (UINT)pEm->Set_flg_no);
         pEm->Routine_1 = 6;
@@ -489,9 +489,9 @@ static VOID Spl_sce20(register ENEMY_WORK* pEm)
     }
 after_timer3:
     pEm->Cdir_y += pEm->Timer0;
-    Null_pos_set(pEm, (ULONG)pEm->pSub1_kan_t_ptr, (ULONG)pEm->pSub1_seq_t_ptr, 0);
+    Null_pos_set(pEm, (ULONGPTR)pEm->pSub1_kan_t_ptr, (ULONGPTR)pEm->pSub1_seq_t_ptr, 0);
     pEm->Cdir_y = pEm->Cdir_y - pEm->Timer0;
-    pEm->Routine_2 += (CHAR)Joint_move(pEm, (ULONG)pEm->pSub1_kan_t_ptr, (ULONG)pEm->pSub1_seq_t_ptr, 0x100);
+    pEm->Routine_2 += (CHAR)Joint_move(pEm, (ULONGPTR)pEm->pSub1_kan_t_ptr, (ULONGPTR)pEm->pSub1_seq_t_ptr, 0x100);
     // pSin_parts_ptr is re-read into a local for every Esp_call/flag update below
     if (((UINT)(pEm->Move_cnt - 0x29) < 0x3A) && ((pEm->Move_cnt & 1) == 0))
     {
@@ -534,7 +534,7 @@ after_timer3:
     }
 }
 
-static VOID Spl_sce_mv00(register ENEMY_WORK* pEm, register ULONG Kan, register ULONG Seq)
+static VOID Spl_sce_mv00(register ENEMY_WORK* pEm, register ULONGPTR Kan, register ULONGPTR Seq)
 {
     // bit SCE_FLG_JOINT_HI of Sce_flg selects bit 16 of the Joint_move flags argument
     switch (pEm->Routine_2)
@@ -577,7 +577,7 @@ static VOID Spl_sce_mv00(register ENEMY_WORK* pEm, register ULONG Kan, register 
     }
 }
 
-static UCHAR Spl_sce_mv01(register ENEMY_WORK* pEm, register ULONG Kan, register ULONG Seq)
+static UCHAR Spl_sce_mv01(register ENEMY_WORK* pEm, register ULONGPTR Kan, register ULONGPTR Seq)
 {
     // footstep side for Snd_se_walk: 4 for one foot, 7 for the other, from bit 0x2000 of the current sequence word
     USHORT lr;  // foot-sound selector taken from the sequence word
@@ -597,7 +597,7 @@ static UCHAR Spl_sce_mv01(register ENEMY_WORK* pEm, register ULONG Kan, register
     return 1;
 }
 
-static UCHAR Spl_sce_mv02(register ENEMY_WORK* pEm, register ULONG Kan, register ULONG Seq)
+static UCHAR Spl_sce_mv02(register ENEMY_WORK* pEm, register ULONGPTR Kan, register ULONGPTR Seq)
 {
     LONG Dx;    // X distance from the destination
     LONG Dz;    // Z distance from the destination
@@ -629,7 +629,7 @@ static UCHAR Spl_sce_mv02(register ENEMY_WORK* pEm, register ULONG Kan, register
     return (SquareRoot0(Dx * Dx + Dz * Dz) < 100) ? 1 : 0;
 }
 
-static UCHAR Spl_sce_mv03(register ENEMY_WORK* pEm, register ULONG Kan, register ULONG Seq)
+static UCHAR Spl_sce_mv03(register ENEMY_WORK* pEm, register ULONGPTR Kan, register ULONGPTR Seq)
 {
     ULONG Lr;    // footstep side argument for Snd_se_walk (4 or 7)
 
@@ -651,7 +651,7 @@ static UCHAR Spl_sce_mv03(register ENEMY_WORK* pEm, register ULONG Kan, register
     return 1;
 }
 
-static VOID Spl_sce_mv04(register ENEMY_WORK* pEm, register ULONG Kan, register ULONG Seq)
+static VOID Spl_sce_mv04(register ENEMY_WORK* pEm, register ULONGPTR Kan, register ULONGPTR Seq)
 {
     switch (pEm->Routine_2)
     {

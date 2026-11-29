@@ -20,7 +20,7 @@ struct tagTASK
     LONG (*pTcb_pc)(VOID);  // task entry point
     ULONG Tcb_th;           // kernel thread handle
     struct TCB* pTcb;       // kernel TCB bound to this slot
-    ULONG Tcb_init_sp;      // initial stack pointer passed to OpenTh
+    ULONGPTR Tcb_init_sp;   // initial stack pointer passed to OpenTh
     struct EXEC Tcb_exec;   // EXEC block (entry point/gp) passed to OpenTh
     ULONG* pPc;             // caller return address captured by Task_sleep
     USHORT R_no[6];         // unused
@@ -48,7 +48,7 @@ struct tagLOADTASK
     other builds use the compiler's return-address intrinsic, which is only
     valid when inlined into Task_sleep
  */
-#if defined(__mips__) || defined(__psx__) || defined(__R3000__)
+#if (defined(__mips__) || defined(__psx__) || defined(__R3000__)) && !defined(PLATFORM_PC)
 #define STORE_RA(dst) __asm__ volatile ("sw $31, 0(%0)" : : "r"(&(dst)) : "memory")
 #elif defined(_MSC_VER)
 VOID* _ReturnAddress(VOID);    // MSVC intrinsic, declared here so IntelliSense does not need the VC headers (host build only)

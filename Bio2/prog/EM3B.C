@@ -222,7 +222,7 @@ VOID EM_MAIN(ENEMY_WORK* pEm)
     }
 }
 
-static VOID Em3b_Init(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em3b_Init(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register EM3B_FREE* pFp;    // local alias for this enemy's EM3B_FREE block
     register ULONG i;
@@ -338,7 +338,7 @@ static VOID Em3b_Init_wall(ENEMY_WORK* pEm, SHORT rx, SHORT ry, SHORT rz)
     }
 }
 
-static VOID Em3b_Move(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em3b_Move(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register EM3B_FREE* pFp;    // local alias for this enemy's EM3B_FREE block
 
@@ -360,7 +360,7 @@ static VOID Em3b_Move(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     em3b_move_tbl[pEm->Routine_1](pEm, Kan, Seq);
 }
 
-static VOID Em3b_Move_move(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em3b_Move_move(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     if (Flg_ck(G.SaveData.Room_flg, 0x1F))    // room-flag guard
     {
@@ -377,7 +377,7 @@ static VOID Em3b_Move_move(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em3b_mv_move00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em3b_mv_move00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register SHORT dir;    // heading change toward the goal (Goto00_ck result, 0 = no turn)
     register EM3B_FREE* pFp;    // local alias for this enemy's EM3B_FREE block
@@ -438,7 +438,7 @@ static VOID Em3b_mv_move00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     Joint_move(pEm, Kan, Seq, 0x80);
 }
 
-static VOID Em3b_mv_move10(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em3b_mv_move10(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     SVECTOR Ofs;    // zero offset for Esp_call3D
     SVECTOR Rot;    // zero rotation for Esp_call3D
@@ -482,7 +482,7 @@ static VOID Em3b_mv_move10(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em3b_Move_fall(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em3b_Move_fall(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     if (Flg_ck(G.SaveData.Room_flg, 0x1F))    // room-flag guard
     {
@@ -519,14 +519,14 @@ static VOID Em3b_Move_fall(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     Joint_move(pEm, Kan, Seq, 0x80);
 }
 
-static VOID Em3b_Move_oya(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em3b_Move_oya(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     move_oya_tbl[pEm->Routine_2](pEm, Kan, Seq);
 
     Ck_total(pEm);
 }
 
-static VOID Em3b_mv_oya00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em3b_mv_oya00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register PLAYER_WORK* pTg;    // the player, whose position seeds the spawn
     register EM3B_FREE* pFp;    // local alias for this enemy's EM3B_FREE block
@@ -566,7 +566,7 @@ static VOID Em3b_mv_oya00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em3b_mv_oya10(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em3b_mv_oya10(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register ENEMY_WORK* pWk;    // newly spawned child enemy
     register EM3B_FREE* pFp;    // local alias for this enemy's EM3B_FREE block
@@ -612,7 +612,7 @@ static VOID Em3b_mv_oya10(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em3b_mv_oya20(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em3b_mv_oya20(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     *(SHORT*)&pEm->Routine_2 = 0;
 }
@@ -631,12 +631,12 @@ static VOID Ck_total(ENEMY_WORK* pEm)
     }
 }
 
-static VOID Em3b_Move_wall(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em3b_Move_wall(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     Joint_move(pEm, Kan, Seq, 0x80);
 }
 
-static VOID Em3b_Move_loop(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em3b_Move_loop(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register EM3B_FREE* pFp;    // local alias for this enemy's EM3B_FREE block
 
@@ -674,14 +674,14 @@ static VOID Em3b_Move_loop(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em3b_Move_oya2(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em3b_Move_oya2(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     move_oya2_tbl[pEm->Routine_2](pEm, Kan, Seq);
 
     Ck_total(pEm);
 }
 
-static VOID Em3b_mv_oya200(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em3b_mv_oya200(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register EM3B_FREE* pFp;    // local alias for this enemy's EM3B_FREE block
 
@@ -697,16 +697,16 @@ static VOID Em3b_mv_oya200(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em3b_mv_oya220(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em3b_mv_oya220(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     *(SHORT*)&pEm->Routine_2 = 0;
 }
 
-static VOID Em3b_Damage(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em3b_Damage(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
 }
 
-static VOID Em3b_Die(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em3b_Die(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register KAGE_WORK* pKage;    // shadow work block of this enemy
     register PARTS_W* pP_ptr;    // body part being shrunk
@@ -762,11 +762,11 @@ static VOID Em3b_Die(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em3b_Scenario(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em3b_Scenario(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
 }
 
-static VOID Em3b_Dead(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em3b_Dead(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register KAGE_WORK* pKage;    // shadow work block of this enemy
     register PARTS_W* pP_ptr;    // body part being shrunk

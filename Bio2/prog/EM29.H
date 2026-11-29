@@ -43,12 +43,12 @@ VOID EM_MAIN(ENEMY_WORK* pEm);
 /*
     initializes a roach enemy instance and its hold state
  */
-static VOID Em29_Init(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em29_Init(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     dispatches to the current movement state's border check then its action routine
  */
-static VOID Em29_Move(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em29_Move(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     border check for the idle movement state
@@ -58,7 +58,7 @@ static VOID Em29_taiki_br(ENEMY_WORK* pEm);
 /*
     idle movement state: waits, then rolls to switch to the run state
  */
-static VOID Em29_taiki(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em29_taiki(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     border check for the run movement state
@@ -68,7 +68,7 @@ static VOID Em29_run_br(ENEMY_WORK* pEm);
 /*
     run movement state: picks a direction and advances along it
  */
-static VOID Em29_run(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em29_run(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     border check for the fly-to-hold movement state
@@ -78,7 +78,7 @@ static VOID Em29_fly_br(ENEMY_WORK* pEm);
 /*
     fly-to-hold movement state: flies the roach onto the player and starts a hold
  */
-static VOID Em29_fly(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em29_fly(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     border check for the hold movement state
@@ -88,7 +88,7 @@ static VOID Em29_hold_br(ENEMY_WORK* pEm);
 /*
     hold movement state: pins the roach to its hold point and counts down the hold timer
  */
-static VOID Em29_hold(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em29_hold(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     border check for the fall movement state
@@ -98,7 +98,7 @@ static VOID Em29_fall_br(ENEMY_WORK* pEm);
 /*
     fall movement state: drops the roach off the player and lands it on the ground
  */
-static VOID Em29_fall(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em29_fall(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     sets the death animation index based on whether the kill was a foot-crush
@@ -108,42 +108,42 @@ static VOID Em29_die_ck(ENEMY_WORK* pEm);
 /*
     runs the weapon's damage effect once, then dispatches to the selected death animation
  */
-static VOID Em29_Die(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em29_Die(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     scenario routine; no behavior for this enemy
  */
-static VOID Em29_Scenario(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em29_Scenario(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     dead routine; no behavior for this enemy
  */
-static VOID Em29_Dead(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em29_Dead(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     normal death animation: falls, lands, then plays the death motion
  */
-static VOID Em29_die0(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em29_die0(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     foot-crush death animation
  */
-static VOID Em29_die1(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em29_die1(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     player-damage-motion entry point; dispatches by the player's current character
  */
-VOID EM_PLDM(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+VOID EM_PLDM(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     default player-damage motion
  */
-static VOID Em29_Pl00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em29_Pl00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     alternate player-damage motion
  */
-static VOID Em29_Pl0f(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em29_Pl0f(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     repositions the roach on its idle orbit and faces it along the orbit tangent

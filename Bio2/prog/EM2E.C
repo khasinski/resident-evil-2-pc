@@ -442,7 +442,7 @@ VOID EM_MAIN(ENEMY_WORK* pEm)
     }
 }
 
-static VOID Em2e_Init(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em2e_Init(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register PARTS_W* pP_ptr; // neck part 9 setup, then each of the 26 parts
     register EM2E_FREE* pFp; // alias for this overlay's private work area (EF(pEm))
@@ -614,7 +614,7 @@ static VOID Em2e_Init(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     pEm->Be_flg |= 0x800000;
 }
 
-static VOID Em2e_Move(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em2e_Move(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register EM2E_FREE* pFp; // alias for this overlay's private work area (EF(pEm))
 
@@ -677,7 +677,7 @@ static VOID Em2e_Move(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em2e_Mv_taiki(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em2e_Mv_taiki(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register PLAYER_WORK*pTg; // current target: the sub-player or the main player
 
@@ -750,7 +750,7 @@ static VOID Fire_die_ck(ENEMY_WORK* pEm)
     }
 }
 
-static VOID Em2e_Mv_walk(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em2e_Mv_walk(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register PLAYER_WORK*pTg; // current target: the sub-player or the main player
     register EM2E_FREE* pFp; // alias for this overlay's private work area (EF(pEm))
@@ -969,7 +969,7 @@ static VOID Em2e_atck_ck(ENEMY_WORK* pEm)
     }
 }
 
-static VOID Em2e_Mv_reverse(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em2e_Mv_reverse(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     if (!pEm->Routine_2)
     {
@@ -981,7 +981,7 @@ static VOID Em2e_Mv_reverse(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em2e_Mv_rev00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em2e_Mv_rev00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     if (!pEm->Routine_3)
     {
@@ -1037,7 +1037,7 @@ static VOID Mv_rev00_0(ENEMY_WORK* pEm)
     pFp->No_catch = 0;
 }
 
-static VOID Em2e_Mv_rev10(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em2e_Mv_rev10(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     if (!pEm->Routine_3)
     {
@@ -1057,7 +1057,7 @@ static VOID Em2e_Mv_rev10(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em2e_Mv_turn(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em2e_Mv_turn(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register PLAYER_WORK*pTg; // current target: the sub-player or the main player
 
@@ -1089,14 +1089,14 @@ static VOID Em2e_Mv_turn(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     Mv_walk00(pEm);
 }
 
-static VOID Em2e_Mv_struck(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em2e_Mv_struck(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     Mv_struck00_tbl[pEm->Routine_2](pEm, Kan, Seq);
 
     Fire_die_ck(pEm);
 }
 
-static VOID Em2e_Mv_struck000(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em2e_Mv_struck000(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     pEm->Routine_2 = 1;
 
@@ -1115,7 +1115,7 @@ static VOID Em2e_Mv_struck000(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     EF(pEm)->Nomove_flg = 0;
 }
 
-static VOID Em2e_Mv_struck001(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em2e_Mv_struck001(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register PLAYER_WORK*pTg; // current target: the sub-player or the main player
     register SHORT eos; // Joint_move end-of-sequence flag
@@ -1168,7 +1168,7 @@ static VOID Mv_struck001_0(ENEMY_WORK* pEm)
     Head_open_ck(pEm);
 }
 
-static VOID Em2e_Mv_struck002(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em2e_Mv_struck002(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     if (!pEm->Routine_3)
     {
@@ -1188,12 +1188,12 @@ static VOID Em2e_Mv_struck002(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em2e_Mv_poison(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em2e_Mv_poison(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     mv_poison_tbl[pEm->Routine_2](pEm, Kan, Seq);
 }
 
-static VOID Em2e_Mv_poison00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em2e_Mv_poison00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register EM2E_FREE* pFp; // alias for this overlay's private work area (EF(pEm))
 
@@ -1217,7 +1217,7 @@ static VOID Em2e_Mv_poison00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em2e_Mv_poison10(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em2e_Mv_poison10(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register PARTS_W* pP_ptr; // neck part, then part 11 the poison cloud spawns from
     register LONG chr_type; // event bits of the current sequence step
@@ -1248,7 +1248,7 @@ static VOID Em2e_Mv_poison10(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em2e_Mv_poison20(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em2e_Mv_poison20(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register EM2E_FREE* pFp; // alias for this overlay's private work area (EF(pEm))
     SVECTOR sv; // zero offset for the poison-cloud effect
@@ -1291,7 +1291,7 @@ static VOID Em2e_Mv_poison20(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     Joint_move(pEm, Kan, Seq, 0x40);
 }
 
-static VOID Em2e_Mv_poison30(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em2e_Mv_poison30(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     EF(pEm)->No_poison = poison_time_tbl[Rnd() & 7] + 60;
     pEm->Routine_1 = 1;
@@ -1299,7 +1299,7 @@ static VOID Em2e_Mv_poison30(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     pEm->Spd_x = pEm->Spd_z = 0;
 }
 
-static VOID Em2e_Mv_neck(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em2e_Mv_neck(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     mv_neck_tbl[pEm->Routine_2](pEm, Kan, Seq);
 
@@ -1307,7 +1307,7 @@ static VOID Em2e_Mv_neck(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     EF(pEm)->No_atck2[1] = 1;
 }
 
-static VOID Em2e_Mv_neck00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em2e_Mv_neck00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register PLAYER_WORK*pPl; // local alias for the main player work (G.Player)
     register SHORT d2; // progress bits: 1 = player turned to face the enemy, 2 = player pulled within 1500; 3 = both done
@@ -1369,7 +1369,7 @@ static VOID Em2e_Mv_neck00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em2e_Mv_neck10(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em2e_Mv_neck10(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     switch (pEm->Routine_3)
     {
@@ -1411,7 +1411,7 @@ static VOID Em2e_Mv_neck10(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em2e_Mv_neck20(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em2e_Mv_neck20(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register PLAYER_WORK*pPl; // local alias for the main player work (G.Player)
     register PARTS_W* pP_ptr; // player part whose Be_flg bit 0 is cleared
@@ -1487,7 +1487,7 @@ static VOID Em2e_Mv_neck20(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em2e_Mv_open(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em2e_Mv_open(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     if (!pEm->Routine_2)
     {
@@ -1520,7 +1520,7 @@ static VOID Em2e_Mv_open(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     Joint_move(pEm, Kan, Seq, 0x40);
 }
 
-static VOID Em2e_Mv_fall(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em2e_Mv_fall(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     mv_fall_tbl[pEm->Routine_2](pEm, Kan, Seq);
 
@@ -1528,7 +1528,7 @@ static VOID Em2e_Mv_fall(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     EF(pEm)->No_atck2[1] = 1;
 }
 
-static VOID Em2e_Mv_fall00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em2e_Mv_fall00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register PLAYER_WORK*pTg; // current target: the sub-player or the main player
 
@@ -1558,7 +1558,7 @@ static VOID Em2e_Mv_fall00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     EF(pEm)->Req_att = 3;
 }
 
-static VOID Em2e_Mv_fall10(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em2e_Mv_fall10(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     if (!pEm->Routine_3)
     {
@@ -1587,7 +1587,7 @@ static VOID Em2e_Mv_fall10(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em2e_Mv_fall20(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em2e_Mv_fall20(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     switch (pEm->Routine_3)
     {
@@ -1628,7 +1628,7 @@ static VOID Em2e_Mv_fall20(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em2e_Mv_gas(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em2e_Mv_gas(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register EM2E_FREE* pFp; // alias for this overlay's private work area (EF(pEm))
 
@@ -1679,7 +1679,7 @@ static VOID Em2e_Mv_gas(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     Fire_die_ck(pEm);
 }
 
-static VOID Em2e_Mv_catch(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em2e_Mv_catch(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     move_catch_tbl[pEm->Routine_2](pEm, Kan, Seq);
 
@@ -1687,7 +1687,7 @@ static VOID Em2e_Mv_catch(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     EF(pEm)->No_atck2[1] = 1;
 }
 
-static VOID Em2e_Mv_catch00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em2e_Mv_catch00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register PLAYER_WORK*pPl; // local alias for the main player work (G.Player)
     register SHORT rot; // goto00's sign-extended turn result
@@ -1735,7 +1735,7 @@ static VOID Em2e_Mv_catch00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em2e_Mv_catch10(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em2e_Mv_catch10(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register PLAYER_WORK*pPl; // local alias for the main player work (G.Player)
     register ULONG d0; // Pl_life_down result: 0 = hurt, 1 = hurt and room flag set, 2 = killed
@@ -1841,7 +1841,7 @@ static VOID Em2e_Mv_catch10(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em2e_Mv_catch20(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em2e_Mv_catch20(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register ULONG eos; // Joint_move's end-of-sequence result
 
@@ -1867,12 +1867,12 @@ static VOID Em2e_Mv_catch20(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em2e_Mv_0b(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em2e_Mv_0b(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     mv_0b_tbl[pEm->Routine_2](pEm, Kan, Seq);
 }
 
-static VOID Em2e_Mv_0b00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em2e_Mv_0b00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     if (!pEm->Routine_3)
     {
@@ -1889,7 +1889,7 @@ static VOID Em2e_Mv_0b00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em2e_Mv_0b10(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em2e_Mv_0b10(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register EM2E_FREE* pFp; // alias for this overlay's private work area (EF(pEm))
 
@@ -1928,7 +1928,7 @@ static VOID Em2e_Mv_0b10(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em2e_Damage(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em2e_Damage(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     em2e_dmg_tbl[pEm->Routine_1 - 1](pEm, Kan, Seq);
     Hand_atck_ck(pEm);
@@ -1938,7 +1938,7 @@ static VOID Em2e_Damage(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     Set_flower(pEm);
 }
 
-static VOID Em2e_dmg_nml(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em2e_dmg_nml(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     if (!EF(pEm)->Sick_flg)
     {
@@ -1977,7 +1977,7 @@ static VOID Em2e_dmg_nml(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em2e_dmg_ftl(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em2e_dmg_ftl(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     if (EF(pEm)->Sick_flg)
     {
@@ -2034,7 +2034,7 @@ static VOID Em2e_dmg_ftl(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em2e_dmg_combo(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em2e_dmg_combo(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     if (!EF(pEm)->Sick_flg)
     {
@@ -2053,7 +2053,7 @@ static VOID Em2e_dmg_combo(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     *(LONG*)&pEm->Routine_0 = (EF(pEm)->Rno3_stk << 24) + (1 + ((EF(pEm)->Rno2_stk << 16) + (EF(pEm)->Rno1_stk << 8)));
 }
 
-static VOID Em2e_dmg_gnml(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em2e_dmg_gnml(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     if (!pEm->Routine_2)
     {
@@ -2083,7 +2083,7 @@ static VOID Set_dmg_fire(ENEMY_WORK* pEm, ULONG type, LONG max)
     }
 }
 
-static VOID Em2e_dmg_fire(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em2e_dmg_fire(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     if (!pEm->Routine_2)
     {
@@ -2093,7 +2093,7 @@ static VOID Em2e_dmg_fire(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     Em2e_dmg_nml(pEm, Kan, Seq);
 }
 
-static VOID Em2e_dmg_H2SO4(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em2e_dmg_H2SO4(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     Em2e_dmg_nml(pEm, Kan, Seq);
 
@@ -2102,7 +2102,7 @@ static VOID Em2e_dmg_H2SO4(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     Set_dmg_fire(pEm, 7, 2);
 }
 
-static VOID Em2e_dmg_spark(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em2e_dmg_spark(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     Set_blood(pEm, fire_rnd_tbl[Rnd() & 0xF], 10);
     Set_blood(pEm, fire_rnd_tbl[Rnd() & 0xF], 10);
@@ -2112,7 +2112,7 @@ static VOID Em2e_dmg_spark(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     Em2e_dmg_nml(pEm, Kan, Seq);
 }
 
-static VOID Em2e_dmg_fire2(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em2e_dmg_fire2(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     if (!pEm->Routine_2)
     {
@@ -2126,14 +2126,14 @@ static VOID Em2e_dmg_fire2(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     Em2e_dmg_nml(pEm, Kan, Seq);
 }
 
-static VOID Em2e_Die(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em2e_Die(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     em2e_die_tbl[pEm->Routine_1 - 1](pEm, Kan, Seq);
     Rot_neck_em(pEm, pEm->Cdir_y + (EF(pEm)->Rev_flg << 11));
     Em_dead_flg_on(pEm);
 }
 
-static VOID Em2e_Die_nml(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em2e_Die_nml(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     if (!pEm->Routine_2)
     {
@@ -2149,7 +2149,7 @@ static VOID Em2e_Die_nml(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em2e_Die_nml00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em2e_Die_nml00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register PLAYER_WORK*pPl; // local alias for the main player work (G.Player)
 
@@ -2176,7 +2176,7 @@ static VOID Em2e_Die_nml00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em2e_Die_nml10(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em2e_Die_nml10(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     Spd_get(pEm, Kan, Seq, 0);
     if (Joint_move(pEm, Kan, Seq, 0x40))
@@ -2218,7 +2218,7 @@ static VOID Break_parts(ENEMY_WORK* pEm, ULONG st, ULONG ed)
     }
 }
 
-static VOID Em2e_Die_ftl(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em2e_Die_ftl(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register ULONG d0; // first part of the range to break (the blood mark goes on d0 - 1)
     register ULONG d1; // end of the range to break (exclusive)
@@ -2253,7 +2253,7 @@ static VOID Em2e_Die_ftl(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em2e_Die_gnml(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em2e_Die_gnml(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     if (!pEm->Routine_2)
     {
@@ -2267,7 +2267,7 @@ static VOID Em2e_Die_gnml(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em2e_Die_gnml00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em2e_Die_gnml00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register ULONG d0; // first part of the range to break (the blood mark goes on d0 - 1)
     register ULONG d1; // end of the range to break (exclusive)
@@ -2292,7 +2292,7 @@ static VOID Em2e_Die_gnml00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     Break_parts(pEm, d0, d1);
 }
 
-static VOID Em2e_Die_fire(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em2e_Die_fire(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     if (!EF(pEm)->Sick_flg)
     {
@@ -2335,7 +2335,7 @@ static VOID Em2e_Die_fire(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     Pcolor_dec(pEm);
 }
 
-static VOID Em2e_Die_H2SO4(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em2e_Die_H2SO4(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register PARTS_W* pP_ptr; // part being recoloured
     register ULONG i;    // loop index
@@ -2358,7 +2358,7 @@ static VOID Em2e_Die_H2SO4(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em2e_Die_spark(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em2e_Die_spark(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register EM2E_FREE* pFp; // alias for this overlay's private work area (EF(pEm))
     register PARTS_W* pP_ptr; // part being recoloured
@@ -2424,7 +2424,7 @@ static VOID Pcolor_dec(ENEMY_WORK* pEm)
     }
 }
 
-static VOID func_801042AC(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID func_801042AC(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     if (!pEm->Routine_2)
     {
@@ -2448,16 +2448,16 @@ static VOID func_801042AC(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em2e_Scenario(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em2e_Scenario(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
 }
 
-VOID PLDAMEGE_EM(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+VOID PLDAMEGE_EM(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     pldmg_tbl[pEm->Routine_1](pEm, Kan, Seq);
 }
 
-static VOID Em2e_Pl_dmg00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em2e_Pl_dmg00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register ENEMY_WORK* pTg; // the enemy that grabbed this player
     register LONG Ofs; // distance in front of the enemy's neck at which the player is placed
@@ -2492,7 +2492,7 @@ static VOID Em2e_Pl_dmg00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em2e_Pl_dmg10(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em2e_Pl_dmg10(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register ENEMY_WORK* pTg; // the enemy that grabbed this player
     register LONG Ofs; // distance in front of the enemy's neck at which the player is placed
@@ -2546,7 +2546,7 @@ static VOID Em2e_Pl_dmg10(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em2e_Pl_dmg20(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em2e_Pl_dmg20(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     if (!pEm->Routine_2)
     {
@@ -2573,12 +2573,12 @@ static VOID Em2e_Pl_dmg20(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID PLDIE_EM(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID PLDIE_EM(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     pldie_tbl[pEm->Routine_1](pEm, Kan, Seq);
 }
 
-static VOID Em2e_Pl_die00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em2e_Pl_die00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     if (!pEm->Routine_2)
     {
@@ -2590,7 +2590,7 @@ static VOID Em2e_Pl_die00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     Joint_move(pEm, Kan, Seq, 0x40);
 }
 
-static VOID Em2e_Pl_die10(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em2e_Pl_die10(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     switch (pEm->Routine_2)
     {
@@ -2624,7 +2624,7 @@ static VOID Em2e_Pl_die10(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em2e_Pl_die20(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em2e_Pl_die20(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     switch (pEm->Routine_2)
     {
@@ -2646,7 +2646,7 @@ static VOID Em2e_Pl_die20(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em2e_Dead(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em2e_Dead(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     pEm->Be_flg |= 0x42;
     EF(pEm)->Die_cnt = 0;

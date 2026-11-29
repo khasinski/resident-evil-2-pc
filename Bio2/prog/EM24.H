@@ -173,47 +173,47 @@ static VOID Em24_no_br(ENEMY_WORK* pEm);
 /*
     patrol move: approaches and faces a found target, or walks a path when none is found
 */
-static VOID Em24_mv00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em24_mv00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     approaches the target slowly, then turns to face it
 */
-static VOID Em24_mv02(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em24_mv02(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     turns to face the target while closing in
 */
-static VOID Em24_mv03(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em24_mv03(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     turns to face the target
 */
-static VOID Em24_mv04(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em24_mv04(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     searches while turning in place, then rotates and steps toward the target once found
 */
-static VOID Em24_mv05(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em24_mv05(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     closes on the target and picks the next attack
 */
-static VOID Em24_mv06(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em24_mv06(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     tongue-lunge attack: extends the tongue and damages the target if it connects
 */
-static VOID Em24_mv08(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em24_mv08(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     bite attack: approaches and damages the target on a short window
 */
-static VOID Em24_mv09(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em24_mv09(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     leap attack: jumps at the target and applies a heavy hit on landing
 */
-static VOID Em24_mv0a(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em24_mv0a(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /* damage effect for Em24_mv0a's leap hit: rotates one of four offsets by the player's facing
     and spawns an effect on the player, over several steps */
@@ -222,36 +222,36 @@ static VOID Dm_eff_bite_blood(ENEMY_WORK* pEm);
 /*
     room-entry drop: falls to the floor, re-orients to it and lands
 */
-static VOID Em24_mv0b(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em24_mv0b(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     move selector: picks the next move by distance and angle to the target
 */
-static VOID Em24_mv0f(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em24_mv0f(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     approaches and attacks, or backs off at long range
 */
-static VOID Em24_mv0c(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em24_mv0c(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     backs away, then re-checks for a target
 */
-static VOID Em24_mv0e(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em24_mv0e(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     closes in for an attack, backing off at long range
 */
-static VOID Em24_mv13(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em24_mv13(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     evades while a wall-escape or avoidance timer is running
 */
-static VOID Em24_mv14(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em24_mv14(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /* scenario drop: falls to the floor, re-orients to it and lands, like Em24_mv0b but entered
     directly rather than through the move table */
-static VOID Em24_mv17(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em24_mv17(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     per-frame update: dispatches by Routine_0, then runs the tongue, shadow and hit tests
@@ -261,17 +261,17 @@ VOID EM_MAIN(ENEMY_WORK* pEm);
 /*
     initializes the enemy's work data, picking a life table and attack hitboxes by Type
 */
-static VOID Em24_Init(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em24_Init(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     dispatches to Em24_mv by Routine_1
 */
-static VOID Em24_Move(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em24_Move(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     Routine_0 2: picks the damage state from Em24_dm for the current hit, then runs it
 */
-static VOID Em24_Damage(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em24_Damage(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     picks the damage state (Em24_dm index) for the current hit
@@ -281,37 +281,37 @@ static VOID Em24_damage_ck(ENEMY_WORK* pEm);
 /*
     no-reaction damage state: resumes the previous move, with a hit sound and blood effect
 */
-static VOID Em24_dm_no(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em24_dm_no(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     light-flinch damage state: knocked back briefly, then resumes
 */
-static VOID Em24_dm_s(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em24_dm_s(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     knockdown damage state: falls, lands, then gets back up
 */
-static VOID Em24_dm_fall(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em24_dm_fall(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     forward-stagger damage state: staggers forward, then recovers
 */
-static VOID Em24_dm_lf(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em24_dm_lf(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     backward-stagger damage state: staggers back, then recovers
 */
-static VOID Em24_dm_lb(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em24_dm_lb(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     fire damage state, the same shape as Em24_dm_s
 */
-static VOID Em24_dm_flame(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em24_dm_flame(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     leap-fall damage state: drops to the ground from the Em24_mv0a leap height, then gets up
 */
-static VOID Em24_dm_up(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em24_dm_up(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     chooses the next move after a damage reaction ends
@@ -326,26 +326,26 @@ static VOID Em24_die_ck(ENEMY_WORK* pEm);
 /*
     Routine_0 3: picks the death state from Em24_die for the current hit, then runs it
 */
-static VOID Em24_Die(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em24_Die(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     forward death state: falls forward
 */
-static VOID Em24_die_f(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em24_die_f(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     backward death state: falls backward
 */
-static VOID Em24_die_b(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em24_die_b(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     leap-height death state: drops from the Em24_mv0a leap height, then falls backward
 */
-static VOID Em24_die_wall_v(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+static VOID Em24_die_wall_v(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /* player-damage callback; dispatches to Em24_pldm_tbl by Routine_1, which is empty in this
     overlay */
-VOID EM_PLDM(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq);
+VOID EM_PLDM(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq);
 
 /*
     spawns an effect at a world-space offset from a part

@@ -101,6 +101,14 @@ struct tagSELECT_MOJI
     SELECT_MOJI_REC Rec[141];    // glyph records
 };
 
+/* Message window work layout: SELECT_MOJI, then DR_MODE[2][8], then SPRT[2][141] (0x20C0 bytes on
+ * the PS1). The PC port computes the offsets from the PsyZ primitive sizes. */
+#if defined(PLATFORM_PC)
+#define SELECT_MOJI_DM_OFS(cb, i)  (sizeof(SELECT_MOJI) + ((cb) * 8 + (i)) * sizeof(DR_MODE))
+#define SELECT_MOJI_SPRT_OFS(cb)   (SELECT_MOJI_DM_OFS(2, 0) + (cb) * 141 * sizeof(SPRT))
+#define SELECT_MOJI_WORK_SIZE      SELECT_MOJI_SPRT_OFS(2)
+#endif
+
 /* Sprite slot, 0x40 bytes: one SPRT and one DR_MODE per draw buffer. Select_wk.Prim[30];
  * accessed as Prim[slot].Sp[Cbuf_id] and Prim[slot].Dr[Cbuf_id]. */
 typedef struct tagSELECT_PRIM SELECT_PRIM;

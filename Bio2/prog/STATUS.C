@@ -451,6 +451,14 @@ VOID Status_init_m(VOID)
     {
         Flg_on(&G.SaveData.Weapon_mugen, 0x1F);
     }
+#if defined(PLATFORM_PC)
+    // host ports: entry [4] of Map_info[0x11]'s 4-entry table is the next array in PS1 memory,
+    // Map_stage6_5[0] (ST_SUB04.C); C arrays are not laid out back to back
+    {
+        extern MAP_DATA Map_stage6_5[3];
+        Map_stage6_5[0].W = (G.Status_flg & STAT_SCENARIO_B) != 0 ? 44 : 95;
+    }
+#else
     if ((G.Status_flg & STAT_SCENARIO_B) != 0)
     {
         Map_info[0x11].pMap_data[4].W = 44;
@@ -459,6 +467,7 @@ VOID Status_init_m(VOID)
     {
         Map_info[0x11].pMap_data[4].W = 95;
     }
+#endif
 
 #ifdef DISC2
     if (((G.System_flg & SYS_EX_BATTLE) != 0) || ((G.Status_flg & (STAT_SPECIAL_RUN | STAT_SCENARIO_B)) != 0))
@@ -602,11 +611,11 @@ VOID Status(VOID)
         pNumCol += 8;
     } while (i < 0x14);
 
-    bk_light = (G.pRoom)->pLight;
+    bk_light = ROOM_PTR(G.pRoom, pLight);
     bk_cut = (UCHAR)G.SaveData.Cut_no;
     G.SaveData.Cut_no  = 0;
     G.Next_cut_no      = 0;
-    (G.pRoom)->pLight  = &st_light;
+    ROOM_SET(G.pRoom, pLight, &st_light);
 
     St_init_disp_itemlist();
     St_init_disp_num();
@@ -691,6 +700,25 @@ VOID St_exit(VOID)
     // equipment change. Identity expressions (a) to (d) below evaluate to their operands (unsigned long
     // arithmetic; the terms cancel), so they change no stored value, call or call argument, but they do
     // change the emitted code and must be kept exactly as written
+#if defined(PLATFORM_PC)
+    // PC port: the identity expressions below keep addresses in unsigned long, which is 32 bits on
+    // 64-bit Windows; this is the same sequence written plainly
+    if (pSt->Equip_item_id_old != pSt->Equip_item_id)
+    {
+        G.Player.Type &= 0xF000;
+        if (pSt->Equip_item_id)
+        {
+            G.Player.Type |= G.SaveData.Item_work[pSt->Equip_item_no].Id;
+        }
+        Weapon_cls((ENEMY_WORK*)&G.Player);
+        Pl_weapon_ch((ENEMY_WORK*)&G.Player);
+        if (G.Status_flg & 0x10000)
+        {
+            Mirror_weapon_cp((ENEMY_WORK*)&G.Player);
+        }
+        ((VOID (*)(UINT))Snd_sys_arms_set)(G.Player.Type);
+    }
+#else
     if (pSt->Equip_item_id_old != pSt->Equip_item_id)
     {
         // work_slot (imaginary part) = address of G.Player.Type; type_input (real part) = the Type halfword at that address
@@ -720,6 +748,7 @@ VOID St_exit(VOID)
         __real__ sound_type = (unsigned long)&G.Player.Type; __real__ sound_type = *(unsigned short *)__real__ sound_type;
         ((void (*)(UINT))Snd_sys_arms_set)(__real__ sound_type);  // bare void cast is required: see the identity-expression note above
     }
+#endif
 
     // Bg_chg_flg is 1 when St_type is 2 and 2 otherwise
     if (pSt->St_type == 2)
@@ -740,11 +769,11 @@ VOID St_exit(VOID)
 
     Bg_set_mode(0, 0);
     SetGeomOffset(0xA0, 0x78);
-    SetGeomScreen(G.pRoom->pRcut[G.SaveData.Cut_no].ViewR >> 7);
+    SetGeomScreen(ROOM_PTR(G.pRoom, pRcut)[G.SaveData.Cut_no].ViewR >> 7);
 
     // Cut_no and Next_cut_no both take the byte bk_cut
     G.Next_cut_no = G.SaveData.Cut_no = bk_cut;
-    G.pRoom->pLight = bk_light;
+    ROOM_SET(G.pRoom, pLight, bk_light);
 
     Task_signal(0);
     Task_exit();
@@ -848,12 +877,12 @@ VOID pl_tim_load(register ENEMY_WORK* pEm)
 
     // reload the player file only for its TIM; the TMD pointers are rebuilt into the model copy
     // that Player_set left at Pl_model_copy_buf (same +3 / +10 word offsets as Player_set)
-    Buf_top = (UCHAR*)0x80198000;
-    Cd_read((ULONG)Pld_no[pEm->Id], (ULONG*)0x80198000, 1, (UCHAR*)"PLD");
-    pTbl = (PL_DATA_TBL*)(Buf_top + *(ULONG*)0x80198000);
+    Buf_top = (UCHAR*)PSX_ADDR(0x80198000);
+    Cd_read((ULONG)Pld_no[pEm->Id], (ULONG*)PSX_ADDR(0x80198000), 1, (UCHAR*)"PLD");
+    pTbl = (PL_DATA_TBL*)(Buf_top + *(ULONG*)PSX_ADDR(0x80198000));
     pEm->Clut  = 1;
     pEm->Tpage = 0x17;
-    pBase      = (ULONG*)((UCHAR*)0x801CD414 + pTbl->Tmd_ofs);
+    pBase      = (ULONG*)((UCHAR*)PSX_ADDR(0x801CD414) + pTbl->Tmd_ofs);
     pEm->pTmd  = pBase + 3;
     pEm->pTmd2 = pBase + 10;
     G.Cclut  = 1;

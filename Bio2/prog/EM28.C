@@ -380,7 +380,7 @@ static VOID Em28_after(ENEMY_WORK* pEm)
     Kg_Jh_move(pEm);
 }
 
-static VOID Em28_Init(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em28_Init(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register PARTS_W* pP_ptr;   // part being initialised
     SVECTOR Sv;                 // unused; reserves a stack slot
@@ -518,7 +518,7 @@ static VOID Em28_Init(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     pP_ptr[3].Size_z = 0x1000;
 
     pEm->pSin_parts_ptr[2].Be_flg |= EM28_PARTS_BE_SPIT_GROW;
-    G.pFree_work = Kg_Jh_init(pEm, G.pFree_work);
+    G.pFree_work = (UCHAR*)Kg_Jh_init(pEm, (ULONGPTR)G.pFree_work);
     pEm->pTafter_func = Em28_after;
 
     if ((pEm->Type & 0xFFF) == 1)
@@ -633,19 +633,19 @@ static VOID Em28_Init(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     pEm->Neck_flg |= NECK_FLG_LOCK_BODY_YAW;
 }
 
-static VOID Em28_Move(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em28_Move(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     Em28_Move_type[pEm->Type & 0x3F](pEm, Kan, Seq);
 }
 
-static VOID Em28_Move_type00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em28_Move_type00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     Em28_mv_br_type00[pEm->Routine_1](pEm);
 
     Em28_mv_type00[pEm->Routine_1](pEm, Kan, Seq);
 }
 
-static VOID Em28_Move_type01(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em28_Move_type01(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     Em28_mv_br_type01[pEm->Routine_1](pEm);
 
@@ -660,7 +660,7 @@ static VOID Em28_mv00_br(ENEMY_WORK* pEm)
     *(LONG*)&pEm->Routine_0 = 0x101;
 }
 
-static VOID Em28_mv00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em28_mv00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     switch (pEm->Routine_2)
     {
@@ -729,7 +729,7 @@ static VOID Em28_mv01_br(ENEMY_WORK* pEm)
     }
 }
 
-static VOID Em28_mv01(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em28_mv01(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     switch (pEm->Routine_2)
     {
@@ -765,7 +765,7 @@ static VOID Em28_mv02_br(ENEMY_WORK* pEm)
 {
 }
 
-static VOID Em28_mv02(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em28_mv02(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     if ((SCHAR)EF->Dm_cnt < 3)
     {
@@ -809,7 +809,7 @@ static VOID Em28_mv03_br(ENEMY_WORK* pEm)
 {
 }
 
-static VOID Em28_mv03(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em28_mv03(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register USHORT Ck;     // frames into the swing (Move_cnt - 54), later reused as player angle
     register PARTS_W* pP;   // arm part used for the hit test
@@ -932,7 +932,7 @@ static VOID Em28_mv04_br(ENEMY_WORK* pEm)
 {
 }
 
-static VOID Em28_mv04(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em28_mv04(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     switch (pEm->Routine_2)
     {
@@ -957,7 +957,7 @@ static VOID Em28_mv05_br(ENEMY_WORK* pEm)
 {
 }
 
-static VOID Em28_mv05(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em28_mv05(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     switch (pEm->Routine_2)
     {
@@ -982,7 +982,7 @@ static VOID Em28_mv06_br(ENEMY_WORK* pEm)
 {
 }
 
-static VOID Em28_mv06(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em28_mv06(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register ENEMY_WORK* pKo;   // spawned child enemy (0x27)
     SVECTOR Sv;                 // random spread offset for Esp_call
@@ -1089,7 +1089,7 @@ static VOID Em28_mv07_br(ENEMY_WORK* pEm)
 {
 }
 
-static VOID Em28_mv07(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em28_mv07(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     switch (pEm->Routine_2)
     {
@@ -1116,7 +1116,7 @@ static VOID Em28_mv08_br(ENEMY_WORK* pEm)
 {
 }
 
-static VOID Em28_mv08(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em28_mv08(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register PARTS_W* pP_ptr;   // part emitting the effect
     SVECTOR Sv;                 // random offset for Esp_call
@@ -1626,7 +1626,7 @@ static VOID Em28_mv09_br(ENEMY_WORK* pEm)
     }
 }
 
-static VOID Em28_mv09(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em28_mv09(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     switch (pEm->Routine_2)
     {
@@ -1855,7 +1855,7 @@ static VOID Em28_mgdm(ENEMY_WORK* pEm)
     }
 }
 
-static VOID Em28_Damage(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em28_Damage(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     SVECTOR Sv;                 // effect position / offset for Esp_call
     MATRIX M;                   // rotation toward the player
@@ -1983,7 +1983,7 @@ static VOID Em28_Damage(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     Em28_dm[pEm->Routine_1 - 1][pEm->Damage_no](pEm, Kan, Seq);
 }
 
-static VOID Em28_dm00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em28_dm00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     SVECTOR Sv;                 // random offset for Esp_call
     register PARTS_W* pP;       // part being updated
@@ -2350,7 +2350,7 @@ static VOID Em28_ude(ENEMY_WORK* pEm, PARTS_W* pP_ptr)
     }
 }
 
-static VOID Em28_dm01(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em28_dm01(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register PARTS_W* pP_ptr;   // part being updated
     SVECTOR Sv;                 // unused; reserves a stack slot
@@ -2398,7 +2398,7 @@ static VOID Em28_dm01(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em28_dm02(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em28_dm02(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register PARTS_W* pP_ptr;   // part being updated
     SVECTOR Sv;                 // unused; reserves a stack slot
@@ -2473,7 +2473,7 @@ static VOID Em28_dm02(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em28_Die(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em28_Die(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     // a death while flagged EM28_EF_DIE_RESTORE restores the saved routine instead of dying
     if (EF->Etc_flg & EM28_EF_DIE_RESTORE)
@@ -2486,7 +2486,7 @@ static VOID Em28_Die(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     Em28_die00(pEm, Kan, Seq);
 }
 
-static VOID Em28_die00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em28_die00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register PARTS_W* pP_ptr;   // part being updated
     register ULONG i;    // loop index
@@ -2826,25 +2826,25 @@ static VOID Em28_die00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em28_Scenario(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em28_Scenario(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     Em28_sce[pEm->Routine_1](pEm, Kan, Seq);
 }
 
-static VOID Em28_sce00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em28_sce00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
 }
 
-static VOID Em28_Dead(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em28_Dead(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
 }
 
-VOID PLDAMEGE_EM(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+VOID PLDAMEGE_EM(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     Pldamage_Em28_tbl[pEm->Routine_1](pEm, Kan, Seq);
 }
 
-static VOID Em28_pldm00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em28_pldm00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     switch (pEm->Routine_2)
     {
@@ -2880,7 +2880,7 @@ static VOID Em28_pldm00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em28_pldm01(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em28_pldm01(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     switch (pEm->Routine_2)
     {
@@ -2931,7 +2931,7 @@ static VOID Em28_pldm01(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     Add_speedXZ(pEm, 0x800);
 }
 
-VOID PLDIE_EM(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+VOID PLDIE_EM(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     Pldie_Em28_tbl[pEm->Routine_1](pEm, Kan, Seq);
 }

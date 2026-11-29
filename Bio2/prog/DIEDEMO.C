@@ -547,7 +547,7 @@ VOID Die_light_set(VOID)
 
     Cut_idx = G.SaveData.Cut_no;
     pPlayerParts = G.Player.pSin_parts_ptr;
-    pLc = (G.pRoom)->pLight;
+    pLc = ROOM_PTR(G.pRoom, pLight);
     pCut = &pLc[Cut_idx];
 
     pCut->Pos[2][0] = (SHORT)Diedemo.Rcut.View_r[0] + 500;
@@ -630,7 +630,7 @@ VOID Die_move_main(VOID)
     LIGHT_CUT_DATA* pCut; // light data for the current camera cut
 
     Cut_idx = G.SaveData.Cut_no;
-    pCut = &G.pRoom->pLight[Cut_idx];
+    pCut = &ROOM_PTR(G.pRoom, pLight)[Cut_idx];
     if ((G.System_flg & SYS_DIE_BLOOD) != 0)
     {
         if (Diedemo.Ctr >= 6 && Diedemo.Ctr < 10)
@@ -686,7 +686,7 @@ VOID Die_move_out(VOID)
     LIGHT_CUT_DATA* pCut; // light data for the current camera cut
 
     Cut_idx = G.SaveData.Cut_no;
-    pCut = &G.pRoom->pLight[Cut_idx];
+    pCut = &ROOM_PTR(G.pRoom, pLight)[Cut_idx];
     Die_spr_move();
     Spiral_move();
     Diedemo.Ctr++;

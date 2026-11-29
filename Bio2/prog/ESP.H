@@ -126,7 +126,7 @@ extern VOID* Esp_tblj[96];     // per-routine-index dispatch table
     load ESP data table entries starting at ptr8/ptr32 into pEspdt/pEspmv,
     numbering them from type; returns the count loaded
  */
-extern UCHAR Esp_data_set0(UCHAR* ptr8, ULONG* ptr32, ULONG addr, ULONG type);
+extern UCHAR Esp_data_set0(UCHAR* ptr8, ULONG* ptr32, ULONGPTR addr, ULONG type);
 
 /*
     load TIM textures for ESP sprites into VRAM, patching each entry's clut/tpage

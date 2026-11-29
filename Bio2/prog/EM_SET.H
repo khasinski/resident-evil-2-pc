@@ -116,7 +116,12 @@ struct tagDATA_POS
 // id object linked by Makefile.link.
 #define Em_ov_bank ((UCHAR (*)[0xD000])EM_BIN_0_id)
 
+#if defined(PLATFORM_PC)
+// PC port: the bank is at the same offset inside psx_ram (PS1 0x80100000)
+#define EM_BIN_0_id ((UCHAR*)PSX_ADDR(0x80100000))
+#else
 extern UCHAR EM_BIN_0_id[];       // enemy overlay load area id object
+#endif
 extern DATA_POS cdemd0_pos[300];  // EMD position / size table, side 0
 extern UCHAR cdemd0_sum[300];     // EMD checksum table, side 0
 extern DATA_POS cdemd1_pos[300];  // EMD position / size table, side 1
@@ -138,7 +143,7 @@ VOID Em_set(VOID);
     the internal pointer table and maps the TMD; returns the next free
     address after the mapped model
  */
-ULONG Emd_load(ULONG Id, ENEMY_WORK* pEm, ULONG Mem_top);
+ULONGPTR Emd_load(ULONG Id, ENEMY_WORK* pEm, ULONGPTR Mem_top);
 
 /*
     gets a work for enemy type Id, reusing an idle work of the same

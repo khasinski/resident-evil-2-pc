@@ -402,7 +402,7 @@ VOID Esp_0f(VOID)
     VECTOR tvec;      // probe position copied from the effect's Pos
     ATTACK_WORK Aw;   // attack volume copied from Esp_aw_0f
     LONG ground; // water height first, then the ground height under the effect
-    LONG attack; // sum of the two Pos_em_at_ck results
+    LONGPTR attack; // sum of the two Pos_em_at_ck results (enemy pointers)
 
     Aw = Esp_aw_0f;
     ground = Water_ck(pESP->Pos_x, pESP->Pos_z);
@@ -607,7 +607,7 @@ VOID Esp_18(VOID)
 {
     VECTOR tvec;      // probe position copied from the effect's Pos
     ATTACK_WORK Aw;   // attack volume copied from Esp_aw_18
-    ULONG hit;        // Pos_em_at_ck result (nonzero = an enemy was struck)
+    ULONGPTR hit;     // Pos_em_at_ck result (nonzero = an enemy was struck)
     ESP_WORK* pEsp; // first bound check
     ESP_WORK* pEsp2; // second bound check
 
@@ -1979,7 +1979,7 @@ VOID Esp_46(VOID)
     ATTACK_WORK Aw;    // attack volume copied from Esp_aw_46
     LONG water;        // water surface height at the effect (0 = no water)
     LONG ground;       // ground height under the effect (Sca_get_ground)
-    ULONG hit;         // Pos_em_at_ck result (nonzero = an enemy was struck)
+    ULONGPTR hit;      // Pos_em_at_ck result (nonzero = an enemy was struck)
     LONG kind;         // landing outcome: 0 none, 1 ground, 2 enemy hit, 3 water
     SSEQUENCE* pAnm;   // animation step selected by Anm_cnt (its Time reloads Anm_time)
     ESP_WORK* pEsp;    // local alias of pESP
@@ -2190,10 +2190,10 @@ VOID Esp_4b(VOID)
         {
             // Transx decays to 80%
             pESP->Transx = (pESP->Transx * 80) / 100;
-            pNew = (ESP_WORK*)Esp_call3((pESP->Id << 24) | 0x10000 | pESP->Mag, pESP->DirY, pESP->pMat, (SVECTOR*)&pESP->Hot_x);
-            if (((ULONG)pNew & 0xFF) < 0xFF)
+            pNew = (ESP_WORK*)(ULONGPTR)Esp_call3((pESP->Id << 24) | 0x10000 | pESP->Mag, pESP->DirY, pESP->pMat, (SVECTOR*)&pESP->Hot_x);
+            if (((ULONGPTR)pNew & 0xFF) < 0xFF)
             {
-                pNew = &Esp[(ULONG)pNew & 0xFF];
+                pNew = &Esp[(ULONGPTR)pNew & 0xFF];
                 pNew->Be_flg = 0xB803;
                 pNew->Transx = pESP->Transx;
             }

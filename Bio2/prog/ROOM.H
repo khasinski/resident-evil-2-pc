@@ -40,6 +40,32 @@ struct tagROOM_WORK
     UCHAR nRoom_at;                    // room-at (aiwork) count
     UCHAR Reverb_lv;                   // SPU reverb level for this room
     UCHAR nSprite_max;                 // maximum sprite count
+#if defined(PLATFORM_PC)
+    // PC port: the header is the RDT file itself, so these are 32-bit address words (ROOM_PTR)
+    ULONG pEdt0;                       // enemy init-data table
+    ULONG pVh0;                        // VAB header table
+    ULONG pVb0;                        // VAB body table
+    ULONG padd0;                       // unused
+    ULONG padd1;                       // unused
+    ULONG pRbj_end;                    // one past the end of the RBJ block data
+    ULONG pSca;                        // scare (fixed camera trigger) table
+    ULONG pRcut;                       // camera-cut record table
+    ULONG pVcut;                       // camera-cut vision table
+    ULONG pLight;                      // light-cut data table
+    ULONG pOmodel;                     // object-model link info table
+    ULONG pFloor;                      // floor table
+    ULONG pBlock;                      // block table
+    ULONG pMessage;                    // message text table
+    ULONG pMessage_sub;                // secondary message text table
+    ULONG pScrl;                       // scroll (background layer) table
+    ULONG pScdx;                       // SCD execution table
+    ULONG pScd;                        // SCD (room script) code
+    ULONG pEsp_hed;                    // ESP (effect sprite) header table
+    ULONG pEsp_end;                    // one past the end of the ESP header table
+    ULONG pEsp_tim;                    // ESP TIM table
+    ULONG pEsp_tim_end;                // one past the end of the ESP TIM table
+    ULONG pRbj;                        // RBJ (room block) data
+#else
     ULONG* pEdt0;                      // enemy init-data table
     ULONG* pVh0;                       // VAB header table
     ULONG* pVb0;                       // VAB body table
@@ -63,8 +89,49 @@ struct tagROOM_WORK
     ULONG* pEsp_tim;                   // ESP TIM table
     ULONG* pEsp_tim_end;               // one past the end of the ESP TIM table
     ULONG* pRbj;                       // RBJ (room block) data
+#endif
     RCUT Cut[1];                       // first camera-cut record
 };
+
+// Room header pointer access: ROOM_PTR(pR, pLight) reads a member as its pointer type and
+// ROOM_SET(pR, pLight, p) stores one. On the PS1 they are the members themselves; on the
+// PC the members are address words (game addresses, pc/src/adr32.c).
+typedef ULONG* ROOM_T_pEdt0;
+typedef ULONG* ROOM_T_pVh0;
+typedef ULONG* ROOM_T_pVb0;
+typedef ULONG* ROOM_T_pRbj_end;
+typedef ULONG* ROOM_T_pSca;
+typedef RCUT* ROOM_T_pRcut;
+typedef VCUT* ROOM_T_pVcut;
+typedef LIGHT_CUT_DATA* ROOM_T_pLight;
+typedef MODEL_LINK_INFO* ROOM_T_pOmodel;
+typedef SHORT* ROOM_T_pFloor;
+typedef SHORT* ROOM_T_pBlock;
+typedef UCHAR* ROOM_T_pMessage;
+typedef UCHAR* ROOM_T_pMessage_sub;
+typedef ULONG* ROOM_T_pScrl;
+typedef SHORT* ROOM_T_pScdx;
+typedef SHORT* ROOM_T_pScd;
+typedef ULONG* ROOM_T_pEsp_hed;
+typedef ULONG* ROOM_T_pEsp_end;
+typedef ULONG* ROOM_T_pEsp_tim;
+typedef ULONG* ROOM_T_pEsp_tim_end;
+typedef ULONG* ROOM_T_pRbj;
+#if defined(PLATFORM_PC)
+#define ROOM_PTR(pR, m) ((ROOM_T_##m)ADR32_PTR((pR)->m))
+#define ROOM_SET(pR, m, p) ((pR)->m = PTR_ADR32(p))
+#else
+#define ROOM_PTR(pR, m) ((pR)->m)
+#define ROOM_SET(pR, m, p) ((pR)->m = (ROOM_T_##m)(p))
+#endif
+#if defined(PLATFORM_PC)
+// PC port: the header and the tables it points into keep the RDT layout
+_Static_assert(sizeof(ROOM_WORK) == 0x84, "ROOM_WORK does not match the RDT header");
+_Static_assert(sizeof(RCUT) == 0x20, "RCUT does not match the RDT cut record");
+_Static_assert(sizeof(MODEL_LINK_INFO) == 8, "MODEL_LINK_INFO does not match the RDT table");
+_Static_assert(sizeof(VCUT) == 0x14, "VCUT does not match the RDT table");
+_Static_assert(sizeof(LIGHT_CUT_DATA) == 0x28, "LIGHT_CUT_DATA does not match the RDT table");
+#endif
 
 // Block (floor-switch) work: display/selection state, per-sub-block flags, and the polygon
 // areas and wireframe used to draw and hit-test each sub-block.
@@ -166,7 +233,11 @@ struct tagLIGHT_DATA
 
 // Free work area, used here as the font TIM load buffer (Set_room): the free-work area
 // starts at the stage overlay base and runs through the aligned stage size (Set_stage).
+#if defined(PLATFORM_PC)
+#define Free_work_base ((UCHAR*)PC_FREE_WORK_BASE)    // PC port: def/MEM_MAP.H
+#else
 #define Free_work_base ((UCHAR*)RDTFile)
+#endif
 
 extern USHORT Rdt_tbl1[30];  // ROOMxxxx_RDT names (FILECODE.H), room list 1
 extern USHORT Rdt_tbl2[28];  // ROOMxxxx_RDT names (FILECODE.H), room list 2

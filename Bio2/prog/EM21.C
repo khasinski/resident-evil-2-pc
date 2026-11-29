@@ -295,7 +295,7 @@ static VOID Em21_kage_set(ENEMY_WORK* pEm)
     }
 }
 
-static VOID Em21_Init(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em21_Init(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register PARTS_W* pP_ptr;   // beak/head part (pSin_parts_ptr[2]), for the alignment-pad reset
 
@@ -368,7 +368,7 @@ static VOID Em21_Init(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     G.pPldamage_Em[0x21 - 0x10] = PLDAMEGE_EM;
 }
 
-static VOID Em21_Move(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em21_Move(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register ULONG Flg;    // set when the idle-wander route toward Idly_flg should be followed this frame
 
@@ -467,7 +467,7 @@ static VOID Em21_br_wait_i(ENEMY_WORK* pEm)
     }
 }
 
-static VOID Em21_mv_wait_i(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em21_mv_wait_i(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     switch (pEm->Routine_2)
     {
@@ -590,7 +590,7 @@ static VOID Em21_br_go_wait_i(ENEMY_WORK* pEm)
 {
 }
 
-static VOID Em21_mv_go_wait_i(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em21_mv_go_wait_i(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     switch (pEm->Routine_2)
     {
@@ -615,7 +615,7 @@ static VOID Em21_br_take_off_i(ENEMY_WORK* pEm)
 {
 }
 
-static VOID Em21_mv_take_off_i(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em21_mv_take_off_i(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     SVECTOR Svec;   // unused; reserves a stack slot
     register LONG D0;   // scratch value, reused per branch below (direction/turn-step/timer/etc.)
@@ -704,7 +704,7 @@ static VOID Em21_br_glide_i(ENEMY_WORK* pEm)
 {
 }
 
-static VOID Em21_mv_glide_i(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em21_mv_glide_i(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register LONG D0;   // scratch value, reused per branch below (direction/turn-step/timer/etc.)
 
@@ -798,7 +798,7 @@ static VOID Em21_br_flight_i(ENEMY_WORK* pEm)
     }
 }
 
-static VOID Em21_mv_flight_i(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em21_mv_flight_i(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     SVECTOR Svec;   // unused; reserves a stack slot
 
@@ -862,7 +862,7 @@ static VOID Em21_br_up_i(ENEMY_WORK* pEm)
     }
 }
 
-static VOID Em21_mv_up_i(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em21_mv_up_i(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     switch (pEm->Routine_2)
     {
@@ -911,7 +911,7 @@ static VOID Em21_br_down_i(ENEMY_WORK* pEm)
     }
 }
 
-static VOID Em21_mv_down_i(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em21_mv_down_i(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     switch (pEm->Routine_2)
     {
@@ -940,7 +940,7 @@ static VOID Em21_br_landing_i(ENEMY_WORK* pEm)
 {
 }
 
-static VOID Em21_mv_landing_i(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em21_mv_landing_i(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register LONG D0;   // scratch value, reused per branch below (direction/turn-step/timer/etc.)
     SVECTOR Svec;   // Esp_call spawn offset (particle/blood/feather effect)
@@ -1050,7 +1050,7 @@ static VOID Em21_br_quick_turn_i(ENEMY_WORK* pEm)
     Em21_run_away_ck(pEm);
 }
 
-static VOID Em21_mv_quick_turn_i(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em21_mv_quick_turn_i(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     SVECTOR Svec;   // unused; reserves a stack slot
 
@@ -1090,7 +1090,7 @@ static VOID Em21_br_jump_i(ENEMY_WORK* pEm)
 {
 }
 
-static VOID Em21_mv_jump_i(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em21_mv_jump_i(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     switch (pEm->Routine_2)
     {
@@ -1111,7 +1111,7 @@ static VOID Em21_br_fall_i(ENEMY_WORK* pEm)
 {
 }
 
-static VOID Em21_mv_fall_i(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em21_mv_fall_i(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     SVECTOR Svec;   // Esp_call spawn offset (particle/blood/feather effect)
     register LONG D0;   // scratch value, reused per branch below (direction/turn-step/timer/etc.)
@@ -1174,7 +1174,7 @@ static VOID Em21_br_crash_f_i(ENEMY_WORK* pEm)
     Em21_run_away_ck(pEm);
 }
 
-static VOID Em21_mv_crash_f_i(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em21_mv_crash_f_i(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register LONG D0;   // scratch value, reused per branch below (direction/turn-step/timer/etc.)
 
@@ -1250,7 +1250,7 @@ static VOID Em21_br_crash_i(ENEMY_WORK* pEm)
     Em21_run_away_ck(pEm);
 }
 
-static VOID Em21_mv_crash_i(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em21_mv_crash_i(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     SVECTOR Svec;   // Esp_call spawn offset (particle/blood/feather effect)
     register LONG D0;   // scratch value, reused per branch below (direction/turn-step/timer/etc.)
@@ -1331,7 +1331,7 @@ static VOID Em21_br_peck_f_i(ENEMY_WORK* pEm)
     Em21_run_away_ck(pEm);
 }
 
-static VOID Em21_mv_peck_f_i(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em21_mv_peck_f_i(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register LONG D0;   // initial height offset to the target peck altitude (EF->Tmp_0 - Pos_y), then reused per branch as direction/turn-step/timer
     register LONG D1;    // per-frame height offset to the target peck altitude, clamped to +-60
@@ -1424,7 +1424,7 @@ static VOID Em21_br_peck_i(ENEMY_WORK* pEm)
     Em21_run_away_ck(pEm);
 }
 
-static VOID Em21_mv_peck_i(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em21_mv_peck_i(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register LONG D0;   // scratch value, reused per branch below (direction/turn-step/timer/etc.)
     SVECTOR Svec;   // Esp_call spawn offset (particle/blood/feather effect)
@@ -1562,14 +1562,14 @@ end:
     }
 }
 
-static VOID Em21_Damage(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em21_Damage(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     Root_ck(pEm, &G.Player.Pos_x, 0, 0);
 
     Em21_dm[pEm->Routine_1](pEm, Kan, Seq);
 }
 
-static VOID Em21_dm00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em21_dm00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     SVECTOR Svec;   // Esp_call spawn offset (particle/blood/feather effect)
     register LONG D0;   // scratch value, reused per branch below (direction/turn-step/timer/etc.)
@@ -1695,7 +1695,7 @@ static VOID Em21_dm00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em21_dm01(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em21_dm01(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     SVECTOR Svec;   // Esp_call spawn offset (particle/blood/feather effect)
     register LONG D0;   // scratch value, reused per branch below (direction/turn-step/timer/etc.)
@@ -1801,7 +1801,7 @@ static VOID Em21_parts_fall_set(PARTS_W* pP_ptr, LONG D_y)
     pP_ptr->Old_z2 = 0;
 }
 
-static VOID Em21_dm02(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em21_dm02(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     SVECTOR Svec;   // unused; reserves a stack slot
     register LONG D0;   // scratch value, reused per branch below (direction/turn-step/timer/etc.)
@@ -1883,7 +1883,7 @@ static VOID Em21_dm02(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em21_dm03(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em21_dm03(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     SVECTOR Svec;   // unused; reserves a stack slot
     register LONG D0;   // scratch value, reused per branch below (direction/turn-step/timer/etc.)
@@ -1958,17 +1958,17 @@ static VOID Em21_dm03(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em21_Die(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em21_Die(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
 }
 
-static VOID Em21_Scenario(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em21_Scenario(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     Root_ck(pEm, &G.Player.Pos_x, 0, 0);
     Em21_sce_mv[pEm->Routine_1](pEm, Kan, Seq);
 }
 
-static VOID Em21_sce_wait(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em21_sce_wait(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     Em21_mv_wait_i(pEm, Kan, Seq);
 
@@ -1996,7 +1996,7 @@ static VOID Em21_sce_wait(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em21_sce_rush(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em21_sce_rush(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     switch (pEm->Routine_2)
     {
@@ -2042,7 +2042,7 @@ static VOID Em21_sce_rush(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em21_sce_crash(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em21_sce_crash(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     switch (pEm->Routine_2)
     {
@@ -2076,12 +2076,12 @@ static VOID Em21_sce_crash(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em21_Dead(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em21_Dead(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     Em21_dead_mv[pEm->Routine_1](pEm, Kan, Seq);
 }
 
-static VOID Em21_dead_normal(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em21_dead_normal(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register ULONG D0;   // scratch value, reused per branch below (direction/turn-step/timer/etc.)
 
@@ -2170,7 +2170,7 @@ static VOID Em21_dead_normal(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em21_dead_bomb(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em21_dead_bomb(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     if (!pEm->Routine_2)
     {
@@ -2181,7 +2181,7 @@ static VOID Em21_dead_bomb(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em21_dead_bow(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em21_dead_bow(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register LONG D0;   // scratch value, reused per branch below (direction/turn-step/timer/etc.)
 
@@ -2281,7 +2281,7 @@ static VOID Em21_dead_bow(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em21_dead_instant(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em21_dead_instant(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     switch (pEm->Routine_2)
     {
@@ -2569,12 +2569,12 @@ static VOID Em21_atd_set(ENEMY_WORK* pEm, LONG Size)
     pEm->Atd[0].D = Size;
 }
 
-VOID PLDAMEGE_EM(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+VOID PLDAMEGE_EM(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     Pldamage_Em21_tbl[pEm->Routine_1](pEm, Kan, Seq);
 }
 
-static VOID Em21_pldm00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em21_pldm00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     switch (pEm->Routine_2)
     {
@@ -2618,6 +2618,6 @@ static VOID Em21_dummy_br(ENEMY_WORK* pEm)
 {
 }
 
-static VOID Em21_dummy(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em21_dummy(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
 }

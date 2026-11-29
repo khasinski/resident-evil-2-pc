@@ -569,7 +569,7 @@ VOID Em133(ENEMY_WORK* pEm)
     }
 }
 
-static VOID Em33_Init(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em33_Init(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register PARTS_W* pP_ptr; // walking pointer into this enemy's part work table
     register EM33_FREE* pFp; // local alias for this enemy's private work (Free[])
@@ -666,7 +666,7 @@ static VOID Em33_Init(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     Set_sabun(pEm, 11, 0, 0);
 }
 
-static VOID Em33_Move(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em33_Move(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register EM33_FREE* pFp; // local alias for this enemy's private work (Free[])
 
@@ -683,12 +683,12 @@ static VOID Em33_Move(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     Em33_Yure_ck(pEm);
 }
 
-static VOID Em33_Mv_tojo(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em33_Mv_tojo(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     Mv_tojo_tbl[pEm->Routine_2](pEm, Kan, Seq);
 }
 
-static VOID Em33_Mv_tojo00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em33_Mv_tojo00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register PARTS_W* pP_ptr; // walking pointer into this enemy's part work table
     register ULONG i;
@@ -734,7 +734,7 @@ static VOID Em33_Mv_tojo00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em33_Mv_tojo10(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em33_Mv_tojo10(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     Spd_get(pEm, Kan, Seq, 0);
     Joint_move(pEm, Kan, Seq, 0x100);
@@ -748,7 +748,7 @@ static VOID Em33_Mv_tojo10(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     Em_seq_sound(pEm);
 }
 
-static ULONG Mv_tojo20_0(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq, SHORT Rate)
+static ULONG Mv_tojo20_0(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq, SHORT Rate)
 {
     Joint_move(pEm, Kan, Seq, 0x100);
     pEm->Timer0 -= Rate;
@@ -760,7 +760,7 @@ static ULONG Mv_tojo20_0(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq, SHORT Rate)
     return *pEm->pNow_seq >> 16;
 }
 
-static VOID Mv_tojo20_1(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Mv_tojo20_1(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     pEm->Timer0 -= 0x200;
     if (pEm->Timer0 < 0)
@@ -772,7 +772,7 @@ static VOID Mv_tojo20_1(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     Set_sabun(pEm, 6, 0, pEm->Timer0);
 }
 
-static VOID Em33_Mv_tojo20(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em33_Mv_tojo20(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register PARTS_W* pP_ptr; // walking pointer into this enemy's part work table
     register ULONG i;
@@ -1003,7 +1003,7 @@ static VOID Em33_Mv_tojo20(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     Em_seq_sound(pEm);
 }
 
-static VOID Em33_Mv_tojo30(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em33_Mv_tojo30(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register PARTS_W* pP_ptr; // walking pointer into this enemy's part work table
     register ULONG i;
@@ -1039,7 +1039,7 @@ static VOID Em33_Mv_tojo30(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     pEm->Damage_cnt &= 0x7F;
 }
 
-static VOID Em33_Mv_taiki(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em33_Mv_taiki(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     if (pEm->Routine_2 == 0)
     {
@@ -1059,7 +1059,7 @@ static VOID Em33_Mv_taiki(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em33_Mv_walk(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em33_Mv_walk(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register PLAYER_WORK* pTg; // local alias for the player (G.Player), the enemy's target
     register SHORT rot; // maximum turn step per frame passed to Goto00_ck
@@ -1197,7 +1197,7 @@ static LONG Mv_atck_ck(ENEMY_WORK* pEm)
     return 0;
 }
 
-static VOID Em33_Mv_turn(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em33_Mv_turn(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register PLAYER_WORK* pTg; // local alias for the player (G.Player), the enemy's target
     register EM33_FREE* pFp; // local alias for this enemy's private work (Free[])
@@ -1261,7 +1261,7 @@ static VOID Mv_turn_ck(ENEMY_WORK* pEm)
     }
 }
 
-static VOID Em33_Mv_atck(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em33_Mv_atck(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register ULONG d0; // part number of the attacking arm in the touch table
 
@@ -1276,7 +1276,7 @@ static VOID Em33_Mv_atck(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em33_Mv_atck00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em33_Mv_atck00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register EM33_FREE* pFp; // local alias for this enemy's private work (Free[])
 
@@ -1307,7 +1307,7 @@ static VOID Em33_Mv_atck00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     pFp->Turn_rev = 0;
 }
 
-static VOID Em33_Mv_atck10(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em33_Mv_atck10(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register EM33_FREE* pFp; // local alias for this enemy's private work (Free[])
     register PLAYER_WORK* pTg; // local alias for the player (G.Player), the enemy's target
@@ -1401,7 +1401,7 @@ static LONG Arm_spark_ck(ENEMY_WORK* pEm, UCHAR no)
     return 0;
 }
 
-static VOID Em33_Mv_atck20(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em33_Mv_atck20(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register EM33_FREE* pFp; // local alias for this enemy's private work (Free[])
     register ULONG d0; // arm selector, then part number from the touch table
@@ -1446,12 +1446,12 @@ static VOID Mv_kill_ck(ENEMY_WORK* pEm)
     }
 }
 
-static VOID Em33_Mv_combo(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em33_Mv_combo(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     Mv_combo_tbl[pEm->Routine_2](pEm, Kan, Seq);
 }
 
-static VOID Em33_Mv_combo00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em33_Mv_combo00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     switch (pEm->Routine_3)
     {
@@ -1508,7 +1508,7 @@ static VOID Em33_Mv_combo00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     Em_seq_sound(pEm);
 }
 
-static VOID Em33_Mv_combo10(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em33_Mv_combo10(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register ULONG d0; // combo hit index from the current sequence word, then touch table part
 
@@ -1559,7 +1559,7 @@ static VOID Em33_Mv_combo10(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     Arm_spark_ck(pEm, touch_tbl[(SCHAR)pEm->Timer2 * 2] + 1);
 }
 
-static VOID Em33_Mv_combo20(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em33_Mv_combo20(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     switch (pEm->Routine_3)
     {
@@ -1596,12 +1596,12 @@ static VOID Em33_Mv_combo20(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em33_Mv_critical(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em33_Mv_critical(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     Mv_critical_tbl[pEm->Routine_2](pEm, Kan, Seq);
 }
 
-static VOID Em33_Mv_critical00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em33_Mv_critical00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register PLAYER_WORK* pTg; // local alias for the player (G.Player), the enemy's target
 
@@ -1706,7 +1706,7 @@ static VOID Em33_Mv_critical00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em33_Mv_critical10(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em33_Mv_critical10(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register PARTS_W* pP_ptr; // walking pointer into this enemy's part work table
     register PLAYER_WORK* pTg; // local alias for the player (G.Player), the enemy's target
@@ -1791,7 +1791,7 @@ static VOID Em33_Mv_critical10(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em33_Mv_critical20(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em33_Mv_critical20(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     switch (pEm->Routine_3)
     {
@@ -1818,12 +1818,12 @@ static VOID Em33_Mv_critical20(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em33_Mv_jump(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em33_Mv_jump(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     Mv_jump_tbl[pEm->Routine_2](pEm, Kan, Seq);
 }
 
-static VOID Em33_Mv_jump00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em33_Mv_jump00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     switch (pEm->Routine_3)
     {
@@ -1884,7 +1884,7 @@ static VOID Em33_Mv_jump00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     pEm->nFloor = pEm->Pos_y / 1800;
 }
 
-static VOID Em33_Mv_jump10(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em33_Mv_jump10(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     if (pEm->Routine_3 == 0)
     {
@@ -1906,7 +1906,7 @@ static VOID Em33_Mv_jump10(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em33_Mv_jump20(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em33_Mv_jump20(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register PLAYER_WORK* pTg; // local alias for the player (G.Player), the enemy's target
     register ULONG area;  // guide area index of the landing destination
@@ -1921,7 +1921,7 @@ static VOID Em33_Mv_jump20(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
 
         *(ULONG*)&pEm->Move_no = 0xF000D;
         area = (SCHAR)down_dest_tbl[Guide_check(pTg->Pos_x, pTg->Pos_z)];
-        pB = G.pRoom->pBlock + area * 6 + 2; // block's X/Z bounds for the destination area
+        pB = ROOM_PTR(G.pRoom, pBlock) + area * 6 + 2; // block's X/Z bounds for the destination area
         pEm->Dest_x = (pB[0] + pB[2]) >> 1;
         pEm->Dest_z = (pB[1] + pB[3]) >> 1;
 
@@ -2081,7 +2081,7 @@ static VOID Mv_jump_ck(ENEMY_WORK* pEm)
     }
 }
 
-static VOID Em33_Mv_yoro(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em33_Mv_yoro(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     switch (pEm->Routine_2)
     {
@@ -2125,7 +2125,7 @@ static VOID Em33_Mv_yoro(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em33_Mv_ikaku(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em33_Mv_ikaku(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     if (pEm->Routine_2 == 0)
     {
@@ -2150,7 +2150,7 @@ static VOID Em33_Mv_ikaku(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em33_Damage(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em33_Damage(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     if (pEm->Routine_2 == 0)
     {
@@ -2163,7 +2163,7 @@ static VOID Em33_Damage(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     Em33_Yure_ck(pEm);
 }
 
-static VOID Em33_dmg_nml00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em33_dmg_nml00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register EM33_FREE* pFp; // local alias for this enemy's private work (Free[])
     register LONG lim; // difficulty threshold
@@ -2250,7 +2250,7 @@ static VOID Em33_dmg_nml00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     Em33_Move(pEm, Kan, Seq);
 }
 
-static VOID Em33_dmg_nml10(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em33_dmg_nml10(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     Spd_get(pEm, Kan, Seq, 0);
     if (Joint_move(pEm, Kan, Seq, 0x100))
@@ -2264,21 +2264,21 @@ static VOID Em33_dmg_nml10(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     Add_speedXZ(pEm, 0);
 }
 
-static VOID Em33_dmg_nml(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em33_dmg_nml(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
 }
 
-static VOID Em33_dmg_mag(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em33_dmg_mag(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     EF(pEm)->Mg_r0 = 1;
 }
 
-static VOID Em33_dmg_combo(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em33_dmg_combo(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     Set_blood(pEm, blood_rnd[((pEm->Damage_no % 3) << 2) + (Rnd() & 3)], dieblood_type_tbl[pEm->Routine_1 - 1]);
 }
 
-static VOID Em33_dmg_fire(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em33_dmg_fire(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register ULONG i;
     register ULONG max; // number of blood sprays
@@ -2305,7 +2305,7 @@ static VOID Em33_dmg_fire(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em33_dmg_H2SO4(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em33_dmg_H2SO4(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register ULONG i;
     register ULONG add; // blood_rnd base offset chosen by the damage number
@@ -2328,7 +2328,7 @@ static VOID Em33_dmg_H2SO4(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em33_dmg_spark(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em33_dmg_spark(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     if (pEm->Routine_0 == 2)
     {
@@ -2458,7 +2458,7 @@ static LONG Die_move_rot(ENEMY_WORK* pEm, SHORT rot)
     return 1;
 }
 
-static VOID Em33_Die(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em33_Die(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register LONG d0; // angle remaining to the escape direction, then the floor Y limit
 
@@ -2668,12 +2668,12 @@ static VOID Em33_Die(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     Em33_Yure_ck(pEm);
 }
 
-static VOID Em33_Scenario(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em33_Scenario(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     Em33_sce_tbl[pEm->Routine_1](pEm, Kan, Seq);
 }
 
-static VOID Em33_sce00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em33_sce00(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     if (pEm->Routine_2 == 0)
     {
@@ -2694,7 +2694,7 @@ static VOID Em33_sce00(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em33_sce10(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em33_sce10(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     switch (pEm->Routine_2)
     {
@@ -2747,7 +2747,7 @@ static VOID Em33_sce10(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     Em33_Yure_ck(pEm);
 }
 
-static VOID Em33_sce20(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em33_sce20(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register ULONG d0; // part number of the attacking arm in the touch table
 
@@ -2788,7 +2788,7 @@ static VOID Em33_sce20(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     Em33_Yure_ck(pEm);
 }
 
-static VOID Em33_sce30(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em33_sce30(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     switch (pEm->Routine_2)
     {
@@ -2840,7 +2840,7 @@ static VOID Em33_sce30(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     Em33_Yure_ck(pEm);
 }
 
-static VOID Em33_sce40(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em33_sce40(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     if (pEm->Routine_2 == 0)
     {
@@ -2852,17 +2852,17 @@ static VOID Em33_sce40(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     pEm->Sce_free1 = 1;
 }
 
-VOID Pldamage_Em133(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+VOID Pldamage_Em133(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     pldamage_tbl[pEm->Routine_1](pEm, Seq, Kan);
 }
 
-static VOID Em33_pldmg_push(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em33_pldmg_push(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register ULONG dir; // push direction index (the saved Routine_1)
 
-    Kan =(ULONG)pEm->pKan_t_ptr;
-    Seq = (ULONG)pEm->pSeq_t_ptr;
+    Kan =(ULONGPTR)pEm->pKan_t_ptr;
+    Seq = (ULONGPTR)pEm->pSeq_t_ptr;
 
     switch (pEm->Routine_2)
     {
@@ -2903,7 +2903,7 @@ static VOID Em33_pldmg_push(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em33_pldmg_combo1(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em33_pldmg_combo1(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register ENEMY_WORK* pG3; // the enemy holding the player (pEnemy_ptr)
     register PARTS_W* pP_ptr; // walking pointer into this enemy's part work table
@@ -2914,8 +2914,8 @@ static VOID Em33_pldmg_combo1(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     // where register pressure from pEm, Kan, Seq and the pointer cast otherwise forces a reload.
     __complex__ unsigned long move_selector;
 
-    Kan = (ULONG)pEm->pKan_t_ptr;
-    Seq = (ULONG)pEm->pSeq_t_ptr;
+    Kan = (ULONGPTR)pEm->pKan_t_ptr;
+    Seq = (ULONGPTR)pEm->pSeq_t_ptr;
 
     if (pEm->Routine_2 == 0)
     {
@@ -2947,7 +2947,7 @@ static VOID Em33_pldmg_combo1(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-VOID Pldie_Em133(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+VOID Pldie_Em133(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
     register PARTS_W* pP_ptr; // walking pointer into this enemy's part work table
     register ENEMY_WORK* pTg; // the enemy holding the player (pEnemy_ptr)
@@ -3022,7 +3022,7 @@ VOID Pldie_Em133(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
     }
 }
 
-static VOID Em33_Dead(ENEMY_WORK* pEm, ULONG Kan, ULONG Seq)
+static VOID Em33_Dead(ENEMY_WORK* pEm, ULONGPTR Kan, ULONGPTR Seq)
 {
 }
 

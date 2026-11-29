@@ -36,11 +36,16 @@ struct TEX_MOVE_DATA
     UCHAR Sa_v;         // destination y offset
 };
 
+#if defined(PLATFORM_PC) && defined(JH_TBL_DEFINED)
+// PC port: already defined by EM_SUB.H
+#else
+#define JH_TBL_DEFINED
 struct JH_TBL
 {
     USHORT Point;   // vertex index into the part's vertex table
     USHORT Per;     // blend weight toward part1 (0x1000 scale; 0 = part0, 0x1000 = part1)
 };
+#endif
 
 struct JH_HEAD
 {
@@ -100,7 +105,7 @@ extern VOID Spl(register ENEMY_WORK* pEm);
 /*
     allocates and initialises the player jelly-hair head for the given mode
 */
-extern ULONG Pl_jh_init(register ENEMY_WORK* pEm, register ULONG Mode);
+extern ULONGPTR Pl_jh_init(register ENEMY_WORK* pEm, register ULONGPTR Mode);
 
 /*
     blends and applies the player jelly-hair joint matrices
@@ -170,9 +175,9 @@ extern USHORT Spl_init_at_rom[];
 extern SHORT Spl_init_kage_lo_rom[];
 extern SHORT Spl_init_kage_hi_rom[];
 
-extern VOID Spl_dm00(register ENEMY_WORK* pEm, register ULONG Kan, register ULONG Seq);  // SPL_AUTO.C: Spl_dm[0,1]
-extern VOID Spl_dm01(register ENEMY_WORK* pEm, register ULONG Kan, register ULONG Seq);  // SPL_AUTO.C: Spl_dm[2,3]
-extern VOID Spl_die00(register ENEMY_WORK* pEm, register ULONG Kan, register ULONG Seq); // SPL_AUTO.C: Spl_die[0]
+extern VOID Spl_dm00(register ENEMY_WORK* pEm, register ULONGPTR Kan, register ULONGPTR Seq);  // SPL_AUTO.C: Spl_dm[0,1]
+extern VOID Spl_dm01(register ENEMY_WORK* pEm, register ULONGPTR Kan, register ULONGPTR Seq);  // SPL_AUTO.C: Spl_dm[2,3]
+extern VOID Spl_die00(register ENEMY_WORK* pEm, register ULONGPTR Kan, register ULONGPTR Seq); // SPL_AUTO.C: Spl_die[0]
 
 // doc comments for SPL.C's own (static) functions
 
@@ -247,7 +252,7 @@ static VOID Spl_mv00(register ENEMY_WORK* pEm);
     initialises a Spl/Aida/Sherry enemy: joint model, attack distance, shadow, life and
     type bits from the per-Id tables, then runs Spl_in[Id - 0x40]
 */
-static VOID Spl_Init(register ENEMY_WORK* pEm, register ULONG Kan, register ULONG Seq);
+static VOID Spl_Init(register ENEMY_WORK* pEm, register ULONGPTR Kan, register ULONGPTR Seq);
 
 /*
     Spl's init body (Id 0x40): swaps part pointers, repositions and rotates a part,
@@ -323,22 +328,22 @@ static VOID Spl_in00(register ENEMY_WORK* pEm);
 /*
     damage routine dispatch: runs Spl_dm[Routine_1]
 */
-static VOID Spl_Damage(register ENEMY_WORK* pEm, register ULONG Kan, register ULONG Seq);
+static VOID Spl_Damage(register ENEMY_WORK* pEm, register ULONGPTR Kan, register ULONGPTR Seq);
 
 /*
     die routine dispatch: runs Spl_die[Routine_1]
 */
-static VOID Spl_Die(register ENEMY_WORK* pEm, register ULONG Kan, register ULONG Seq);
+static VOID Spl_Die(register ENEMY_WORK* pEm, register ULONGPTR Kan, register ULONGPTR Seq);
 
 /*
     dead routine dispatch: runs Spl_dead[Routine_1]
 */
-static VOID Spl_Dead(register ENEMY_WORK* pEm, register ULONG Kan, register ULONG Seq);
+static VOID Spl_Dead(register ENEMY_WORK* pEm, register ULONGPTR Kan, register ULONGPTR Seq);
 
 /*
     dead body: empty
 */
-static VOID Spl_dead00(register ENEMY_WORK* pEm, register ULONG Kan, register ULONG Seq);
+static VOID Spl_dead00(register ENEMY_WORK* pEm, register ULONGPTR Kan, register ULONGPTR Seq);
 
 /*
     cross-fades a Em4a_zobiparts_tbl part pair's TMD/packet pointers and colour when the
